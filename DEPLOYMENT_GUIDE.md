@@ -9,7 +9,7 @@ Welcome! This guide explains how your KeyCraft website is hosted for **$0/month*
 - **Selected Hosting Provider:** **Cloudflare Pages** (Free Plan)
 - **Current Monthly Cost:** **$0 / month** (No credit card required)
 - **Live Fallback Production URL:** **https://keycraft-typing-tutor.pages.dev**
-- **Latest Verified Deployment URL:** **https://9dce0976.keycraft-typing-tutor.pages.dev**
+- **Latest Verified Deployment URL:** **https://e860fe7e.keycraft-typing-tutor.pages.dev**
 
 ### Why Cloudflare Pages Was Chosen
 - **Unlimited Static Bandwidth ($0 Egress):** No surprise charges if traffic spikes, unlike credit-pool limits (e.g., Netlify Free ~300 credits / ~15 GB) or non-commercial restrictions (Vercel Hobby / GitHub Pages).
@@ -46,6 +46,12 @@ KeyCraft connects to your existing Supabase backend (`https://kknecjzzmxjypkrzas
 | --- | --- | --- | --- |
 | `VITE_SUPABASE_URL` | `.env.local` & GitHub Actions Variables | Your Supabase API endpoint | Public |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | `.env.local` & GitHub Actions Variables | Public browser key protected by RLS | Public |
+| `VITE_SITE_URL` | GitHub Actions Variables *(Optional)* | Canonical base URL (defaults to `https://keycraft-typing-tutor.pages.dev`) | Public |
+| `VITE_CONTACT_EMAIL` | GitHub Actions Variables *(Optional)* | Public support email displayed on `/contact` | Public |
+| `VITE_GOOGLE_SITE_VERIFICATION` | GitHub Actions Variables *(Optional)* | Google Search Console HTML `<meta>` verification token | Public |
+| `VITE_GA4_MEASUREMENT_ID` | GitHub Actions Variables *(Optional)* | Google Analytics 4 Measurement ID (`G-...`) | Public |
+| `VITE_ADSENSE_CLIENT_ID` | GitHub Actions Variables *(Optional)* | Google AdSense Publisher ID (`ca-pub-...`) | Public |
+| `VITE_ADSENSE_SLOT_ID` | GitHub Actions Variables *(Optional)* | Google AdSense Ad Unit Slot ID | Public |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub Repository Secrets | Target Cloudflare account for deploy | Secret |
 | `CLOUDFLARE_API_TOKEN` | GitHub Repository Secrets *(Pending 1-step setup)* | Authorizes GitHub Actions to deploy | Secret |
 
@@ -59,7 +65,7 @@ Your workflow file [`.github/workflows/deploy.yml`](file:///c:/Users/Administrat
 
 1. Checks out your latest code from GitHub.
 2. Installs dependencies cleanly via `npm ci` (using Node `22.14.0` + [`.npmrc`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/.npmrc)).
-3. Runs TypeScript verification (`npm run lint`) and **all 20 automated tests** (`npx tsx --test ...`). If anything fails, deployment stops immediately so **broken code never replaces your live site**.
+3. Runs TypeScript verification (`npm run lint`) and **all 26 automated tests** (`npx tsx --test ...`). If anything fails, deployment stops immediately so **broken code never replaces your live site**.
 4. Builds `dist/` (`npm run build`).
 5. Deploys `dist/` to Cloudflare Pages (`keycraft-typing-tutor`) once `CLOUDFLARE_API_TOKEN` is saved in GitHub Secrets.
 
@@ -99,5 +105,9 @@ Hosting is **$0**, CDN is **$0**, and SSL is **$0**, but registering a `.com` do
      - `https://*.keycraft-typing-tutor.pages.dev/**`
      - `http://localhost:3000/**`
    - Click **Save Changes**.
-3. **Custom `.com` Domain (Optional Next Step):**
+3. **Google Search Console, GA4 & AdSense Configuration (Manual Google Account Steps):**
+   - **Search Console:** Add property `https://keycraft-typing-tutor.pages.dev`, choose HTML `<meta>` tag verification, set `VITE_GOOGLE_SITE_VERIFICATION` in GitHub Actions Variables, deploy, click **Verify**, and submit `sitemap.xml`.
+   - **GA4:** Create a GA4 Web data stream and set `VITE_GA4_MEASUREMENT_ID` (`G-...`) in GitHub Actions Variables so typing analytics events flow without hardcoding fake IDs.
+   - **Google AdSense:** AdSense requires a custom top-level domain (such as `.com`) before approval; do not apply using only `.pages.dev`. Once on a custom domain, set `VITE_ADSENSE_CLIENT_ID` (`ca-pub-...`) and `VITE_ADSENSE_SLOT_ID` in GitHub Variables and replace [`public/ads.txt`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/ads.txt).
+4. **Custom `.com` Domain (Optional Next Step):**
    - Let me know whether you already own a `.com` domain or what domain name you would like to check before registering.

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#071e3d"/>
+      <stop offset="0.6" stop-color="#0d3566"/>
+      <stop offset="1" stop-color="#1458a8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#168bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1050" cy="110" r="240" fill="#38bdf8" fill-opacity="0.12"/>
+  <circle cx="140" cy="540" r="220" fill="#60a5fa" fill-opacity="0.10"/>
+
+  <!-- Brand Card -->
+  <rect x="86" y="88" width="1028" height="454" rx="36" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+
+  <!-- Icon -->
+  <rect x="136" y="140" width="84" height="84" rx="22" fill="url(#accent)"/>
+  <rect x="152" y="164" width="52" height="36" rx="8" stroke="#ffffff" stroke-width="4" fill="rgba(255,255,255,0.12)"/>
+  <rect x="163" y="185" width="30" height="6" rx="3" fill="#ffffff"/>
+
+  <text x="242" y="184" fill="#ffffff" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="38" font-weight="800">KeyCraft</text>
+  <text x="242" y="216" fill="#7dd3fc" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="20" font-weight="600">Interactive Touch Typing Tutor</text>
+
+  <text x="136" y="302" fill="#ffffff" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="52" font-weight="800">Master Touch Typing Free Online</text>
+  <text x="136" y="356" fill="#cbd5e1" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="25" font-weight="500">11 Guided Lessons • 110 Progressive Levels • 3D Finger Guides • Real-Time WPM</text>
+
+  <!-- Feature Pills -->
+  <rect x="136" y="410" width="210" height="54" rx="27" fill="rgba(22,139,255,0.28)" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="241" y="444" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="20" font-weight="700">110 Typing Levels</text>
+
+  <rect x="366" y="410" width="248" height="54" rx="27" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <text x="490" y="444" text-anchor="middle" fill="#e2e8f0" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="20" font-weight="700">Visual Hand Overlay</text>
+
+  <rect x="634" y="410" width="250" height="54" rx="27" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <text x="759" y="444" text-anchor="middle" fill="#e2e8f0" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="20" font-weight="700">Live WPM &amp; Analytics</text>
+</svg>

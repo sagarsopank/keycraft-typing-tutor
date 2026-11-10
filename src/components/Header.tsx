@@ -10,7 +10,19 @@ import {
   Shield
 } from 'lucide-react';
 import { CloudSyncStatus, NavTab, TypingStats, UserProfile } from '../types';
+import { getPathForTab } from '../utils/seo';
 import { AccountMenu } from './auth/AccountMenu';
+
+const PRIMARY_NAV_ITEMS: ReadonlyArray<{
+  tab: Extract<NavTab, 'practice' | 'lessons' | 'stats' | 'settings'>;
+  label: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { tab: 'practice', label: 'Practice', Icon: Home },
+  { tab: 'lessons', label: 'Lessons', Icon: BookOpen },
+  { tab: 'stats', label: 'Stats', Icon: BarChart2 },
+  { tab: 'settings', label: 'Settings', Icon: Settings }
+];
 
 interface HeaderProps {
   activeTab: NavTab;
@@ -74,61 +86,29 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Center: Segmented Navigation Pills */}
       <nav aria-label="Main Navigation" className="flex items-center">
         <div className="flex items-center gap-1 bg-[#04142b]/70 p-1 rounded-full border border-white/10 backdrop-blur-md">
-          {/* Practice Tab */}
-          <button
-            type="button"
-            onClick={() => onTabChange('practice')}
-            className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'practice'
-                ? 'bg-gradient-to-r from-[#168bff] to-[#087bee] text-white shadow-[0_2px_12px_rgba(22,139,255,0.6)] border border-blue-400/30'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>Practice</span>
-          </button>
-
-          {/* Lessons Tab */}
-          <button
-            type="button"
-            onClick={() => onTabChange('lessons')}
-            className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'lessons'
-                ? 'bg-gradient-to-r from-[#168bff] to-[#087bee] text-white shadow-[0_2px_12px_rgba(22,139,255,0.6)] border border-blue-400/30'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Lessons</span>
-          </button>
-
-          {/* Stats Tab */}
-          <button
-            type="button"
-            onClick={() => onTabChange('stats')}
-            className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'stats'
-                ? 'bg-gradient-to-r from-[#168bff] to-[#087bee] text-white shadow-[0_2px_12px_rgba(22,139,255,0.6)] border border-blue-400/30'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <BarChart2 className="w-3.5 h-3.5" />
-            <span>Stats</span>
-          </button>
-
-          {/* Settings Tab */}
-          <button
-            type="button"
-            onClick={() => onTabChange('settings')}
-            className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'settings'
-                ? 'bg-gradient-to-r from-[#168bff] to-[#087bee] text-white shadow-[0_2px_12px_rgba(22,139,255,0.6)] border border-blue-400/30'
-                : 'text-slate-300 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span>Settings</span>
-          </button>
+          {PRIMARY_NAV_ITEMS.map(({ tab, label, Icon }) => {
+            const isActive = activeTab === tab;
+            return (
+              <a
+                key={tab}
+                href={getPathForTab(tab)}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onTabChange(tab);
+                }}
+                className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
+                  isActive
+                    ? 'bg-gradient-to-r from-[#168bff] to-[#087bee] text-white shadow-[0_2px_12px_rgba(22,139,255,0.6)] border border-blue-400/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{label}</span>
+              </a>
+            );
+          })}
 
           {/* Admin Tab (Only visible for verified admins; backend always re-verifies) */}
           {profile?.role === 'admin' && (

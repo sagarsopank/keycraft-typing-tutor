@@ -36,12 +36,18 @@ jobs:
         run: npm run lint
 
       - name: Run unit tests
-        run: npx tsx --test src/utils/typingLogic.test.ts src/utils/storage.test.ts src/services/syncService.test.ts src/services/analyticsService.test.ts src/services/authAndAdmin.test.ts
+        run: npx tsx --test src/utils/typingLogic.test.ts src/utils/storage.test.ts src/services/syncService.test.ts src/services/analyticsService.test.ts src/services/authAndAdmin.test.ts src/utils/seo.test.ts
 
       - name: Build production bundle
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.VITE_GOOGLE_SITE_VERIFICATION }}
+          VITE_GA4_MEASUREMENT_ID: ${{ vars.VITE_GA4_MEASUREMENT_ID }}
+          VITE_ADSENSE_CLIENT_ID: ${{ vars.VITE_ADSENSE_CLIENT_ID }}
+          VITE_ADSENSE_SLOT_ID: ${{ vars.VITE_ADSENSE_SLOT_ID }}
         run: npm run build
 
       - name: Check Cloudflare API token configuration

@@ -66,5 +66,5 @@ export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
 export function getAuthRedirectUrl(hash?: string): string | undefined {
   if (typeof window === 'undefined') return undefined;
   const cleanHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
-  return `${window.location.origin}${window.location.pathname}${cleanHash}`;
+  return `${window.location.origin}/${cleanHash}`;
 }

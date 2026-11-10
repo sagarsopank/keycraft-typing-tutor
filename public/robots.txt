@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /reset-password
+
+Sitemap: https://keycraft-typing-tutor.pages.dev/sitemap.xml

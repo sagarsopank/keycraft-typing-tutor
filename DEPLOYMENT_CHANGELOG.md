@@ -4,6 +4,38 @@ All deployment engineering, security hardening, and verification activities reco
 
 ---
 
+## 2026-11-10 — Complete Google SEO, GA4 Telemetry, AdSense Readiness & Clean Routing
+
+### Files Created
+- [`public/robots.txt`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/robots.txt) — Crawler directives (`Allow: /`, `Disallow: /admin`, `Disallow: /reset-password`, `Sitemap` pointer).
+- [`public/sitemap.xml`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/sitemap.xml) — XML sitemap listing all 8 public indexable routes (`/`, `/lessons`, `/stats`, `/settings`, `/about`, `/privacy`, `/terms`, `/contact`).
+- [`public/ads.txt`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/ads.txt) — Authorized Digital Sellers placeholder template (comment-only; no fake publisher ID).
+- [`public/og-image.svg`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/og-image.svg) — 1200×630 social sharing graphic for Open Graph / Twitter Cards.
+- [`src/utils/seo.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/utils/seo.ts) — Clean path resolver (`/`–`/contact`, legacy `#` & auth callback preservation, `/404` mapping) and dynamic `<title>`, meta description, robots, canonical, OG/Twitter, and Search Console verification tag updater.
+- [`src/utils/seo.test.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/utils/seo.test.ts) — 6 automated unit tests covering routing, SEO metadata uniqueness, `noindex` rules, and safe unconfigured GA4/AdSense defaults.
+- [`src/services/ga4Service.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/services/ga4Service.ts) & [`src/services/adsService.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/services/adsService.ts) — Env-driven Google Analytics 4 (respecting user opt-out/DNT, non-PII events) and AdSense script loaders.
+- [`src/components/ads/AdSlot.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/ads/AdSlot.tsx) — Non-intrusive ad slot placed outside typing drills; collapses to `null` until real AdSense IDs exist.
+- [`src/components/Footer.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/Footer.tsx) & [`src/components/PracticeSeoGuide.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/PracticeSeoGuide.tsx) — Crawlable `<a href>` navigation footer and below-the-fold educational typing guide (`<h1>`/`<h2>`/`<h3>`).
+- [`src/pages/AboutPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/AboutPage.tsx), [`src/pages/PrivacyPolicyPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/PrivacyPolicyPage.tsx), [`src/pages/TermsPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/TermsPage.tsx), [`src/pages/ContactPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/ContactPage.tsx), [`src/pages/NotFoundPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/NotFoundPage.tsx).
+
+### Files & Infrastructure Modified
+- [`index.html`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/index.html) — Updated accurate 11-lesson / 110-level metadata, `<meta name="robots">`, `<link rel="canonical">`, Open Graph / Twitter tags, and Schema.org JSON-LD (`WebSite` + `WebApplication` `$0` offer).
+- [`vite.config.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/vite.config.ts) — Added Rollup/Rolldown manual chunk splitting (`vendor-react`, `vendor-supabase`, `vendor-motion`, `vendor-icons`).
+- [`public/_headers`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/_headers) — Added 1-hour public cache headers for `/robots.txt`, `/sitemap.xml`, and `/ads.txt`.
+- [`src/App.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/App.tsx) & [`src/components/Header.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/Header.tsx) — Enabled clean path routing with History API, lazy-loaded secondary & legal pages via `React.lazy`, crawlable `<a href>` nav links, GA4 lifecycle events (`page_view`, `lesson_start`, `lesson_complete`, `typing_test_start`, `typing_test_complete`), and `<PracticeSeoGuide>` + `<Footer>`.
+- [`src/lib/supabase/client.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/lib/supabase/client.ts) — Normalized `getAuthRedirectUrl` to root `${origin}/` so auth emails resolve cleanly from any route.
+- [`supabase/functions/track-analytics/index.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/supabase/functions/track-analytics/index.ts) — Expanded `ALLOWED_PAGES` for `about`, `privacy`, `terms`, `contact`, and `not-found`; redeployed live (`version 3`, `ACTIVE`).
+- [`.github/workflows/deploy.yml`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/.github/workflows/deploy.yml), [`.env.example`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/.env.example), [`DEPLOYMENT_GUIDE.md`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/DEPLOYMENT_GUIDE.md) — Added `seo.test.ts` and optional public SEO/Google build variables.
+- **Asset Cleanup:** Archived unused starter assets out of `public/assets/aistudio/` into ignored `.aistudio/archived-public-assets/` so production `dist/` ships zero unused starter images.
+
+### Verification Results
+- **Pre-deploy Checks:** `tsc --noEmit` (`0` errors), **26 / 26** unit tests passing (`npx tsx --test ...`), clean Vite code-split build (entry JS `146.70 kB`, gzip `40.62 kB`), zero secrets/fake Google IDs in `dist/`.
+- **Live Production Verification (`https://keycraft-typing-tutor.pages.dev` / `https://e860fe7e.keycraft-typing-tutor.pages.dev`):**
+  - `/robots.txt`, `/sitemap.xml`, `/ads.txt`, and `/og-image.svg` all returned HTTP `200` with expected MIME types and cache headers.
+  - Headless Chrome live DOM inspection confirmed distinct dynamic `<title>`, canonical links, JSON-LD `WebApplication`, semantic `<h1>`, crawlable `<footer>` links on `/`, `/lessons`, `/about`, `/privacy`, `/terms`, `/contact`, and `noindex, follow` + 404 heading on `/missing-page-test`.
+
+---
+
 ## 2026-11-10 — Initial Production Deployment to Cloudflare Pages & Private GitHub CI/CD
 
 ### Files Created

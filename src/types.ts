@@ -95,8 +95,13 @@ export type NavTab =
   | 'lessons'
   | 'stats'
   | 'settings'
+  | 'about'
+  | 'privacy'
+  | 'terms'
+  | 'contact'
   | 'admin'
-  | 'reset-password';
+  | 'reset-password'
+  | 'not-found';
 export type PracticeMode = 'normal' | 'strict' | 'speed';
 export type TimeLimit = 90 | 120 | 180 | 0;
 

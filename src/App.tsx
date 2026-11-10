@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import {
   AppSettings,
   CharacterStatus,
@@ -31,17 +31,59 @@ import { calculateCumulativeXp } from './services/syncService';
 import { useAuth } from './hooks/useAuth';
 import { useCloudSync } from './hooks/useCloudSync';
 import { useVisitorAnalytics } from './hooks/useVisitorAnalytics';
+import {
+  applyPageSeo,
+  getPathForTab,
+  resolveTabFromLocation
+} from './utils/seo';
+import {
+  initGA4,
+  trackGA4LessonComplete,
+  trackGA4LessonStart,
+  trackGA4PageView,
+  trackGA4TypingTestComplete,
+  trackGA4TypingTestStart
+} from './services/ga4Service';
 import { Header } from './components/Header';
+import { Footer } from './components/Footer';
 import { PracticeToolbar } from './components/PracticeToolbar';
 import { TypingDisplay } from './components/TypingDisplay';
 import { KeyboardChassis } from './components/KeyboardChassis';
+import { PracticeSeoGuide } from './components/PracticeSeoGuide';
+import { AdSlot } from './components/ads/AdSlot';
 import { CompletionModal } from './components/CompletionModal';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
-import { LessonsPage } from './pages/LessonsPage';
-import { StatsPage } from './pages/StatsPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { AdminPage } from './pages/AdminPage';
-import { ResetPasswordPage } from './pages/ResetPasswordPage';
+
+const LessonsPage = lazy(() =>
+  import('./pages/LessonsPage').then((m) => ({ default: m.LessonsPage }))
+);
+const StatsPage = lazy(() =>
+  import('./pages/StatsPage').then((m) => ({ default: m.StatsPage }))
+);
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('./pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/TermsPage').then((m) => ({ default: m.TermsPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 const IGNORED_NON_TYPING_KEYS = new Set([
   'Shift',
@@ -70,28 +112,27 @@ const IGNORED_NON_TYPING_KEYS = new Set([
   'Dead'
 ]);
 
+const PRACTICE_AD_SLOT = (() => {
+  try {
+    const val = import.meta.env.VITE_ADSENSE_SLOT_ID;
+    return typeof val === 'string' ? val.trim() : '';
+  } catch {
+    return '';
+  }
+})();
+
 export default function App() {
-  // Navigation tabs ('practice' | 'lessons' | 'stats' | 'settings' | 'admin' | 'reset-password')
+  // Navigation tabs ('practice' | 'lessons' | 'stats' | 'settings' | 'about' | 'privacy' | 'terms' | 'contact' | 'admin' | 'reset-password' | 'not-found')
   const getInitialTab = (): NavTab => {
     try {
-      const search = window.location.search.toLowerCase();
-      const hash = window.location.hash.replace('#', '').toLowerCase();
-      if (search.includes('type=recovery') || hash.includes('type=recovery')) {
-        return 'reset-password';
-      }
-      if (
-        hash === 'lessons' ||
-        hash === 'stats' ||
-        hash === 'settings' ||
-        hash === 'admin' ||
-        hash === 'reset-password'
-      ) {
-        return hash as NavTab;
-      }
+      return resolveTabFromLocation(
+        window.location.pathname,
+        window.location.hash,
+        window.location.search
+      );
     } catch {
-      // fallback
+      return 'practice';
     }
-    return 'practice';
   };
 
   const [activeTab, setActiveTabState] = useState<NavTab>(getInitialTab);
@@ -101,15 +142,17 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
 
-  // Sync activeTab with browser URL hash & history (preserving search params)
+  // Sync activeTab with clean URL path & browser history
   const setActiveTab = useCallback((tab: NavTab) => {
     setActiveTabState(tab);
     try {
-      const targetHash = tab === 'practice' ? '' : `#${tab}`;
-      const basePath = `${window.location.pathname}${window.location.search}`;
-      const newUrl = targetHash ? `${basePath}${targetHash}` : basePath;
-      if (window.location.hash !== targetHash) {
-        window.history.pushState({ tab }, '', newUrl);
+      const targetPath = getPathForTab(tab);
+      const currentFull = `${window.location.pathname}${window.location.hash}`;
+      if (tab !== 'not-found' && currentFull !== targetPath) {
+        window.history.pushState({ tab }, '', targetPath);
+      }
+      if (window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } catch {
       // ignore
@@ -127,18 +170,13 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       try {
-        const hash = window.location.hash.replace('#', '').toLowerCase();
-        if (
-          hash === 'lessons' ||
-          hash === 'stats' ||
-          hash === 'settings' ||
-          hash === 'admin' ||
-          hash === 'reset-password'
-        ) {
-          setActiveTabState(hash as NavTab);
-        } else {
-          setActiveTabState('practice');
-        }
+        setActiveTabState(
+          resolveTabFromLocation(
+            window.location.pathname,
+            window.location.hash,
+            window.location.search
+          )
+        );
       } catch {
         setActiveTabState('practice');
       }
@@ -147,6 +185,19 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  // Initialize optional GA4 telemetry once on mount (strictly no-op when unconfigured or opted out)
+  useEffect(() => {
+    initGA4();
+  }, []);
+
+  // Keep document title, meta tags, canonical link, and GA4 page_view in sync with active route
+  useEffect(() => {
+    const seoMeta = applyPageSeo(activeTab);
+    const trackedPath =
+      activeTab === 'not-found' ? window.location.pathname || '/404' : seoMeta.path;
+    trackGA4PageView(trackedPath, seoMeta.title);
+  }, [activeTab]);
 
   // Practice Modes & Time (default 90s = 01:30 minimum per level)
   const [practiceMode, setPracticeMode] = useState<PracticeMode>('normal');
@@ -221,6 +272,7 @@ export default function App() {
   const keyPressTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const xpAnimTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sessionSeqRef = useRef<number>(0);
+  const hasTrackedSessionStartRef = useRef<boolean>(false);
 
   const currentLesson = lessonsList[currentLessonIdx] || lessonsList[0];
   const currentLevel = currentLesson.levels[currentLevelIdx] || currentLesson.levels[0];
@@ -232,6 +284,10 @@ export default function App() {
   activeLinesRef.current = activeLines;
   const soundEnabledRef = useRef<boolean>(settings.soundEnabled);
   soundEnabledRef.current = settings.soundEnabled;
+  const practiceModeRef = useRef<PracticeMode>(practiceMode);
+  practiceModeRef.current = practiceMode;
+  const timeLimitRef = useRef<TimeLimit>(timeLimit);
+  timeLimitRef.current = timeLimit;
 
   // Sync audio engine & persist settings whenever settings change
   useEffect(() => {
@@ -306,6 +362,23 @@ export default function App() {
         xpEarned: Math.max(0, earnedXp)
       };
       cloudSync.persistCompletedSession(newSession);
+      trackGA4LessonComplete({
+        lessonId: lessonSnapshot.id,
+        levelNumber: levelSnapshot.levelNumber,
+        lessonTitle: lessonSnapshot.title,
+        wpm,
+        rawWpm,
+        accuracy,
+        elapsedSeconds: newSession.elapsedSeconds
+      });
+      trackGA4TypingTestComplete({
+        practiceMode: practiceModeRef.current,
+        wpm,
+        rawWpm,
+        accuracy,
+        errorCount: errors,
+        elapsedSeconds: newSession.elapsedSeconds
+      });
     },
     [cloudSync.persistCompletedSession]
   );
@@ -405,6 +478,7 @@ export default function App() {
       }
       startTimeRef.current = null;
       pausedElapsedMsRef.current = 0;
+      hasTrackedSessionStartRef.current = false;
       cursorIndexRef.current = 0;
       charStatesRef.current = {};
       correctCountRef.current = 0;
@@ -587,6 +661,19 @@ export default function App() {
 
       if (startTimeRef.current === null) {
         startTimeRef.current = Date.now();
+        if (!hasTrackedSessionStartRef.current) {
+          hasTrackedSessionStartRef.current = true;
+          trackGA4LessonStart({
+            lessonId: currentLessonRef.current.id,
+            levelNumber: currentLevelRef.current.levelNumber,
+            lessonTitle: currentLessonRef.current.title,
+            displayStyle: currentLevelRef.current.style
+          });
+          trackGA4TypingTestStart({
+            practiceMode: practiceModeRef.current,
+            timeLimitSeconds: timeLimitRef.current
+          });
+        }
       }
       if (!isPlaying) {
         setIsPlaying(true);
@@ -1001,7 +1088,7 @@ export default function App() {
       {/* FULL-PAGE VIEW 1: PRACTICE WORKSPACE                               */}
       {/* ------------------------------------------------------------------ */}
       {activeTab === 'practice' && (
-        <main className="w-full max-w-[1000px] flex flex-col items-center px-4 pt-3 pb-16 relative z-10 animate-fadeIn">
+        <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-4 pt-3 pb-12 relative z-10 animate-fadeIn">
           {/* Secondary Toolbar: Lesson, Level (1-10), Time, Mode */}
           <PracticeToolbar
             currentLesson={currentLesson}
@@ -1051,110 +1138,117 @@ export default function App() {
             onKeyClick={handleCharacterInput}
             onOpenSettings={() => setActiveTab('settings')}
           />
+
+          {/* Educational SEO Guide & FAQ rendered cleanly below interactive keyboard */}
+          <PracticeSeoGuide onNavigate={setActiveTab} />
+
+          {/* Optional AdSense slot strictly outside typing drill and collapses when unconfigured */}
+          <AdSlot slotId={PRACTICE_AD_SLOT} className="mt-2" />
         </main>
       )}
 
       {/* ------------------------------------------------------------------ */}
-      {/* FULL-PAGE VIEW 2: DEDICATED LESSONS PAGE                           */}
+      {/* FULL-PAGE VIEWS 2-11: LAZY-LOADED CURRICULUM, STATS, LEGAL & 404   */}
       {/* ------------------------------------------------------------------ */}
-      {activeTab === 'lessons' && (
-        <div className="w-full relative z-10">
-          <LessonsPage
-            lessons={lessonsList}
-            currentLessonIdx={currentLessonIdx}
-            currentLevelIdx={currentLevelIdx}
-            troubledKeys={troubledKeys}
-            practiceHistory={practiceHistory}
-            onSelectScreen={(lessonIdx, levelIdx = 0) => {
-              loadLevel(lessonIdx, levelIdx);
-              setActiveTab('practice');
-            }}
-            onSelectWeakKeysDrill={() => {
-              handlePracticeWeakKeys();
-              setActiveTab('practice');
-            }}
-            onNavigateToPractice={() => setActiveTab('practice')}
-          />
-        </div>
+      {activeTab !== 'practice' && (
+        <main className="w-full flex-1 relative z-10">
+          <Suspense
+            fallback={
+              <div className="w-full max-w-[1000px] mx-auto px-4 py-12 text-center">
+                <div className="inline-flex items-center px-5 py-3 rounded-2xl glass-card border border-white/95 text-xs font-semibold text-[#526580]">
+                  Loading view...
+                </div>
+              </div>
+            }
+          >
+            {activeTab === 'lessons' && (
+              <LessonsPage
+                lessons={lessonsList}
+                currentLessonIdx={currentLessonIdx}
+                currentLevelIdx={currentLevelIdx}
+                troubledKeys={troubledKeys}
+                practiceHistory={practiceHistory}
+                onSelectScreen={(lessonIdx, levelIdx = 0) => {
+                  loadLevel(lessonIdx, levelIdx);
+                  setActiveTab('practice');
+                }}
+                onSelectWeakKeysDrill={() => {
+                  handlePracticeWeakKeys();
+                  setActiveTab('practice');
+                }}
+                onNavigateToPractice={() => setActiveTab('practice')}
+              />
+            )}
+
+            {activeTab === 'stats' && (
+              <StatsPage
+                stats={stats}
+                practiceHistory={practiceHistory}
+                onPracticeWeakKeys={() => {
+                  handlePracticeWeakKeys();
+                  setActiveTab('practice');
+                }}
+                onNavigateToPractice={() => setActiveTab('practice')}
+                onClearHistory={!auth.isAuthenticated ? handleClearHistory : undefined}
+              />
+            )}
+
+            {activeTab === 'settings' && (
+              <SettingsPage
+                settings={settings}
+                onUpdateSettings={setSettings}
+                onResetSettings={handleResetSettings}
+                onNavigateToPractice={() => setActiveTab('practice')}
+                onAnalyticsPreferenceChange={() => {
+                  if (auth.user) {
+                    cloudSync.persistSettingsChange({ ...settings });
+                  }
+                }}
+              />
+            )}
+
+            {activeTab === 'admin' && (
+              <AdminPage
+                isAuthLoading={auth.isLoading}
+                isAuthenticated={auth.isAuthenticated}
+                profile={auth.profile}
+                onOpenSignIn={() => {
+                  setAuthModalMode('login');
+                  setAuthModalOpen(true);
+                }}
+                onNavigateToPractice={() => setActiveTab('practice')}
+              />
+            )}
+
+            {activeTab === 'reset-password' && (
+              <ResetPasswordPage
+                isAuthenticated={auth.isAuthenticated}
+                onSuccessComplete={() => {
+                  auth.clearRecoveryMode();
+                  setActiveTab('practice');
+                }}
+                onBackToPractice={() => {
+                  auth.clearRecoveryMode();
+                  setActiveTab('practice');
+                }}
+                onOpenAuthModal={() => {
+                  setAuthModalMode('forgot');
+                  setAuthModalOpen(true);
+                }}
+              />
+            )}
+
+            {activeTab === 'about' && <AboutPage onNavigate={setActiveTab} />}
+            {activeTab === 'privacy' && <PrivacyPolicyPage onNavigate={setActiveTab} />}
+            {activeTab === 'terms' && <TermsPage onNavigate={setActiveTab} />}
+            {activeTab === 'contact' && <ContactPage onNavigate={setActiveTab} />}
+            {activeTab === 'not-found' && <NotFoundPage onNavigate={setActiveTab} />}
+          </Suspense>
+        </main>
       )}
 
-      {/* ------------------------------------------------------------------ */}
-      {/* FULL-PAGE VIEW 3: DEDICATED STATS & ANALYTICS PAGE                 */}
-      {/* ------------------------------------------------------------------ */}
-      {activeTab === 'stats' && (
-        <div className="w-full relative z-10">
-          <StatsPage
-            stats={stats}
-            practiceHistory={practiceHistory}
-            onPracticeWeakKeys={() => {
-              handlePracticeWeakKeys();
-              setActiveTab('practice');
-            }}
-            onNavigateToPractice={() => setActiveTab('practice')}
-            onClearHistory={!auth.isAuthenticated ? handleClearHistory : undefined}
-          />
-        </div>
-      )}
-
-      {/* ------------------------------------------------------------------ */}
-      {/* FULL-PAGE VIEW 4: DEDICATED SETTINGS PAGE                          */}
-      {/* ------------------------------------------------------------------ */}
-      {activeTab === 'settings' && (
-        <div className="w-full relative z-10">
-          <SettingsPage
-            settings={settings}
-            onUpdateSettings={setSettings}
-            onResetSettings={handleResetSettings}
-            onNavigateToPractice={() => setActiveTab('practice')}
-            onAnalyticsPreferenceChange={() => {
-              if (auth.user) {
-                cloudSync.persistSettingsChange({ ...settings });
-              }
-            }}
-          />
-        </div>
-      )}
-
-      {/* ------------------------------------------------------------------ */}
-      {/* FULL-PAGE VIEW 5: PROTECTED ADMIN DASHBOARD                        */}
-      {/* ------------------------------------------------------------------ */}
-      {activeTab === 'admin' && (
-        <div className="w-full relative z-10">
-          <AdminPage
-            isAuthLoading={auth.isLoading}
-            isAuthenticated={auth.isAuthenticated}
-            profile={auth.profile}
-            onOpenSignIn={() => {
-              setAuthModalMode('login');
-              setAuthModalOpen(true);
-            }}
-            onNavigateToPractice={() => setActiveTab('practice')}
-          />
-        </div>
-      )}
-
-      {/* ------------------------------------------------------------------ */}
-      {/* FULL-PAGE VIEW 6: PASSWORD RECOVERY RESET PAGE                     */}
-      {/* ------------------------------------------------------------------ */}
-      {activeTab === 'reset-password' && (
-        <div className="w-full relative z-10">
-          <ResetPasswordPage
-            isAuthenticated={auth.isAuthenticated}
-            onSuccessComplete={() => {
-              auth.clearRecoveryMode();
-              setActiveTab('practice');
-            }}
-            onBackToPractice={() => {
-              auth.clearRecoveryMode();
-              setActiveTab('practice');
-            }}
-            onOpenAuthModal={() => {
-              setAuthModalMode('forgot');
-              setAuthModalOpen(true);
-            }}
-          />
-        </div>
-      )}
+      {/* Crawlable Semantic Footer with Legal & Informational Navigation */}
+      {activeTab !== 'admin' && <Footer activeTab={activeTab} onNavigate={setActiveTab} />}
 
       {/* ------------------------------------------------------------------ */}
       {/* AUTHENTICATION MODAL (Sign In / Create Account / Forgot Password)  */}

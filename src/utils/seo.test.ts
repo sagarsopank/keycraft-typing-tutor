@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  getPathForTab,
+  resolveTabFromLocation,
+  ROUTE_SEO_META
+} from './seo';
+import { isGA4Configured, initGA4 } from '../services/ga4Service';
+import { isAdSenseConfigured, initAdSense } from '../services/adsService';
+import { NavTab } from '../types';
+
+test('resolveTabFromLocation maps clean URL paths, trailing slashes, and case variants', () => {
+  assert.equal(resolveTabFromLocation('/'), 'practice');
+  assert.equal(resolveTabFromLocation('/index.html'), 'practice');
+  assert.equal(resolveTabFromLocation('/lessons'), 'lessons');
+  assert.equal(resolveTabFromLocation('/lessons/'), 'lessons');
+  assert.equal(resolveTabFromLocation('/LESSONS'), 'lessons');
+  assert.equal(resolveTabFromLocation('/stats'), 'stats');
+  assert.equal(resolveTabFromLocation('/settings'), 'settings');
+  assert.equal(resolveTabFromLocation('/about'), 'about');
+  assert.equal(resolveTabFromLocation('/privacy'), 'privacy');
+  assert.equal(resolveTabFromLocation('/terms'), 'terms');
+  assert.equal(resolveTabFromLocation('/contact'), 'contact');
+  assert.equal(resolveTabFromLocation('/admin'), 'admin');
+  assert.equal(resolveTabFromLocation('/reset-password'), 'reset-password');
+});
+
+test('resolveTabFromLocation preserves legacy hash navigation and recovery auth callbacks', () => {
+  assert.equal(resolveTabFromLocation('/', '#lessons'), 'lessons');
+  assert.equal(resolveTabFromLocation('/', '#admin'), 'admin');
+  assert.equal(resolveTabFromLocation('/', '#reset-password'), 'reset-password');
+  assert.equal(resolveTabFromLocation('/', '', '?type=recovery&token=xyz'), 'reset-password');
+  assert.equal(resolveTabFromLocation('/', '#access_token=abc&type=recovery'), 'reset-password');
+  // Normal signup confirmation hash should still load Practice Workspace cleanly
+  assert.equal(resolveTabFromLocation('/', '#access_token=abc&type=signup'), 'practice');
+});
+
+test('resolveTabFromLocation routes unknown paths to not-found', () => {
+  assert.equal(resolveTabFromLocation('/does-not-exist'), 'not-found');
+  assert.equal(resolveTabFromLocation('/lessons/extra-segment'), 'not-found');
+});
+
+test('getPathForTab returns clean canonical paths for every route', () => {
+  assert.equal(getPathForTab('practice'), '/');
+  assert.equal(getPathForTab('lessons'), '/lessons');
+  assert.equal(getPathForTab('about'), '/about');
+  assert.equal(getPathForTab('privacy'), '/privacy');
+  assert.equal(getPathForTab('terms'), '/terms');
+  assert.equal(getPathForTab('contact'), '/contact');
+});
+
+test('ROUTE_SEO_META defines unique titles/descriptions for public pages and noindex for private/404 pages', () => {
+  const indexableTabs: NavTab[] = [
+    'practice',
+    'lessons',
+    'stats',
+    'settings',
+    'about',
+    'privacy',
+    'terms',
+    'contact'
+  ];
+
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+
+  for (const tab of indexableTabs) {
+    const meta = ROUTE_SEO_META[tab];
+    assert.equal(meta.robots, 'index, follow');
+    assert.ok(meta.title.trim().length > 20, `Missing title for ${tab}`);
+    assert.ok(meta.description.trim().length > 50, `Missing description for ${tab}`);
+    assert.equal(titles.has(meta.title), false, `Duplicate title for ${tab}`);
+    assert.equal(descriptions.has(meta.description), false, `Duplicate description for ${tab}`);
+    titles.add(meta.title);
+    descriptions.add(meta.description);
+  }
+
+  assert.match(ROUTE_SEO_META.admin.robots, /^noindex/);
+  assert.match(ROUTE_SEO_META['reset-password'].robots, /^noindex/);
+  assert.match(ROUTE_SEO_META['not-found'].robots, /^noindex/);
+});
+
+test('GA4 and AdSense integrations remain safely disabled without real Google IDs', () => {
+  assert.equal(isGA4Configured, false);
+  assert.equal(initGA4(), false);
+  assert.equal(isAdSenseConfigured, false);
+  assert.equal(initAdSense(), false);
+});

@@ -19,6 +19,11 @@ const ALLOWED_PAGES = new Set([
   'lessons',
   'stats',
   'settings',
+  'about',
+  'privacy',
+  'terms',
+  'contact',
+  'not-found',
   'auth',
   'reset-password',
   'admin'
