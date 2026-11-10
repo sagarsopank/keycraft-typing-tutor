@@ -9,7 +9,7 @@ Welcome! This guide explains how your KeyCraft website is hosted for **$0/month*
 - **Selected Hosting Provider:** **Cloudflare Pages** (Free Plan)
 - **Current Monthly Cost:** **$0 / month** (No credit card required)
 - **Live Fallback Production URL:** **https://keycraft-typing-tutor.pages.dev**
-- **Latest Verified Deployment URL:** **https://e860fe7e.keycraft-typing-tutor.pages.dev**
+- **Latest Verified Deployment URL:** **https://25ccf91a.keycraft-typing-tutor.pages.dev**
 
 ### Why Cloudflare Pages Was Chosen
 - **Unlimited Static Bandwidth ($0 Egress):** No surprise charges if traffic spikes, unlike credit-pool limits (e.g., Netlify Free ~300 credits / ~15 GB) or non-commercial restrictions (Vercel Hobby / GitHub Pages).
@@ -49,7 +49,7 @@ KeyCraft connects to your existing Supabase backend (`https://kknecjzzmxjypkrzas
 | `VITE_SITE_URL` | GitHub Actions Variables *(Optional)* | Canonical base URL (defaults to `https://keycraft-typing-tutor.pages.dev`) | Public |
 | `VITE_CONTACT_EMAIL` | GitHub Actions Variables *(Optional)* | Public support email displayed on `/contact` | Public |
 | `VITE_GOOGLE_SITE_VERIFICATION` | GitHub Actions Variables *(Optional)* | Google Search Console HTML `<meta>` verification token | Public |
-| `VITE_GA4_MEASUREMENT_ID` | GitHub Actions Variables *(Optional)* | Google Analytics 4 Measurement ID (`G-...`) | Public |
+| `VITE_GA4_MEASUREMENT_ID` | `.env.local` & GitHub Actions Variables (`G-WM89M9EPTL`) | Google Analytics 4 Measurement ID | Public |
 | `VITE_ADSENSE_CLIENT_ID` | GitHub Actions Variables *(Optional)* | Google AdSense Publisher ID (`ca-pub-...`) | Public |
 | `VITE_ADSENSE_SLOT_ID` | GitHub Actions Variables *(Optional)* | Google AdSense Ad Unit Slot ID | Public |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub Repository Secrets | Target Cloudflare account for deploy | Secret |
@@ -105,9 +105,9 @@ Hosting is **$0**, CDN is **$0**, and SSL is **$0**, but registering a `.com` do
      - `https://*.keycraft-typing-tutor.pages.dev/**`
      - `http://localhost:3000/**`
    - Click **Save Changes**.
-3. **Google Search Console, GA4 & AdSense Configuration (Manual Google Account Steps):**
-   - **Search Console:** Add property `https://keycraft-typing-tutor.pages.dev`, choose HTML `<meta>` tag verification, set `VITE_GOOGLE_SITE_VERIFICATION` in GitHub Actions Variables, deploy, click **Verify**, and submit `sitemap.xml`.
-   - **GA4:** Create a GA4 Web data stream and set `VITE_GA4_MEASUREMENT_ID` (`G-...`) in GitHub Actions Variables so typing analytics events flow without hardcoding fake IDs.
+3. **Google Search Console, GA4 & AdSense Configuration:**
+   - **Search Console (Verification File Live):** [`public/googlea67e8e17861e6bb8.html`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/googlea67e8e17861e6bb8.html) is live at `https://keycraft-typing-tutor.pages.dev/googlea67e8e17861e6bb8.html`. Click **Verify** in Google Search Console, then submit `https://keycraft-typing-tutor.pages.dev/sitemap.xml`.
+   - **GA4 (Live):** Measurement ID `G-WM89M9EPTL` is saved in `.env.local` and GitHub Actions Variables (`VITE_GA4_MEASUREMENT_ID`) and verified active in live production.
    - **Google AdSense:** AdSense requires a custom top-level domain (such as `.com`) before approval; do not apply using only `.pages.dev`. Once on a custom domain, set `VITE_ADSENSE_CLIENT_ID` (`ca-pub-...`) and `VITE_ADSENSE_SLOT_ID` in GitHub Variables and replace [`public/ads.txt`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/ads.txt).
 4. **Custom `.com` Domain (Optional Next Step):**
    - Let me know whether you already own a `.com` domain or what domain name you would like to check before registering.

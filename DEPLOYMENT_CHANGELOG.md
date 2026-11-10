@@ -4,6 +4,19 @@ All deployment engineering, security hardening, and verification activities reco
 
 ---
 
+## 2026-11-10 — Google Search Console Verification File & GA4 Measurement ID Configured
+
+### Changes Applied
+- Created [`public/googlea67e8e17861e6bb8.html`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/googlea67e8e17861e6bb8.html) for Google Search Console HTML file ownership verification.
+- Updated [`public/_headers`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/_headers) with `must-revalidate` cache headers on `/googlea67e8e17861e6bb8.html`.
+- Configured `VITE_GA4_MEASUREMENT_ID` (`G-WM89M9EPTL`) in local `.env.local` (ignored by Git) and GitHub Actions Repository Variables (`vars.VITE_GA4_MEASUREMENT_ID`).
+
+### Live Verification (`https://keycraft-typing-tutor.pages.dev` / `https://25ccf91a.keycraft-typing-tutor.pages.dev`)
+- Verified `GET /googlea67e8e17861e6bb8.html` returns HTTP `200` with `text/html; charset=utf-8` and exact body `google-site-verification: googlea67e8e17861e6bb8.html`.
+- Verified live production DOM via headless Chrome injects `<script id="keycraft-ga4-script" async src="https://www.googletagmanager.com/gtag/js?id=G-WM89M9EPTL">`.
+
+---
+
 ## 2026-11-10 — Complete Google SEO, GA4 Telemetry, AdSense Readiness & Clean Routing
 
 ### Files Created
