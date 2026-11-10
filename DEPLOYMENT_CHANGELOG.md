@@ -4,6 +4,17 @@ All deployment engineering, security hardening, and verification activities reco
 
 ---
 
+## 2026-11-10 — Remove Visible Footer & Below-Keyboard Guide Section
+
+### Changes Applied
+- Removed `<PracticeSeoGuide />`, `<AdSlot />`, and `<Footer />` from visible rendering in [`src/App.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/App.tsx) and deleted the unused `src/components/Footer.tsx` and `src/components/PracticeSeoGuide.tsx` files per user request for a pure, distraction-free typing screen.
+- Retained an accessible `<h1 className="sr-only">KeyCraft — Free Interactive Touch Typing Tutor</h1>` landmark and kept `/about`, `/privacy`, `/terms`, and `/contact` accessible directly by URL and [`public/sitemap.xml`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/sitemap.xml).
+
+### Verification (`https://keycraft-typing-tutor.pages.dev` / `https://2dd21fc1.keycraft-typing-tutor.pages.dev`)
+- Verified visually and via Chrome CDP DOM audit: `<footer>` and FAQ guide text are absent on `/`, `/about`, `/privacy`, `/terms`, and `/contact`, all direct routes continue loading cleanly, `errors: []`, TypeScript `0` errors, **26 / 26** unit tests passing.
+
+---
+
 ## 2026-11-10 — PNG Social Share Card, PWA Manifest, UX Hardening & Full E2E Audit
 
 ### Changes Applied

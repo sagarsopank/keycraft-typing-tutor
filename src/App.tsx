@@ -45,12 +45,9 @@ import {
   trackGA4TypingTestStart
 } from './services/ga4Service';
 import { Header } from './components/Header';
-import { Footer } from './components/Footer';
 import { PracticeToolbar } from './components/PracticeToolbar';
 import { TypingDisplay } from './components/TypingDisplay';
 import { KeyboardChassis } from './components/KeyboardChassis';
-import { PracticeSeoGuide } from './components/PracticeSeoGuide';
-import { AdSlot } from './components/ads/AdSlot';
 import { CompletionModal } from './components/CompletionModal';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
 
@@ -111,15 +108,6 @@ const IGNORED_NON_TYPING_KEYS = new Set([
   'Process',
   'Dead'
 ]);
-
-const PRACTICE_AD_SLOT = (() => {
-  try {
-    const val = import.meta.env.VITE_ADSENSE_SLOT_ID;
-    return typeof val === 'string' ? val.trim() : '';
-  } catch {
-    return '';
-  }
-})();
 
 export default function App() {
   // Navigation tabs ('practice' | 'lessons' | 'stats' | 'settings' | 'about' | 'privacy' | 'terms' | 'contact' | 'admin' | 'reset-password' | 'not-found')
@@ -1088,7 +1076,8 @@ export default function App() {
       {/* FULL-PAGE VIEW 1: PRACTICE WORKSPACE                               */}
       {/* ------------------------------------------------------------------ */}
       {activeTab === 'practice' && (
-        <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-4 pt-3 pb-12 relative z-10 animate-fadeIn">
+        <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-4 pt-3 pb-16 relative z-10 animate-fadeIn">
+          <h1 className="sr-only">KeyCraft — Free Interactive Touch Typing Tutor</h1>
           {/* Secondary Toolbar: Lesson, Level (1-10), Time, Mode */}
           <PracticeToolbar
             currentLesson={currentLesson}
@@ -1138,12 +1127,6 @@ export default function App() {
             onKeyClick={handleCharacterInput}
             onOpenSettings={() => setActiveTab('settings')}
           />
-
-          {/* Educational SEO Guide & FAQ rendered cleanly below interactive keyboard */}
-          <PracticeSeoGuide onNavigate={setActiveTab} />
-
-          {/* Optional AdSense slot strictly outside typing drill and collapses when unconfigured */}
-          <AdSlot slotId={PRACTICE_AD_SLOT} className="mt-2" />
         </main>
       )}
 
@@ -1246,9 +1229,6 @@ export default function App() {
           </Suspense>
         </main>
       )}
-
-      {/* Crawlable Semantic Footer with Legal & Informational Navigation */}
-      {activeTab !== 'admin' && <Footer activeTab={activeTab} onNavigate={setActiveTab} />}
 
       {/* ------------------------------------------------------------------ */}
       {/* AUTHENTICATION MODAL (Sign In / Create Account / Forgot Password)  */}
