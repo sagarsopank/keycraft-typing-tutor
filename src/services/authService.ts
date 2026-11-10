@@ -132,6 +132,24 @@ export async function requestPasswordReset(email: string): Promise<{ error: stri
   return { error: error ? formatAuthError(error) : null };
 }
 
+export async function resendVerificationEmail(email: string): Promise<{ error: string | null }> {
+  if (!supabase) {
+    return { error: 'Cloud authentication is not configured yet.' };
+  }
+  const trimmed = email.trim();
+  if (!trimmed) {
+    return { error: 'Enter your email address first.' };
+  }
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: trimmed,
+    options: {
+      emailRedirectTo: getAuthRedirectUrl()
+    }
+  });
+  return { error: error ? formatAuthError(error) : null };
+}
+
 export async function updateUserPassword(newPassword: string): Promise<{ error: string | null }> {
   if (!supabase) {
     return { error: 'Cloud authentication is not configured yet.' };

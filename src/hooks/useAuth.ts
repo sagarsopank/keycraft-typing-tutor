@@ -22,17 +22,55 @@ function urlIndicatesRecovery(): boolean {
   }
 }
 
+function extractAuthCallbackErrorNotice(): string | null {
+  try {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashRaw = window.location.hash.startsWith('#')
+      ? window.location.hash.slice(1)
+      : window.location.hash;
+    const hashParams = hashRaw.includes('=') ? new URLSearchParams(hashRaw) : null;
+
+    const errCode = searchParams.get('error_code') || hashParams?.get('error_code') || '';
+    const errDesc =
+      searchParams.get('error_description') || hashParams?.get('error_description') || '';
+    const err = searchParams.get('error') || hashParams?.get('error') || '';
+
+    if (!err && !errCode && !errDesc) return null;
+
+    if (errCode === 'otp_expired') {
+      return 'That email link expired or was already used. If you already clicked it, try signing in with your email and password.';
+    }
+    return errDesc || 'Authentication link could not be completed. Please try signing in.';
+  } catch {
+    return null;
+  }
+}
+
 function stripAuthCallbackSearchParams(): void {
   try {
     const url = new URL(window.location.href);
-    const hasAuthParams =
-      url.searchParams.has('code') ||
-      url.searchParams.has('token_hash') ||
-      url.searchParams.has('type');
-    if (hasAuthParams) {
-      url.searchParams.delete('code');
-      url.searchParams.delete('token_hash');
-      url.searchParams.delete('type');
+    const searchKeys = ['code', 'token_hash', 'type', 'error', 'error_code', 'error_description'];
+    let modified = false;
+
+    for (const k of searchKeys) {
+      if (url.searchParams.has(k)) {
+        url.searchParams.delete(k);
+        modified = true;
+      }
+    }
+
+    // Clear Supabase error fragments like #error=access_denied... while keeping valid SPA tabs
+    const cleanTabs = new Set(['#lessons', '#stats', '#settings', '#admin', '#reset-password']);
+    if (
+      url.hash &&
+      !cleanTabs.has(url.hash.toLowerCase()) &&
+      (url.hash.includes('error=') || url.hash.includes('access_token=') || url.hash.includes('sb='))
+    ) {
+      url.hash = '';
+      modified = true;
+    }
+
+    if (modified) {
       const cleaned = `${url.pathname}${url.search}${url.hash}`;
       window.history.replaceState(window.history.state, '', cleaned);
     }
@@ -47,7 +85,9 @@ export function useAuth() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(isSupabaseConfigured);
   const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(urlIndicatesRecovery);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(() =>
+    extractAuthCallbackErrorNotice()
+  );
 
   const loadProfile = useCallback(async (targetUser: User | null) => {
     if (!targetUser) {

@@ -17,7 +17,8 @@ import {
   validatePassword,
   signInWithEmail,
   signUpWithEmail,
-  requestPasswordReset
+  requestPasswordReset,
+  resendVerificationEmail
 } from '../../services/authService';
 
 export type AuthModalMode = 'login' | 'signup' | 'forgot';
@@ -48,6 +49,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [resetSentEmail, setResetSentEmail] = useState<string | null>(null);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -55,6 +58,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMsg(null);
       setVerificationEmail(null);
       setResetSentEmail(null);
+      setResendStatus(null);
     }
   }, [isOpen, initialMode]);
 
@@ -76,8 +80,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg(null);
     setVerificationEmail(null);
     setResetSentEmail(null);
+    setResendStatus(null);
     setPassword('');
     setConfirmPassword('');
+  };
+
+  const handleResendVerification = async (targetEmail: string) => {
+    setResendStatus(null);
+    setIsResending(true);
+    const res = await resendVerificationEmail(targetEmail);
+    setIsResending(false);
+    if (res.error) {
+      setResendStatus(res.error);
+    } else {
+      setResendStatus('Verification email re-sent! Check your inbox.');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -229,6 +246,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
                 <button
                   type="button"
+                  disabled={isResending}
+                  onClick={() => handleResendVerification(verificationEmail)}
+                  className="text-xs font-semibold text-[#5d718c] hover:text-[#15345C] py-1 disabled:opacity-50"
+                >
+                  {isResending ? 'Sending link...' : 'Resend confirmation email'}
+                </button>
+                {resendStatus && (
+                  <p className="text-[11px] font-medium text-[#087bee]">{resendStatus}</p>
+                )}
+                <button
+                  type="button"
                   onClick={() => switchMode('login')}
                   className="text-xs font-semibold text-[#087bee] hover:underline py-1"
                 >
@@ -293,7 +321,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{errorMsg}</span>
+                  <div className="space-y-1">
+                    <div>{errorMsg}</div>
+                    {mode === 'login' &&
+                      errorMsg.toLowerCase().includes('verify your email') &&
+                      isValidEmail(email) && (
+                        <button
+                          type="button"
+                          disabled={isResending}
+                          onClick={() => handleResendVerification(email)}
+                          className="font-bold text-[#087bee] hover:underline block"
+                        >
+                          {isResending ? 'Sending...' : 'Resend confirmation email'}
+                        </button>
+                      )}
+                    {resendStatus && <div className="text-[#087bee] font-medium">{resendStatus}</div>}
+                  </div>
                 </div>
               )}
 
