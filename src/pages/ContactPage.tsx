@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Mail, CheckCircle2, AlertCircle, Send } from 'lucide-react';
+import { ArrowLeft, Mail, CheckCircle2, AlertCircle, Send, Copy, Check } from 'lucide-react';
 import { NavTab } from '../types';
 import { getPathForTab } from '../utils/seo';
 import { isValidEmail } from '../services/authService';
@@ -29,6 +29,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const formattedMessage = `Subject: [KeyCraft ${topic}] Message from ${name.trim()}\nFrom: ${name.trim()} (${email.trim()})\n\n${message.trim()}`;
+
+  const handleCopyInquiry = async () => {
+    try {
+      await navigator.clipboard.writeText(formattedMessage);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, tab: NavTab) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -100,27 +113,55 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
         )}
 
         {submitted ? (
-          <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2">
+          <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-3">
             <div className="flex items-center gap-2 font-bold text-sm">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              <span>Message Ready</span>
+              <span>
+                {PUBLIC_CONTACT_EMAIL ? 'Email Draft Opened' : 'Formatted Inquiry Ready'}
+              </span>
             </div>
             <p className="text-xs text-emerald-800 leading-relaxed">
-              Thank you for writing to KeyCraft.{' '}
               {PUBLIC_CONTACT_EMAIL
-                ? 'Your email client has been opened with your formatted message.'
-                : 'Your inquiry has been prepared cleanly.'}
+                ? 'Your email client has been opened with your formatted message to our support inbox.'
+                : 'No public support inbox is configured yet, so messages are not sent automatically from this page. You can copy your formatted inquiry below.'}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmitted(false);
-                setMessage('');
-              }}
-              className="mt-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:brightness-105"
-            >
-              Send Another Message
-            </button>
+            {!PUBLIC_CONTACT_EMAIL && (
+              <div className="space-y-2">
+                <pre className="p-3 rounded-xl bg-white/90 border border-emerald-200 text-[11px] text-slate-700 whitespace-pre-wrap font-mono">
+                  {formattedMessage}
+                </pre>
+                <button
+                  type="button"
+                  onClick={handleCopyInquiry}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Formatted Inquiry</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitted(false);
+                  setCopied(false);
+                  setMessage('');
+                }}
+                className="mt-1 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:brightness-105"
+              >
+                Send Another Message
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 max-w-xl" noValidate>

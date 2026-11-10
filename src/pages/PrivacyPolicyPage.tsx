@@ -63,9 +63,15 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
           </h2>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Guest Practice:</strong> Preferences (`typing_tutor_settings_v1`) and practice
-              history (`typing_tutor_sessions_v2`) remain strictly in your browser&apos;s local
-              storage.
+              <strong>Guest Practice:</strong> Preferences (
+              <code className="px-1 py-0.5 rounded bg-slate-100 text-[#15345C] text-[11px]">
+                typing_tutor_settings_v1
+              </code>
+              ) and practice history (
+              <code className="px-1 py-0.5 rounded bg-slate-100 text-[#15345C] text-[11px]">
+                typing_tutor_sessions_v2
+              </code>
+              ) remain strictly in your browser&apos;s local storage.
             </li>
             <li>
               <strong>Registered Accounts:</strong> If you sign up using an email address and
@@ -83,9 +89,10 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
           <p>
             KeyCraft collects minimal, non-fingerprinting usage telemetry (random session ID,
             visited tab/route, and active browsing duration) to understand overall site engagement.
-            Where Google Analytics 4 is enabled, aggregated typing milestones (`lesson_start`,
-            `lesson_complete`, WPM/accuracy summaries) may also be sent. You can disable analytics
-            at any time via your browser&apos;s <strong>Do Not Track</strong> setting or on the{' '}
+            Where Google Analytics 4 is enabled, aggregated typing milestones (such as lesson
+            starts, lesson completions, and WPM/accuracy summaries) are also sent. You can disable
+            analytics at any time via your browser&apos;s <strong>Do Not Track</strong> setting or on
+            the{' '}
             <a
               href={getPathForTab('settings')}
               onClick={(e) => go(e, 'settings')}

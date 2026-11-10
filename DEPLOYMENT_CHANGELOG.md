@@ -4,6 +4,20 @@ All deployment engineering, security hardening, and verification activities reco
 
 ---
 
+## 2026-11-10 — PNG Social Share Card, PWA Manifest, UX Hardening & Full E2E Audit
+
+### Changes Applied
+- Generated crisp raster social & icon assets from KeyCraft vector SVGs: [`public/og-image.png`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/og-image.png) (`1200×630`), [`public/icon-192.png`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/icon-192.png), [`public/icon-512.png`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/icon-512.png), and [`public/site.webmanifest`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/site.webmanifest).
+- Updated [`index.html`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/index.html) (`og:image` / `twitter:image` PNG tags with dimensions, `apple-touch-icon`, `manifest`, `theme-color`, Schema.org `image`) and [`public/_headers`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/public/_headers) caching rules.
+- Updated [`vite.config.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/vite.config.ts) to use `import.meta.dirname` (eliminating Vite 8 native configLoader warning).
+- Fixed literal JSX backticks to `<code>` elements in [`src/pages/PrivacyPolicyPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/PrivacyPolicyPage.tsx), improved honest inquiry formatting with a **Copy Formatted Inquiry** button in [`src/pages/ContactPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/ContactPage.tsx), and added optional-chaining `.closest?.()` guards on global `keydown` targets in [`src/App.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/App.tsx).
+
+### Live End-to-End Verification (`https://keycraft-typing-tutor.pages.dev` / `https://a88ea952.keycraft-typing-tutor.pages.dev`)
+- Verified HTTP `200` and content types for `/og-image.png`, `/icon-192.png`, `/icon-512.png`, `/site.webmanifest`, `/googlea67e8e17861e6bb8.html`, `/robots.txt`, and `/sitemap.xml`.
+- Executed live Chrome DevTools E2E audit across all 9 routes on mobile (`390×844`) and desktop (`1280×800`): `0px` horizontal overflow, `0` page errors (`PAGE_ERRORS: []`), `0` failed same-origin requests, active `G-WM89M9EPTL` GA4 tag, live typing keystroke progression, and `/contact` formatted copy flow verified.
+
+---
+
 ## 2026-11-10 — Google Search Console Verification File & GA4 Measurement ID Configured
 
 ### Changes Applied

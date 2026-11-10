@@ -898,7 +898,7 @@ export default function App() {
         targetTag === 'TEXTAREA' ||
         targetTag === 'SELECT' ||
         targetEl?.isContentEditable ||
-        targetEl?.closest('[role="dialog"]')
+        targetEl?.closest?.('[role="dialog"]')
       ) {
         return;
       }
@@ -907,7 +907,7 @@ export default function App() {
       if (isScreenComplete) {
         if (e.key === 'Enter') {
           // Allow focused modal buttons (Redo, Stats, Lessons, Drill) to trigger normally
-          if (targetEl?.closest('button, a, input, select, textarea')) return;
+          if (targetEl?.closest?.('button, a, input, select, textarea')) return;
           e.preventDefault();
           advanceToNextLevelOrLesson();
         } else if (e.key.toLowerCase() === 'r') {
@@ -933,7 +933,7 @@ export default function App() {
       // Quick restart shortcut: Tab (preserve Shift+Tab and Tab navigation inside header/toolbar)
       if (e.key === 'Tab') {
         const activeEl = document.activeElement as HTMLElement | null;
-        if (!e.shiftKey && !activeEl?.closest('header, [data-toolbar="true"]')) {
+        if (!e.shiftKey && !activeEl?.closest?.('header, [data-toolbar="true"]')) {
           e.preventDefault();
           loadLevel(currentLessonIdx, currentLevelIdx);
         }
