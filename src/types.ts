@@ -1,0 +1,151 @@
+export type FingerId =
+  | 'L_PINKY'
+  | 'L_RING'
+  | 'L_MIDDLE'
+  | 'L_INDEX'
+  | 'L_THUMB'
+  | 'R_THUMB'
+  | 'R_INDEX'
+  | 'R_MIDDLE'
+  | 'R_RING'
+  | 'R_PINKY';
+
+export interface KeyDefinition {
+  id: string;
+  label?: string;
+  top?: string;
+  bottom?: string;
+  width: string;
+  finger: FingerId;
+  bump?: boolean;
+  align?: 'bottom-left' | 'bottom-right' | 'center';
+  x: number;
+  y: number;
+  ariaLabel?: string;
+}
+
+export interface ActiveKeyInfo {
+  keyId: string | null;
+  shiftId: 'ShiftLeft' | 'ShiftRight' | null;
+  finger: FingerId | null;
+  targetKey: KeyDefinition | null;
+}
+
+export type CurriculumSection =
+  | 'Starting Out'
+  | 'Reaching Out'
+  | 'The Home Stretch'
+  | 'Custom Drills';
+
+export type LevelDisplayStyle = 'tiles' | 'column-drop';
+
+export interface LessonLevel {
+  levelNumber: number;
+  title: string;
+  style: LevelDisplayStyle;
+  targetKeys: string[];
+  minDurationSeconds: number;
+  lines: string[];
+  repeatBlocks: string[];
+}
+
+export interface Lesson {
+  id: number;
+  title: string;
+  section: CurriculumSection;
+  keysLabel: string;
+  description?: string;
+  levels: LessonLevel[];
+}
+
+export type CharacterStatus = 'correct' | 'corrected' | 'wrong' | 'error';
+
+export interface FlatChar {
+  char: string;
+  lineIdx: number;
+  cIdx: number;
+  globalIdx: number;
+  isLastInLine: boolean;
+}
+
+export type SoundProfile = 'tactile' | 'clicky' | 'thock' | 'gentle' | 'soft';
+export type HandSkinTone = 'medium-light' | 'fair' | 'golden' | 'deep' | 'cyber';
+export type FontSizePreference = 'small' | 'standard' | 'large' | 'extralarge';
+export type KeyboardStyle = 'glass' | 'marble' | 'classic';
+
+export interface AppSettings {
+  showHands: boolean;
+  handOpacity: number;
+  skinTone: HandSkinTone;
+  soundEnabled: boolean;
+  soundVolume: number;
+  soundProfile: SoundProfile;
+  colorCodedKeys: boolean;
+  stopOnError: boolean;
+  showLiveHud: boolean;
+  fontSize: FontSizePreference;
+  highContrast: boolean;
+  dyslexicFont: boolean;
+  showFingerGuideLine: boolean;
+  keyboardStyle: KeyboardStyle;
+}
+
+export type NavTab =
+  | 'practice'
+  | 'lessons'
+  | 'stats'
+  | 'settings'
+  | 'admin'
+  | 'reset-password';
+export type PracticeMode = 'normal' | 'strict' | 'speed';
+export type TimeLimit = 90 | 120 | 180 | 0;
+
+export interface TypingStats {
+  wpm: number;
+  accuracy: number;
+  rawWpm: number;
+  typedCount: number;
+  errorCount: number;
+  elapsedSeconds: number;
+  currentStreak: number;
+  maxStreak: number;
+  troubledKeys: Record<string, number>;
+  xp: number;
+}
+
+export interface PracticeSession {
+  id: string;
+  lessonId: number;
+  levelNumber?: number;
+  lessonTitle: string;
+  wpm: number;
+  rawWpm: number;
+  accuracy: number;
+  errorCount: number;
+  elapsedSeconds: number;
+  correctChars?: number;
+  totalKeystrokes?: number;
+  timestamp: number;
+  xpEarned: number;
+}
+
+export type UserRole = 'user' | 'admin';
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  emailVerified: boolean;
+  createdAt?: string;
+}
+
+export type SyncStatusState = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
+
+export interface CloudSyncStatus {
+  state: SyncStatusState;
+  pendingCount: number;
+  lastSyncedAt: number | null;
+  lastError: string | null;
+}
+

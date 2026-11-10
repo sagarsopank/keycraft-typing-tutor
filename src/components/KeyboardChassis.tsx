@@ -1,0 +1,338 @@
+import React, { memo } from 'react';
+import { Settings } from 'lucide-react';
+import { ActiveKeyInfo, AppSettings, KeyDefinition, KeyboardStyle } from '../types';
+import {
+  KEYBOARD_ROWS,
+  FINGER_ZONE_COLORS,
+  FINGER_ZONE_COLORS_HIGH_CONTRAST
+} from '../data/keyboard';
+import { HandsOverlay } from './HandsOverlay';
+
+interface KeyboardChassisProps {
+  activeKeyInfo: ActiveKeyInfo;
+  pressedPhysicalKey: string | null;
+  capsLockOn?: boolean;
+  settings: AppSettings;
+  onKeyClick: (char: string, code: string) => void;
+  onOpenSettings?: () => void;
+}
+
+// Home row resting keys that have subtle resting warmth/guides
+const HOME_ROW_KEYS = new Set(['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon']);
+
+// Modifier/control keys that should not emit printable characters when clicked
+const NON_CHAR_KEY_IDS = new Set([
+  'Tab',
+  'CapsLock',
+  'ShiftLeft',
+  'ShiftRight',
+  'ControlLeft',
+  'ControlRight',
+  'MetaLeft',
+  'MetaRight',
+  'AltLeft',
+  'AltRight'
+]);
+
+// Memoized chiclet keycap supporting Glass, Marble, and Classic styles
+const KeyCap: React.FC<{
+  keyObj: KeyDefinition;
+  isHighlighted: boolean;
+  isPhysicallyPressed: boolean;
+  isVirtualShiftActive: boolean;
+  capsLockOn: boolean;
+  fingerBgColor?: string;
+  highContrast: boolean;
+  keyboardStyle: KeyboardStyle;
+  onKeyClick: (char: string, code: string) => void;
+  onToggleVirtualShift: () => void;
+  onConsumeVirtualShift: () => void;
+  activeKeyInfo: ActiveKeyInfo;
+}> = memo(({
+  keyObj,
+  isHighlighted,
+  isPhysicallyPressed,
+  isVirtualShiftActive,
+  capsLockOn,
+  fingerBgColor,
+  highContrast,
+  keyboardStyle,
+  onKeyClick,
+  onToggleVirtualShift,
+  onConsumeVirtualShift,
+  activeKeyInfo
+}) => {
+  const handleClick = () => {
+    if (keyObj.id === 'ShiftLeft' || keyObj.id === 'ShiftRight') {
+      onToggleVirtualShift();
+      return;
+    }
+    if (NON_CHAR_KEY_IDS.has(keyObj.id)) {
+      return;
+    }
+
+    const useShift = isVirtualShiftActive || Boolean(activeKeyInfo.shiftId);
+
+    if (keyObj.id === 'Space') {
+      onKeyClick(' ', 'Space');
+      onConsumeVirtualShift();
+    } else if (keyObj.id === 'Backspace') {
+      onKeyClick('Backspace', 'Backspace');
+    } else if (keyObj.id === 'Enter') {
+      onKeyClick('\n', 'Enter');
+      onConsumeVirtualShift();
+    } else if (keyObj.label && keyObj.label.length === 1) {
+      const ch = useShift ? keyObj.label.toUpperCase() : keyObj.label.toLowerCase();
+      onKeyClick(ch, keyObj.id);
+      onConsumeVirtualShift();
+    } else if (keyObj.bottom) {
+      const ch = useShift ? keyObj.top || keyObj.bottom : keyObj.bottom;
+      onKeyClick(ch, keyObj.id);
+      onConsumeVirtualShift();
+    }
+  };
+
+  const isHomeRow = HOME_ROW_KEYS.has(keyObj.id);
+  const isShiftLatched =
+    isVirtualShiftActive && (keyObj.id === 'ShiftLeft' || keyObj.id === 'ShiftRight');
+
+  let styleClasses = '';
+  const roundedClass = keyboardStyle === 'classic' ? 'rounded-lg' : 'rounded-xl';
+
+  if (isHighlighted || isShiftLatched) {
+    if (highContrast) {
+      styleClasses = 'bg-blue-700 text-white border-2 border-blue-900 shadow-lg font-bold scale-[1.03] z-10';
+    } else if (keyboardStyle === 'marble') {
+      styleClasses = 'bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#1e40af] text-white border-b-2 border-b-[#1e3a8a] shadow-[0_2px_0_#172554,0_0_18px_rgba(37,99,235,0.6)] font-extrabold scale-[1.03] z-10';
+    } else if (keyboardStyle === 'classic') {
+      styleClasses = 'bg-gradient-to-b from-[#0284c7] to-[#0369a1] text-white border-t border-t-[#38bdf8] border-x border-x-[#0284c7] border-b-[3px] border-b-[#075985] shadow-[0_3px_0_#0c4a6e,0_0_14px_rgba(2,132,199,0.5)] font-extrabold scale-[1.03] z-10';
+    } else {
+      // Glass (default)
+      styleClasses = 'bg-gradient-to-b from-[#168bff] to-[#087bee] text-white border-transparent blue-glow font-extrabold scale-[1.03] z-10';
+    }
+  } else if (isPhysicallyPressed) {
+    if (keyboardStyle === 'marble') {
+      styleClasses = `${fingerBgColor ? '' : 'bg-[#cbd5e1]'} text-[#0f172a] border-[#94a3b8] translate-y-[1px] shadow-inner font-bold`;
+    } else if (keyboardStyle === 'classic') {
+      styleClasses = `${fingerBgColor ? '' : 'bg-[#e2e8f0]'} text-[#0f172a] border-b border-b-[#94a3b8] translate-y-[2px] shadow-[0_1px_0_#64748b] font-bold`;
+    } else {
+      // Glass (default)
+      styleClasses = `${fingerBgColor ? '' : 'bg-[#dceeff]'} text-[#15345C] border-[#93c5fd] translate-y-[1px] shadow-inner font-bold`;
+    }
+  } else {
+    // Normal resting key (omit opaque/gradient backgrounds when color-coded finger zone tint is active)
+    if (keyboardStyle === 'marble') {
+      styleClasses = `${
+        fingerBgColor ? '' : 'bg-gradient-to-b from-[#ffffff] via-[#f8fafc] to-[#e2e8f0]'
+      } text-[#1e293b] border-t border-l border-r border-[#ffffff] border-b-2 border-b-[#94a3b8] shadow-[0_2px_0_#94a3b8,0_4px_8px_rgba(15,23,42,0.08)] hover:brightness-95`;
+    } else if (keyboardStyle === 'classic') {
+      styleClasses = `${
+        fingerBgColor ? '' : 'bg-[#f8fafc]'
+      } text-[#1e293b] border-t-2 border-t-white border-x border-x-[#e2e8f0] border-b-[3px] border-b-[#94a3b8] shadow-[0_3px_0_#64748b,0_5px_8px_rgba(0,0,0,0.12)] hover:brightness-95`;
+    } else {
+      // Glass (default)
+      styleClasses = `${
+        fingerBgColor ? '' : 'bg-white/95 hover:bg-white'
+      } text-[#15345C] border border-white/90 shadow-[0_2px_0_#cbdcf0,0_4px_8px_rgba(12,40,90,0.06)]`;
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      id={`virtual-key-${keyObj.id}`}
+      onClick={handleClick}
+      aria-label={keyObj.ariaLabel || keyObj.label || keyObj.bottom || keyObj.id}
+      aria-pressed={isHighlighted || isShiftLatched ? 'true' : undefined}
+      style={fingerBgColor ? { backgroundColor: fingerBgColor } : undefined}
+      className={`relative shrink-0 h-[44px] ${keyObj.width} ${roundedClass} font-sans select-none transition-all duration-75 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#168bff] ${styleClasses}`}
+    >
+      {/* Home row resting guide glow */}
+      {isHomeRow && !isHighlighted && (
+        <span
+          className="absolute -top-0.5 w-2 h-1 rounded-full bg-amber-400/40 blur-[1px]"
+          title="Home row resting anchor"
+        />
+      )}
+
+      {/* Dual-legend keys (numbers & symbols) */}
+      {keyObj.top && keyObj.bottom ? (
+        <div className="w-full h-full flex flex-col items-center justify-between py-[4px] text-[11.5px] font-bold leading-none">
+          <span className="text-[#71839d]">{keyObj.top}</span>
+          <span className="text-[#15345C]">{keyObj.bottom}</span>
+        </div>
+      ) : keyObj.id === 'CapsLock' ? (
+        // Caps Lock with live LED indicator dot
+        <div className="w-full h-full flex items-center justify-start gap-1.5 px-2.5 text-[11px] font-semibold tracking-tight">
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 transition-colors ${
+              capsLockOn
+                ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.9)]'
+                : 'bg-slate-300'
+            }`}
+          />
+          <span className="text-[#15345C]">Caps Lock</span>
+        </div>
+      ) : keyObj.align === 'bottom-left' ? (
+        <div className="w-full h-full flex items-end justify-start px-2.5 pb-2 text-[11px] font-semibold leading-none tracking-tight">
+          <span>{keyObj.label}</span>
+        </div>
+      ) : keyObj.align === 'bottom-right' ? (
+        <div className="w-full h-full flex items-end justify-end px-2.5 pb-2 text-[11px] font-semibold leading-none tracking-tight">
+          <span>{keyObj.label}</span>
+        </div>
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-[13.5px] font-bold">
+          <span>{keyObj.label}</span>
+        </div>
+      )}
+
+      {/* Tactile Bumps on F and J */}
+      {keyObj.bump && (
+        <span
+          className={`absolute bottom-[5px] left-1/2 -translate-x-1/2 w-[12px] h-[2px] rounded-full ${
+            isHighlighted ? 'bg-white' : 'bg-[#98a8bc]'
+          }`}
+        />
+      )}
+    </button>
+  );
+});
+
+KeyCap.displayName = 'KeyCap';
+
+export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
+  activeKeyInfo,
+  pressedPhysicalKey,
+  capsLockOn = false,
+  settings,
+  onKeyClick,
+  onOpenSettings
+}) => {
+  const [scale, setScale] = React.useState(1);
+  const [isVirtualShiftActive, setIsVirtualShiftActive] = React.useState(false);
+
+  const handleToggleVirtualShift = React.useCallback(() => {
+    setIsVirtualShiftActive((prev) => !prev);
+  }, []);
+
+  const handleConsumeVirtualShift = React.useCallback(() => {
+    setIsVirtualShiftActive(false);
+  }, []);
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (typeof window === 'undefined') return;
+      const width = window.innerWidth;
+      if (width < 780) {
+        const nextScale = Math.min(1, Math.max(0.32, (width - 32) / 744));
+        setScale(nextScale);
+      } else {
+        setScale(1);
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  return (
+    <section
+      aria-label="Interactive Virtual Keyboard"
+      className="relative w-full flex flex-col items-center pb-6 pt-1 overflow-visible select-none"
+    >
+      {/* Scaler Box to handle responsive fitting on any display width */}
+      <div
+        style={{
+          width: Math.round(744 * scale),
+          height: Math.round(350 * scale)
+        }}
+        className="relative overflow-visible mx-auto"
+      >
+        <div
+          style={{
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+            width: 744,
+            height: 350
+          }}
+          className="relative origin-top-left"
+        >
+          {/* Chassis Outer Shell: Glass, Marble, or Classic */}
+          <div
+            className={`w-[744px] rounded-[36px] px-[16px] pt-[24px] pb-[18px] relative transition-all duration-200 ${
+              settings.highContrast
+                ? 'bg-[#cbd5e1] border-2 border-[#64748b]'
+                : settings.keyboardStyle === 'marble'
+                ? 'bg-gradient-to-br from-[#f8fafc] via-[#edf2f7] to-[#e2e8f0] border-2 border-white/95 shadow-[0_20px_50px_rgba(15,23,42,0.14),inset_0_2px_4px_rgba(255,255,255,0.95)]'
+                : settings.keyboardStyle === 'classic'
+                ? 'bg-[#e2e8f0] border-2 border-[#cbd5e1] shadow-[0_20px_45px_rgba(15,23,42,0.15),inset_0_2px_5px_rgba(255,255,255,0.8)]'
+                : 'glass-keyboard'
+            }`}
+          >
+            {/* Top-right Keyboard Settings Link inside Bezel (matches reference layout) */}
+            {onOpenSettings && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="absolute top-[5px] right-[18px] inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569] hover:text-[#087bee] underline underline-offset-2 transition z-30 focus:outline-none focus:ring-2 focus:ring-[#168bff] rounded px-1"
+              >
+                <Settings className="w-3 h-3" />
+                <span>Keyboard Settings</span>
+              </button>
+            )}
+
+            {/* 5 Rows of Mechanical Chiclet Keycaps */}
+            <div className="flex flex-col gap-[6px]">
+              {KEYBOARD_ROWS.map((row, rowIdx) => (
+                <div key={rowIdx} className="flex items-center justify-between">
+                  {row.map((keyObj) => {
+                    const isTargetKey = activeKeyInfo.keyId === keyObj.id;
+                    const isTargetShift = activeKeyInfo.shiftId === keyObj.id;
+                    const isPhysicallyPressed = pressedPhysicalKey === keyObj.id;
+                    const isHighlighted = isTargetKey || isTargetShift;
+
+                    const fingerBgColor =
+                      settings.colorCodedKeys && !isHighlighted
+                        ? settings.highContrast
+                          ? FINGER_ZONE_COLORS_HIGH_CONTRAST[keyObj.finger]
+                          : FINGER_ZONE_COLORS[keyObj.finger]
+                        : undefined;
+
+                    return (
+                      <KeyCap
+                        key={keyObj.id}
+                        keyObj={keyObj}
+                        isHighlighted={isHighlighted}
+                        isPhysicallyPressed={isPhysicallyPressed}
+                        isVirtualShiftActive={isVirtualShiftActive}
+                        capsLockOn={capsLockOn}
+                        fingerBgColor={fingerBgColor}
+                        highContrast={settings.highContrast}
+                        keyboardStyle={settings.keyboardStyle}
+                        onKeyClick={onKeyClick}
+                        onToggleVirtualShift={handleToggleVirtualShift}
+                        onConsumeVirtualShift={handleConsumeVirtualShift}
+                        activeKeyInfo={activeKeyInfo}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Translucent 3D-Shaded Hands Overlay */}
+          {settings.showHands && (
+            <HandsOverlay
+              activeKeyInfo={activeKeyInfo}
+              isPressing={Boolean(pressedPhysicalKey)}
+              opacity={settings.handOpacity}
+              skinTone={settings.skinTone}
+            />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

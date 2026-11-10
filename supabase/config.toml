@@ -1,0 +1,7 @@
+project_id = "kknecjzzmxjypkrzascx"
+
+[functions.track-analytics]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = true
