@@ -27,6 +27,13 @@ test('formatAuthError translates technical auth errors into beginner-friendly gu
     formatAuthError({ message: 'User already registered' }),
     /already exists/i
   );
+  assert.match(
+    formatAuthError({
+      code: 'over_email_send_rate_limit',
+      message: 'email rate limit exceeded'
+    }),
+    /2 emails\/hour/i
+  );
 });
 
 test('admin date range builder computes expected UTC date windows', () => {

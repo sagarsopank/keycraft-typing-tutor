@@ -23,6 +23,10 @@ export function formatAuthError(error: unknown): string {
       : typeof error === 'string'
         ? error
         : '';
+  const errorCode =
+    error && typeof error === 'object' && 'code' in error
+      ? String((error as { code: unknown }).code).toLowerCase()
+      : '';
 
   const lower = rawMessage.toLowerCase();
   if (!rawMessage) return 'Something went wrong during authentication. Please try again.';
@@ -38,8 +42,11 @@ export function formatAuthError(error: unknown): string {
   if (lower.includes('password should be at least')) {
     return 'Password must be at least 8 characters long.';
   }
+  if (errorCode === 'over_email_send_rate_limit' || lower.includes('email rate limit')) {
+    return 'Hourly confirmation email limit reached (Supabase free mailer allows 2 emails/hour). Please try again later or sign in with an existing account.';
+  }
   if (lower.includes('rate limit') || lower.includes('too many requests')) {
-    return 'Too many attempts. Please wait a minute and try again.';
+    return 'Too many attempts right now. Please wait a minute and try again.';
   }
   if (lower.includes('failed to fetch') || lower.includes('network')) {
     return 'Unable to reach KeyCraft servers right now. Check your internet connection.';
