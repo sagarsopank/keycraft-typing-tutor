@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { Award, Zap, Target, Clock, RotateCcw, ChevronRight, Star, Sparkles } from 'lucide-react';
 import { Lesson, TypingStats } from '../types';
 import { getPerformanceRating } from '../utils/typingLogic';
+import { useTheme } from '../context/ThemeContext';
 
 interface CompletionModalProps {
   isOpen: boolean;
@@ -33,6 +34,8 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
   onNavigateToStats,
   onNavigateToLessons
 }) => {
+  const { isDarkNeon } = useTheme();
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -61,22 +64,40 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="completion-title"
-      className="fixed inset-0 bg-[#061c3b]/45 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn select-none"
+      className={`fixed inset-0 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn select-none ${
+        isDarkNeon ? 'bg-[#030817]/75' : 'bg-[#061c3b]/45'
+      }`}
     >
-      <div className="bg-white/95 backdrop-blur-2xl rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-[0_24px_64px_rgba(8,37,75,0.22)] border border-white/90 text-center animate-scaleUp">
+      <div className="kc-card-elevated backdrop-blur-2xl rounded-3xl max-w-md w-full p-6 sm:p-7 border text-center animate-scaleUp">
         {/* Top Trophy Icon */}
-        <div className="w-14 h-14 rounded-full bg-[#dceeff] text-[#087bee] mx-auto flex items-center justify-center mb-3 shadow-inner">
+        <div
+          className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3 shadow-inner ${
+            isDarkNeon
+              ? 'bg-[#00B8FF]/20 text-[#00F0FF] border border-[#00F0FF]/40 shadow-[0_0_20px_rgba(0,240,255,0.25)]'
+              : 'bg-[#dceeff] text-[#087bee]'
+          }`}
+        >
           <Award className="w-8 h-8" />
         </div>
 
         {/* Rating Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold mb-2 shadow-xs bg-amber-100 text-amber-800">
-          <div className="flex text-amber-500">
+        <div
+          className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold mb-2 shadow-xs ${
+            isDarkNeon
+              ? 'bg-[#FFD43B]/15 text-[#FFD43B] border border-[#FFD43B]/35'
+              : 'bg-amber-100 text-amber-800'
+          }`}
+        >
+          <div className="flex text-amber-400">
             {Array.from({ length: 5 }).map((_, i) => (
               <Star
                 key={i}
                 className={`w-3.5 h-3.5 ${
-                  i < rating.stars ? 'fill-amber-400 text-amber-400' : 'text-amber-200'
+                  i < rating.stars
+                    ? 'fill-amber-400 text-amber-400'
+                    : isDarkNeon
+                    ? 'text-slate-600'
+                    : 'text-amber-200'
                 }`}
               />
             ))}
@@ -84,55 +105,76 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
           <span>{rating.title}</span>
         </div>
 
-        <h2 id="completion-title" className="text-xl font-bold text-gray-800">
+        <h2 id="completion-title" className="text-xl font-bold kc-title">
           {lesson.id === 999
             ? 'Custom Weak Keys Drill Complete!'
             : `Lesson ${lesson.id} • Level ${levelNumber} of ${totalLevels} Complete!`}
         </h2>
-        <p className="text-xs text-gray-500 mt-0.5 mb-5">{lesson.title}</p>
+        <p className="text-xs kc-muted mt-0.5 mb-5">{lesson.title}</p>
 
         {/* 3 Main Metric Cards */}
         <div className="grid grid-cols-3 gap-2.5 mb-5">
-          <div className="bg-[#f8fafc] border border-gray-200/80 rounded-xl p-3">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-gray-500 mb-0.5">
-              <Zap className="w-3.5 h-3.5 text-[#1a85d6]" />
+          <div className="kc-subpanel border rounded-xl p-3">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-medium kc-muted mb-0.5">
+              <Zap className="w-3.5 h-3.5 kc-accent-text" />
               <span>Speed</span>
             </div>
-            <div className="text-2xl font-extrabold text-[#1a85d6]">{stats.wpm}</div>
-            <div className="text-[10px] text-gray-400">Net WPM</div>
+            <div className={`text-2xl font-extrabold ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#1a85d6]'}`}>
+              {stats.wpm}
+            </div>
+            <div className="text-[10px] kc-muted">Net WPM</div>
           </div>
 
-          <div className="bg-[#f8fafc] border border-gray-200/80 rounded-xl p-3">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-gray-500 mb-0.5">
-              <Target className="w-3.5 h-3.5 text-[#2e7d32]" />
+          <div className="kc-subpanel border rounded-xl p-3">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-medium kc-muted mb-0.5">
+              <Target className={`w-3.5 h-3.5 ${isDarkNeon ? 'text-[#00E59B]' : 'text-[#2e7d32]'}`} />
               <span>Accuracy</span>
             </div>
-            <div className="text-2xl font-extrabold text-[#2e7d32]">
+            <div className={`text-2xl font-extrabold ${isDarkNeon ? 'text-[#00E59B]' : 'text-[#2e7d32]'}`}>
               {stats.accuracy}%
             </div>
-            <div className="text-[10px] text-gray-400">{stats.errorCount} errors</div>
+            <div className="text-[10px] kc-muted">{stats.errorCount} errors</div>
           </div>
 
-          <div className="bg-[#f8fafc] border border-gray-200/80 rounded-xl p-3">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-gray-500 mb-0.5">
-              <Clock className="w-3.5 h-3.5 text-amber-500" />
+          <div className="kc-subpanel border rounded-xl p-3">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-medium kc-muted mb-0.5">
+              <Clock className="w-3.5 h-3.5 text-amber-400" />
               <span>Time</span>
             </div>
-            <div className="text-2xl font-extrabold text-gray-700">
+            <div className="text-2xl font-extrabold kc-title">
               {Math.max(1, Math.round(stats.elapsedSeconds))}s
             </div>
-            <div className="text-[10px] text-gray-400">Duration</div>
+            <div className="text-[10px] kc-muted">Duration</div>
           </div>
         </div>
 
         {/* Weak Keys Feedback if any mistakes occurred */}
         {troubledKeysList.length > 0 && onPracticeWeakKeys && (
-          <div className="mb-5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-left flex items-center justify-between">
+          <div
+            className={`mb-5 p-2.5 rounded-xl border text-left flex items-center justify-between ${
+              isDarkNeon
+                ? 'bg-rose-500/15 border-rose-400/40'
+                : 'bg-rose-50 border-rose-200'
+            }`}
+          >
             <div>
-              <div className="text-xs font-bold text-rose-800">Keys to strengthen:</div>
-              <div className="text-xs text-rose-700 font-mono mt-0.5 flex flex-wrap gap-1.5">
+              <div className={`text-xs font-bold ${isDarkNeon ? 'text-rose-200' : 'text-rose-800'}`}>
+                Keys to strengthen:
+              </div>
+              <div
+                className={`text-xs font-mono mt-0.5 flex flex-wrap gap-1.5 ${
+                  isDarkNeon ? 'text-rose-300' : 'text-rose-700'
+                }`}
+              >
                 {troubledKeysList.map(([key, count]) => (
-                  <span key={key} className="bg-white px-1.5 py-0.5 rounded border border-rose-300 font-bold">
+                  <span
+                    key={key}
+                    className={`px-1.5 py-0.5 rounded border font-bold ${
+                      isDarkNeon
+                        ? 'bg-[#07132B] border-rose-400/40 text-white'
+                        : 'bg-white border-rose-300'
+                    }`}
+                  >
                     {key === ' ' ? 'Space' : key === '\n' ? 'Enter' : `'${key}'`} ({count}x)
                   </span>
                 ))}
@@ -154,16 +196,20 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
           <button
             type="button"
             onClick={onRedoScreen}
-            className="flex-1 py-2.5 px-4 rounded-2xl border border-slate-200 text-[#15345C] font-semibold text-sm hover:bg-slate-50 transition flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+            className="flex-1 py-2.5 px-4 rounded-2xl border kc-btn-secondary font-semibold text-sm transition flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#168bff]"
           >
-            <RotateCcw className="w-4 h-4 text-[#71839d]" />
+            <RotateCcw className="w-4 h-4 kc-muted" />
             <span>Redo (R)</span>
           </button>
 
           <button
             type="button"
             onClick={onNextScreen}
-            className="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8] text-white font-bold text-sm shadow-[0_2px_12px_rgba(22,139,255,0.35)] transition flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+            className={`flex-1 py-2.5 px-4 rounded-2xl text-white font-bold text-sm transition flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#00F0FF] ${
+              isDarkNeon
+                ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_18px_rgba(0,184,255,0.45)]'
+                : 'bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8] shadow-[0_2px_12px_rgba(22,139,255,0.35)]'
+            }`}
           >
             <span>
               {levelNumber < totalLevels
@@ -177,12 +223,12 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
         </div>
 
         {/* Secondary Navigation Links */}
-        <div className="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-slate-100 text-xs">
+        <div className="flex items-center justify-center gap-4 mt-4 pt-3 border-t kc-divider text-xs">
           {onNavigateToStats && (
             <button
               type="button"
               onClick={onNavigateToStats}
-              className="text-[#087bee] font-bold hover:underline"
+              className="kc-accent-text font-bold hover:underline"
             >
               View Full Stats Dashboard →
             </button>
@@ -191,7 +237,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
             <button
               type="button"
               onClick={onNavigateToLessons}
-              className="text-[#71839d] hover:text-[#15345C] font-semibold"
+              className="kc-muted hover:underline font-semibold"
             >
               All Lessons
             </button>

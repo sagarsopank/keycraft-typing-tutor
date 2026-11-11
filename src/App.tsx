@@ -31,6 +31,7 @@ import { calculateCumulativeXp } from './services/syncService';
 import { useAuth } from './hooks/useAuth';
 import { useCloudSync } from './hooks/useCloudSync';
 import { useVisitorAnalytics } from './hooks/useVisitorAnalytics';
+import { useTheme } from './context/ThemeContext';
 import {
   applyPageSeo,
   getPathForTab,
@@ -48,6 +49,7 @@ import { Header } from './components/Header';
 import { PracticeToolbar } from './components/PracticeToolbar';
 import { TypingDisplay } from './components/TypingDisplay';
 import { KeyboardChassis } from './components/KeyboardChassis';
+import { DarkNeonMascotCard, DarkNeonTipsCard } from './components/PracticeSidePanels';
 import { CompletionModal } from './components/CompletionModal';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
 
@@ -126,9 +128,11 @@ export default function App() {
   const [activeTab, setActiveTabState] = useState<NavTab>(getInitialTab);
 
   // Authentication & Auth Modal state
+  const { isDarkNeon } = useTheme();
   const auth = useAuth();
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
+  const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
 
   // Sync activeTab with clean URL path & browser history
   const setActiveTab = useCallback((tab: NavTab) => {
@@ -907,14 +911,14 @@ export default function App() {
 
       // When in dedicated non-practice page, let normal typing and selects work
       if (activeTab !== 'practice') {
-        if (e.key === 'Escape' && activeTab !== 'reset-password') {
+        if (e.key === 'Escape' && activeTab !== 'reset-password' && !isThemeMenuOpen) {
           setActiveTab('practice');
         }
         return;
       }
 
-      // Ignore drill input while a PracticeToolbar dropdown is open
-      if (isToolbarMenuOpen) {
+      // Ignore drill input while a PracticeToolbar or ThemeSwitcher dropdown is open
+      if (isToolbarMenuOpen || isThemeMenuOpen) {
         return;
       }
 
@@ -972,6 +976,7 @@ export default function App() {
     isScreenComplete,
     activeTab,
     isToolbarMenuOpen,
+    isThemeMenuOpen,
     authModalOpen,
     currentLessonIdx,
     currentLevelIdx,
@@ -1001,19 +1006,64 @@ export default function App() {
       className={`min-h-screen w-full flex flex-col items-center select-none overflow-x-hidden font-sans relative ${
         settings.highContrast
           ? 'bg-slate-200 text-slate-950'
+          : isDarkNeon
+          ? 'ambient-mesh-bg text-white'
           : 'ambient-mesh-bg text-[#15345C]'
       }`}
     >
-      {/* Decorative ambient background glass lighting orbs */}
-      {!settings.highContrast && (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none">
-          <div className="absolute -top-28 -left-28 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-sky-200/45 to-blue-200/30 blur-2xl" />
-          <div className="absolute top-[20%] -right-32 w-[42rem] h-[42rem] rounded-full bg-gradient-to-tl from-blue-200/40 to-sky-100/30 blur-3xl" />
-          <div className="absolute -bottom-32 -left-24 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-sky-100/60 to-blue-100/40 blur-2xl" />
-          <div className="absolute top-[10%] -left-28 w-[480px] h-[580px] rounded-[120px] border border-white/50 bg-white/15 -rotate-12 backdrop-blur-[1px]" />
-          <div className="absolute top-[32%] -right-32 w-[540px] h-[640px] rounded-full border border-white/50 bg-white/15 backdrop-blur-[1px]" />
-        </div>
-      )}
+      {/* Decorative ambient background elements matching active theme */}
+      {!settings.highContrast &&
+        (isDarkNeon ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none"
+          >
+            {/* Glowing neon orbs */}
+            <div className="absolute -top-32 -left-24 w-[34rem] h-[34rem] rounded-full bg-[#00B8FF]/20 blur-3xl animate-neon-glow" />
+            <div className="absolute top-[12%] -right-28 w-[36rem] h-[36rem] rounded-full bg-[#8B35FF]/22 blur-3xl animate-neon-glow" />
+            <div className="absolute -bottom-36 left-[12%] w-[32rem] h-[32rem] rounded-full bg-[#087BFF]/18 blur-3xl" />
+
+            {/* Subtle curved neon ribbon lines (GPU SVG) */}
+            <svg
+              viewBox="0 0 1440 900"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full opacity-55"
+            >
+              <defs>
+                <linearGradient id="neonRibbonLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#00F0FF" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#8B35FF" stopOpacity="0.15" />
+                </linearGradient>
+                <linearGradient id="neonRibbonRight" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#8B35FF" stopOpacity="0.7" />
+                  <stop offset="100%" stopColor="#00B8FF" stopOpacity="0.2" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M -60 720 C 120 640, 260 830, 480 860"
+                stroke="url(#neonRibbonLeft)"
+                strokeWidth="2.5"
+                fill="none"
+              />
+              <path
+                d="M 1180 180 C 1340 210, 1430 380, 1480 510"
+                stroke="url(#neonRibbonRight)"
+                strokeWidth="3"
+                fill="none"
+              />
+              <circle cx="84" cy="190" r="145" stroke="#00B8FF" strokeOpacity="0.18" strokeWidth="2" fill="none" />
+              <circle cx="1360" cy="790" r="185" stroke="#8B35FF" strokeOpacity="0.22" strokeWidth="2.5" fill="none" />
+            </svg>
+          </div>
+        ) : (
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none">
+            <div className="absolute -top-28 -left-28 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-sky-200/45 to-blue-200/30 blur-2xl" />
+            <div className="absolute top-[20%] -right-32 w-[42rem] h-[42rem] rounded-full bg-gradient-to-tl from-blue-200/40 to-sky-100/30 blur-3xl" />
+            <div className="absolute -bottom-32 -left-24 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-sky-100/60 to-blue-100/40 blur-2xl" />
+            <div className="absolute top-[10%] -left-28 w-[480px] h-[580px] rounded-[120px] border border-white/50 bg-white/15 -rotate-12 backdrop-blur-[1px]" />
+            <div className="absolute top-[32%] -right-32 w-[540px] h-[640px] rounded-full border border-white/50 bg-white/15 backdrop-blur-[1px]" />
+          </div>
+        ))}
 
       {/* ------------------------------------------------------------------ */}
       {/* TOP FLOATING DARK NAVY GLASS HEADER                                */}
@@ -1041,6 +1091,7 @@ export default function App() {
           }}
           onSyncNow={() => cloudSync.manualSyncNow()}
           onUpdateDisplayName={(name) => auth.saveDisplayName(name)}
+          onThemeMenuOpenChange={setIsThemeMenuOpen}
         />
       </div>
 
@@ -1076,7 +1127,11 @@ export default function App() {
       {/* FULL-PAGE VIEW 1: PRACTICE WORKSPACE                               */}
       {/* ------------------------------------------------------------------ */}
       {activeTab === 'practice' && (
-        <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-4 pt-3 pb-16 relative z-10 animate-fadeIn">
+        <main
+          className={`w-full ${
+            isDarkNeon ? 'max-w-[1360px]' : 'max-w-[1000px]'
+          } flex-1 flex flex-col items-center px-4 pt-3 pb-14 relative z-10 animate-fadeIn`}
+        >
           <h1 className="sr-only">KeyCraft — Free Interactive Touch Typing Tutor</h1>
           {/* Secondary Toolbar: Lesson, Level (1-10), Time, Mode */}
           <PracticeToolbar
@@ -1094,39 +1149,58 @@ export default function App() {
             onMenuOpenChange={setIsToolbarMenuOpen}
           />
 
-          {/* Screenshot-Style Typing Display (8-Tile Strip or 4-Lane Column Drop) */}
-          <TypingDisplay
-            flatChars={flatChars}
-            charStates={charStates}
-            cursorIndex={cursorIndex}
-            errorFlashIndex={errorFlashIndex}
-            isScreenComplete={isScreenComplete}
-            activeCharObj={activeCharObj}
-            displayStyle={currentLevel.style}
-            lessonTitle={currentLesson.title}
-            levelNumber={currentLevel.levelNumber}
-            totalLevels={currentLesson.levels.length}
-            elapsedSeconds={elapsedSeconds}
-            minDurationSeconds={currentLevel.minDurationSeconds}
-            timeLimit={timeLimit}
-            fontSize={settings.fontSize}
-            highContrast={settings.highContrast}
-            dyslexicFont={settings.dyslexicFont}
-            isFocused={!authModalOpen && isFocused}
-            onFocusClick={() => {
-              setIsFocused(true);
-            }}
-          />
+          <div
+            className={`w-full flex flex-col items-center justify-center ${
+              isDarkNeon ? 'xl:flex-row xl:items-center gap-6 xl:gap-7' : ''
+            }`}
+          >
+            {isDarkNeon && <DarkNeonMascotCard />}
 
-          {/* Modern Chiclet Keyboard Chassis with Realistic Translucent Hands */}
-          <KeyboardChassis
-            activeKeyInfo={activeKeyInfo}
-            pressedPhysicalKey={pressedPhysicalKey}
-            capsLockOn={capsLockOn}
-            settings={settings}
-            onKeyClick={handleCharacterInput}
-            onOpenSettings={() => setActiveTab('settings')}
-          />
+            <div className="w-full max-w-[820px] flex flex-col items-center">
+              {/* Screenshot-Style Typing Display (8-Tile Strip or 4-Lane Column Drop) */}
+              <TypingDisplay
+                flatChars={flatChars}
+                charStates={charStates}
+                cursorIndex={cursorIndex}
+                errorFlashIndex={errorFlashIndex}
+                isScreenComplete={isScreenComplete}
+                activeCharObj={activeCharObj}
+                displayStyle={currentLevel.style}
+                lessonTitle={currentLesson.title}
+                levelNumber={currentLevel.levelNumber}
+                totalLevels={currentLesson.levels.length}
+                elapsedSeconds={elapsedSeconds}
+                minDurationSeconds={currentLevel.minDurationSeconds}
+                timeLimit={timeLimit}
+                fontSize={settings.fontSize}
+                highContrast={settings.highContrast}
+                dyslexicFont={settings.dyslexicFont}
+                isFocused={!authModalOpen && isFocused}
+                onFocusClick={() => {
+                  setIsFocused(true);
+                }}
+              />
+
+              {/* Modern Chiclet Keyboard Chassis with Realistic Translucent Hands */}
+              <KeyboardChassis
+                activeKeyInfo={activeKeyInfo}
+                pressedPhysicalKey={pressedPhysicalKey}
+                capsLockOn={capsLockOn}
+                settings={settings}
+                onKeyClick={handleCharacterInput}
+                onOpenSettings={() => setActiveTab('settings')}
+              />
+            </div>
+
+            {isDarkNeon && (
+              <DarkNeonTipsCard
+                activeKeyInfo={activeKeyInfo}
+                accuracy={stats.accuracy}
+                wpm={stats.wpm}
+                isPlaying={isPlaying}
+              />
+            )}
+          </div>
         </main>
       )}
 
@@ -1138,7 +1212,11 @@ export default function App() {
           <Suspense
             fallback={
               <div className="w-full max-w-[1000px] mx-auto px-4 py-12 text-center">
-                <div className="inline-flex items-center px-5 py-3 rounded-2xl glass-card border border-white/95 text-xs font-semibold text-[#526580]">
+                <div
+                  className={`inline-flex items-center px-5 py-3 rounded-2xl glass-card text-xs font-semibold ${
+                    isDarkNeon ? 'text-[#9FB2D0]' : 'border border-white/95 text-[#526580]'
+                  }`}
+                >
                   Loading view...
                 </div>
               </div>

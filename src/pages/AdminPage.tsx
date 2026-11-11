@@ -171,9 +171,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   if (isAuthLoading) {
     return (
-      <div className="w-full max-w-2xl mx-auto px-4 py-20 flex flex-col items-center gap-3 text-[#15345C]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#087bee]" />
-        <p className="text-xs font-semibold text-[#64748b]">Verifying session permissions...</p>
+      <div className="w-full max-w-2xl mx-auto px-4 py-20 flex flex-col items-center gap-3 kc-title">
+        <Loader2 className="w-8 h-8 animate-spin kc-accent-text" />
+        <p className="text-xs font-semibold kc-muted">Verifying session permissions...</p>
       </div>
     );
   }
@@ -181,12 +181,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   if (!isAuthenticated) {
     return (
       <div className="w-full max-w-lg mx-auto px-4 py-14 animate-fadeIn select-text">
-        <div className="p-8 rounded-[28px] glass-card border border-white/95 shadow-lg text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-[#087bee]">
+        <div className="p-8 rounded-[28px] glass-card border text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl kc-badge-accent border flex items-center justify-center">
             <Lock className="w-7 h-7" />
           </div>
-          <h1 className="text-xl font-extrabold text-[#15345C]">Administrator Sign-In Required</h1>
-          <p className="text-xs text-[#64748b] leading-relaxed">
+          <h1 className="text-xl font-extrabold kc-title">Administrator Sign-In Required</h1>
+          <p className="text-xs kc-muted leading-relaxed">
             Sign in with an administrator account to view KeyCraft platform analytics and user
             summaries.
           </p>
@@ -194,14 +194,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <button
               type="button"
               onClick={onOpenSignIn}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#168bff] to-[#087bee] text-white text-xs font-bold shadow-md hover:brightness-105"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={onNavigateToPractice}
-              className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#15345C] hover:bg-slate-50"
+              className="px-4 py-2.5 rounded-xl kc-btn-secondary border text-xs font-bold"
             >
               Return to Practice
             </button>
@@ -214,19 +214,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   if (!profile || profile.role !== 'admin') {
     return (
       <div className="w-full max-w-lg mx-auto px-4 py-14 animate-fadeIn select-text">
-        <div className="p-8 rounded-[28px] glass-card border border-rose-200/70 shadow-lg text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+        <div className="p-8 rounded-[28px] glass-card border border-rose-400/50 text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-rose-500">
             <ShieldAlert className="w-7 h-7" />
           </div>
-          <h1 className="text-xl font-extrabold text-[#15345C]">Access Denied</h1>
-          <p className="text-xs text-[#64748b] leading-relaxed">
-            Your account (<span className="font-semibold">{profile?.email || 'signed in'}</span>) does
+          <h1 className="text-xl font-extrabold kc-title">Access Denied</h1>
+          <p className="text-xs kc-muted leading-relaxed">
+            Your account (<span className="font-semibold kc-title">{profile?.email || 'signed in'}</span>) does
             not have administrator privileges. Admin endpoints are protected server-side.
           </p>
           <button
             type="button"
             onClick={onNavigateToPractice}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#087bee] text-white text-xs font-bold shadow-md hover:brightness-105"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Practice</span>
@@ -244,19 +244,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <button
             type="button"
             onClick={onNavigateToPractice}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 hover:bg-white text-[#15345C] text-xs font-semibold border border-white shadow-xs transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full kc-btn-secondary text-xs font-semibold border shadow-xs transition"
           >
-            <ArrowLeft className="w-4 h-4 text-[#087bee]" />
+            <ArrowLeft className="w-4 h-4 kc-accent-text" />
             <span>Practice</span>
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-indigo-600" />
-              <h1 className="text-xl font-extrabold text-[#15345C] tracking-tight">
+              <Shield className="w-5 h-5 text-indigo-400" />
+              <h1 className="text-xl font-extrabold kc-title tracking-tight">
                 KeyCraft Admin Dashboard
               </h1>
             </div>
-            <p className="text-xs text-[#64748b]">
+            <p className="text-xs kc-muted">
               Live platform metrics, registered user statistics & visitor engagement
             </p>
           </div>

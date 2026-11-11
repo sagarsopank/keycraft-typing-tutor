@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { adminService, AdminUserDetailResponse } from '../../services/adminService';
 import { formatAdminDuration } from './AdminOverview';
+import { useTheme } from '../../context/ThemeContext';
 
 interface AdminUserDetailModalProps {
   userId: string | null;
@@ -23,6 +24,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
   userId,
   onClose
 }) => {
+  const { isDarkNeon } = useTheme();
   const [data, setData] = useState<AdminUserDetailResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,10 +70,16 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-[28px] bg-white border border-slate-200 shadow-2xl text-[#15345C]">
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-[#071f3f] to-[#0e3566] px-6 py-4 text-white flex items-center justify-between">
+      <div className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-[28px] kc-card-elevated border shadow-2xl">
+        <div
+          className={`sticky top-0 z-10 px-6 py-4 text-white flex items-center justify-between border-b ${
+            isDarkNeon
+              ? 'bg-gradient-to-r from-[#07132B] via-[#0B1835] to-[#07132B] border-[#00BEFF]/25'
+              : 'bg-gradient-to-r from-[#071f3f] to-[#0e3566] border-transparent'
+          }`}
+        >
           <div className="flex items-center gap-2.5">
-            <User className="w-5 h-5 text-sky-300" />
+            <User className="w-5 h-5 text-[#00F0FF]" />
             <div>
               <h3 className="text-base font-extrabold">User Progress Detail</h3>
               <p className="text-[11px] text-sky-200/80 font-mono">{userId}</p>
@@ -89,38 +97,56 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
 
         <div className="p-6 space-y-5">
           {isLoading ? (
-            <div className="py-12 flex flex-col items-center gap-2 text-xs text-[#71839d]">
-              <Loader2 className="w-6 h-6 animate-spin text-[#087bee]" />
+            <div className="py-12 flex flex-col items-center gap-2 text-xs kc-muted">
+              <Loader2 className="w-6 h-6 animate-spin kc-accent-text" />
               <span>Loading user details...</span>
             </div>
           ) : error ? (
-            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+            <div
+              className={`p-4 rounded-xl border text-xs flex items-center gap-2 ${
+                isDarkNeon
+                  ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
+                  : 'bg-rose-50 border-rose-200 text-rose-700'
+              }`}
+            >
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           ) : data ? (
             <>
               {/* Account Card */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+              <div className="p-4 rounded-2xl kc-subpanel border flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-extrabold text-[#15345C]">
+                    <span className="text-base font-extrabold kc-title">
                       {data.user.displayName || 'Typist'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-blue-100 text-[#087bee] text-[10px] font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded-md kc-badge-accent border text-[10px] font-bold uppercase">
                       {data.user.role}
                     </span>
                     {data.user.emailConfirmedAt ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                          isDarkNeon
+                            ? 'bg-emerald-500/20 text-[#00E59B]'
+                            : 'bg-emerald-100 text-emerald-700'
+                        }`}
+                      >
                         <CheckCircle2 className="w-3 h-3" /> Verified
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                          isDarkNeon
+                            ? 'bg-amber-500/20 text-[#FFD43B]'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
                         Unverified
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64748b]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs kc-muted">
                     <span className="inline-flex items-center gap-1">
                       <Mail className="w-3.5 h-3.5" /> {data.user.email}
                     </span>
@@ -140,33 +166,45 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
 
               {/* Performance KPIs */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-100">
-                  <div className="text-[11px] font-semibold text-[#64748b]">Sessions</div>
-                  <div className="text-xl font-extrabold text-[#15345C]">
+                <div className="p-3.5 rounded-2xl kc-subpanel border">
+                  <div className="text-[11px] font-semibold kc-muted">Sessions</div>
+                  <div className="text-xl font-extrabold kc-title">
                     {data.summary.totalSessions}
                   </div>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
-                  <div className="text-[11px] font-semibold text-[#64748b]">Practice Time</div>
-                  <div className="text-xl font-extrabold text-indigo-700">
+                <div className="p-3.5 rounded-2xl kc-subpanel border">
+                  <div className="text-[11px] font-semibold kc-muted">Practice Time</div>
+                  <div
+                    className={`text-xl font-extrabold ${
+                      isDarkNeon ? 'text-indigo-300' : 'text-indigo-700'
+                    }`}
+                  >
                     {formatAdminDuration(data.summary.totalPracticeSeconds)}
                   </div>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
-                  <div className="text-[11px] font-semibold text-[#64748b]">Best Speed</div>
-                  <div className="text-xl font-extrabold text-emerald-700">
+                <div className="p-3.5 rounded-2xl kc-subpanel border">
+                  <div className="text-[11px] font-semibold kc-muted">Best Speed</div>
+                  <div
+                    className={`text-xl font-extrabold ${
+                      isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-700'
+                    }`}
+                  >
                     {data.summary.bestWpm} WPM
                   </div>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100">
-                  <div className="text-[11px] font-semibold text-[#64748b]">Avg Accuracy</div>
-                  <div className="text-xl font-extrabold text-[#087bee]">
+                <div className="p-3.5 rounded-2xl kc-subpanel border">
+                  <div className="text-[11px] font-semibold kc-muted">Avg Accuracy</div>
+                  <div className="text-xl font-extrabold kc-accent-text">
                     {data.summary.avgAccuracy}%
                   </div>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-100">
-                  <div className="text-[11px] font-semibold text-[#64748b]">Levels Done</div>
-                  <div className="text-xl font-extrabold text-amber-700">
+                <div className="p-3.5 rounded-2xl kc-subpanel border">
+                  <div className="text-[11px] font-semibold kc-muted">Levels Done</div>
+                  <div
+                    className={`text-xl font-extrabold ${
+                      isDarkNeon ? 'text-[#FFD43B]' : 'text-amber-700'
+                    }`}
+                  >
                     {data.summary.completedLevels.length}/110
                   </div>
                 </div>
@@ -174,12 +212,12 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
 
               {/* Settings Snapshot */}
               {data.settings && (
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#15345C] mb-2">
-                    <Settings className="w-4 h-4 text-[#087bee]" />
+                <div className="p-4 rounded-2xl kc-subpanel border">
+                  <div className="flex items-center gap-1.5 text-xs font-bold kc-title mb-2">
+                    <Settings className="w-4 h-4 kc-accent-text" />
                     <span>Synced User Preferences</span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-[#475569]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] kc-muted">
                     <div>Keyboard: {String(data.settings.keyboard_style || 'glass')}</div>
                     <div>Sound: {String(data.settings.sound_profile || 'tactile')}</div>
                     <div>Font Scale: {String(data.settings.font_size || 'extralarge')}</div>
@@ -190,18 +228,18 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
 
               {/* Recent Sessions */}
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#15345C] mb-2.5">
-                  <Award className="w-4 h-4 text-[#087bee]" />
+                <div className="flex items-center gap-1.5 text-xs font-bold kc-title mb-2.5">
+                  <Award className="w-4 h-4 kc-accent-text" />
                   <span>Recent Practice Sessions (Latest 30)</span>
                 </div>
                 {data.recentSessions.length === 0 ? (
-                  <p className="text-xs text-[#71839d] py-4 text-center bg-slate-50 rounded-xl">
+                  <p className="text-xs kc-muted py-4 text-center kc-subpanel border rounded-xl">
                     No cloud practice sessions saved for this user yet.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                  <div className="overflow-x-auto rounded-2xl border kc-divider">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 border-b border-slate-200 text-[#64748b]">
+                      <thead className="kc-subpanel border-b kc-divider kc-muted">
                         <tr>
                           <th className="py-2.5 px-3">Lesson / Level</th>
                           <th className="py-2.5 px-3 text-center">WPM</th>
@@ -210,23 +248,27 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
                           <th className="py-2.5 px-3 text-right">Date</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y kc-divider">
                         {data.recentSessions.map((s) => (
                           <tr key={s.id}>
-                            <td className="py-2 px-3 font-semibold">
+                            <td className="py-2 px-3 font-semibold kc-text">
                               {s.lesson_title}{' '}
-                              <span className="text-[#71839d] font-normal">
+                              <span className="kc-muted font-normal">
                                 (Lvl {s.level_number ?? 1})
                               </span>
                             </td>
-                            <td className="py-2 px-3 text-center font-bold text-[#087bee]">
+                            <td className="py-2 px-3 text-center font-bold kc-accent-text">
                               {s.wpm}
                             </td>
-                            <td className="py-2 px-3 text-center font-semibold text-emerald-600">
+                            <td
+                              className={`py-2 px-3 text-center font-semibold ${
+                                isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                              }`}
+                            >
                               {Number(s.accuracy).toFixed(1)}%
                             </td>
-                            <td className="py-2 px-3 text-center">{s.elapsed_seconds}s</td>
-                            <td className="py-2 px-3 text-right text-[#64748b]">
+                            <td className="py-2 px-3 text-center kc-muted">{s.elapsed_seconds}s</td>
+                            <td className="py-2 px-3 text-right kc-muted">
                               {new Date(s.completed_at).toLocaleDateString()}
                             </td>
                           </tr>

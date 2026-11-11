@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { CurriculumSection, Lesson, PracticeSession } from '../types';
 import { CURRICULUM_SECTIONS } from '../data/lessons';
+import { useTheme } from '../context/ThemeContext';
 
 interface LessonsPageProps {
   lessons: Lesson[];
@@ -30,6 +31,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
   onSelectWeakKeysDrill,
   onNavigateToPractice
 }) => {
+  const { isDarkNeon } = useTheme();
   // Track completed lesson+level combinations from history
   const completedLevelKeys = new Set(
     practiceHistory
@@ -53,9 +55,9 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
         <button
           type="button"
           onClick={onNavigateToPractice}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white text-[#15345C] text-xs font-semibold shadow-xs border border-white/95 transition-all hover:-translate-x-0.5 w-fit"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition-all hover:-translate-x-0.5 w-fit"
         >
-          <ArrowLeft className="w-4 h-4 text-[#087bee]" />
+          <ArrowLeft className="w-4 h-4 kc-accent-text" />
           <span>Return to Practice</span>
         </button>
 
@@ -72,14 +74,14 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
           )}
 
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#dceeff] text-[#087bee]">
+            <div className="p-2 rounded-xl kc-badge-accent border">
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#08254B] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold kc-title tracking-tight">
                 Learn the Keys 1
               </h1>
-              <p className="text-xs text-[#71839d] font-medium">
+              <p className="text-xs kc-muted font-medium">
                 {lessons.filter((l) => l.id !== 999).length} Lessons • 10 Levels Each • 90s+ Per Level
               </p>
             </div>
@@ -99,13 +101,21 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
           return (
             <section key={sectionName} aria-label={sectionName}>
               <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#08254B] text-white">
+                <span
+                  className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                    isDarkNeon
+                      ? 'bg-gradient-to-r from-[#00B8FF] to-[#8B35FF] text-white shadow-[0_0_12px_rgba(0,184,255,0.35)]'
+                      : 'bg-[#08254B] text-white'
+                  }`}
+                >
                   {sectionName === 'Custom Drills' ? 'Custom' : `Unit ${sIdx + 1}`}
                 </span>
-                <h2 className="text-lg sm:text-xl font-extrabold text-[#08254B] tracking-tight">
+                <h2 className="text-lg sm:text-xl font-extrabold kc-title tracking-tight">
                   {sectionName}
                 </h2>
-                <div className="flex-1 h-px bg-blue-200/60" />
+                <div
+                  className={`flex-1 h-px ${isDarkNeon ? 'bg-[#00B8FF]/25' : 'bg-blue-200/60'}`}
+                />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -123,8 +133,10 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                       key={lesson.id}
                       className={`p-5 rounded-3xl transition-all duration-200 border flex flex-col justify-between gap-4 ${
                         isCurrentLesson
-                          ? 'bg-gradient-to-br from-white via-[#eff6ff] to-[#dceeff]/50 border-[#087bee] shadow-[0_10px_28px_rgba(8,123,238,0.16)] ring-2 ring-[#087bee]/25'
-                          : 'bg-white/85 hover:bg-white backdrop-blur-xl border-white/95 shadow-[0_6px_20px_rgba(15,70,140,0.06)]'
+                          ? isDarkNeon
+                            ? 'bg-gradient-to-br from-[#0B1835] via-[#0e224d] to-[#112a63] border-[#00F0FF]/70 shadow-[0_12px_32px_rgba(0,184,255,0.22)] ring-1 ring-[#00F0FF]/35'
+                            : 'bg-gradient-to-br from-white via-[#eff6ff] to-[#dceeff]/50 border-[#087bee] shadow-[0_10px_28px_rgba(8,123,238,0.16)] ring-2 ring-[#087bee]/25'
+                          : 'glass-card'
                       }`}
                     >
                       {/* Top Header */}
@@ -134,30 +146,44 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                             <span
                               className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                 isCurrentLesson
-                                  ? 'bg-[#087bee] text-white'
+                                  ? isDarkNeon
+                                    ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white'
+                                    : 'bg-[#087bee] text-white'
+                                  : isDarkNeon
+                                  ? 'bg-[#00B8FF]/18 text-[#00F0FF]'
                                   : 'bg-[#eef4fb] text-[#087bee]'
                               }`}
                             >
                               {lesson.id === 999 ? 'Custom Drill' : `Lesson ${lesson.id}`}
                             </span>
-                            <span className="text-[11px] font-bold text-[#476082] bg-slate-100 px-2.5 py-0.5 rounded-full">
+                            <span
+                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                isDarkNeon
+                                  ? 'text-[#9FB2D0] bg-[#07132B] border border-[rgba(0,190,255,0.2)]'
+                                  : 'text-[#476082] bg-slate-100'
+                              }`}
+                            >
                               {lesson.keysLabel}
                             </span>
                             {isFullyOrLegacyCompleted && (
                               <span
                                 title="Completed"
-                                className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center border border-emerald-200"
+                                className={`w-5 h-5 rounded-full flex items-center justify-center border ${
+                                  isDarkNeon
+                                    ? 'bg-[#00E59B]/20 text-[#00E59B] border-[#00E59B]/45'
+                                    : 'bg-emerald-100 text-emerald-600 border-emerald-200'
+                                }`}
                               >
                                 <Check className="w-3 h-3 stroke-[3]" />
                               </span>
                             )}
                           </div>
 
-                          <h3 className="text-base sm:text-lg font-extrabold text-[#08254B]">
+                          <h3 className="text-base sm:text-lg font-extrabold kc-title">
                             {lesson.title}
                           </h3>
                           {lesson.description && (
-                            <p className="text-xs text-[#71839d] mt-1 leading-relaxed">
+                            <p className="text-xs kc-muted mt-1 leading-relaxed">
                               {lesson.description}
                             </p>
                           )}
@@ -166,7 +192,11 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectScreen(idx, isCurrentLesson ? currentLevelIdx : 0)}
-                          className="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition"
+                          className={`px-3.5 py-2 rounded-2xl text-white text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition ${
+                            isDarkNeon
+                              ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_16px_rgba(0,184,255,0.4)]'
+                              : 'bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8]'
+                          }`}
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>{isCurrentLesson ? 'Continue' : 'Start'}</span>
@@ -175,7 +205,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
 
                       {/* 10 Level Pills */}
                       <div>
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-[#71839d] mb-2">
+                        <div className="flex items-center justify-between text-[11px] font-semibold kc-muted mb-2">
                           <span>Levels ({lesson.levels.length} • 90s+ each)</span>
                           <span>
                             {levelsCompletedCount} / {lesson.levels.length} completed
@@ -196,9 +226,15 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                                 onClick={() => onSelectScreen(idx, lvlIdx)}
                                 className={`h-8 rounded-xl text-xs font-extrabold transition flex items-center justify-center border ${
                                   isActiveLevel
-                                    ? 'bg-[#087bee] text-white border-[#087bee] shadow-xs ring-2 ring-[#168bff]/30'
+                                    ? isDarkNeon
+                                      ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white border-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.5)]'
+                                      : 'bg-[#087bee] text-white border-[#087bee] shadow-xs ring-2 ring-[#168bff]/30'
                                     : isDone
-                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                    ? isDarkNeon
+                                      ? 'bg-[#00E59B]/20 text-[#00E59B] border-[#00E59B]/45 hover:bg-[#00E59B]/30'
+                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                    : isDarkNeon
+                                    ? 'bg-[#07132B] text-[#9FB2D0] border-[rgba(0,190,255,0.22)] hover:border-[#00F0FF]/60 hover:text-white'
                                     : 'bg-slate-50 text-[#15345C] border-slate-200 hover:bg-[#dceeff] hover:border-[#93c5fd] hover:text-[#087bee]'
                                 }`}
                               >

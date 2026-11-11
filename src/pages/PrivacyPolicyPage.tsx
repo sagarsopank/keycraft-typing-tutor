@@ -19,24 +19,24 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
       <a
         href={getPathForTab('practice')}
         onClick={(e) => go(e, 'practice')}
-        className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white text-[#15345C] text-xs font-semibold shadow-xs border border-white/95 transition"
+        className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition"
       >
-        <ArrowLeft className="w-4 h-4 text-[#087bee]" />
+        <ArrowLeft className="w-4 h-4 kc-accent-text" />
         <span>Back to Practice</span>
       </a>
 
-      <article className="p-6 sm:p-10 rounded-[32px] glass-card border border-white/95 shadow-sm space-y-5 text-[#15345C]">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#087bee]">
+      <article className="p-6 sm:p-10 rounded-[32px] glass-card border space-y-5">
+        <div className="flex items-center gap-2 text-xs font-bold kc-accent-text">
           <Shield className="w-4 h-4" />
           <span>Privacy &amp; Data Protection</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08254B] tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold kc-title tracking-tight">
           Privacy Policy
         </h1>
-        <p className="text-xs text-[#64748b]">Effective Date: November 10, 2026</p>
+        <p className="text-xs kc-muted">Effective Date: November 10, 2026</p>
 
-        <section className="space-y-2 text-xs sm:text-sm text-[#476082] leading-relaxed">
-          <h2 className="text-base font-extrabold text-[#15345C]">1. Overview</h2>
+        <section className="space-y-2 text-xs sm:text-sm kc-muted leading-relaxed">
+          <h2 className="text-base font-extrabold kc-title">1. Overview</h2>
           <p>
             KeyCraft (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;) respects your privacy.
             You can use KeyCraft as a guest without creating an account or providing personal
@@ -45,36 +45,36 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
           </p>
         </section>
 
-        <section className="space-y-2 text-xs sm:text-sm text-[#476082] leading-relaxed">
-          <h2 className="text-base font-extrabold text-[#15345C]">
+        <section className="space-y-2 text-xs sm:text-sm kc-muted leading-relaxed">
+          <h2 className="text-base font-extrabold kc-title">
             2. Typing Content Is Never Logged
           </h2>
           <p>
-            KeyCraft does <strong>not</strong> record or transmit raw typed passages or keystroke
+            KeyCraft does <strong className="kc-title">not</strong> record or transmit raw typed passages or keystroke
             sequences to analytics or cloud storage. Only summary performance metrics (such as Net
             WPM, Raw WPM, accuracy percentage, error count, lesson/level identifier, XP earned, and
             drill duration) are stored.
           </p>
         </section>
 
-        <section className="space-y-2 text-xs sm:text-sm text-[#476082] leading-relaxed">
-          <h2 className="text-base font-extrabold text-[#15345C]">
+        <section className="space-y-2 text-xs sm:text-sm kc-muted leading-relaxed">
+          <h2 className="text-base font-extrabold kc-title">
             3. Browser Storage &amp; Optional Cloud Accounts
           </h2>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Guest Practice:</strong> Preferences (
-              <code className="px-1 py-0.5 rounded bg-slate-100 text-[#15345C] text-[11px]">
+              <strong className="kc-title">Guest Practice:</strong> Preferences (
+              <code className="px-1.5 py-0.5 rounded kc-subpanel border kc-accent-text text-[11px]">
                 typing_tutor_settings_v1
               </code>
               ) and practice history (
-              <code className="px-1 py-0.5 rounded bg-slate-100 text-[#15345C] text-[11px]">
+              <code className="px-1.5 py-0.5 rounded kc-subpanel border kc-accent-text text-[11px]">
                 typing_tutor_sessions_v2
               </code>
               ) remain strictly in your browser&apos;s local storage.
             </li>
             <li>
-              <strong>Registered Accounts:</strong> If you sign up using an email address and
+              <strong className="kc-title">Registered Accounts:</strong> If you sign up using an email address and
               password, authentication is managed via Supabase Auth, and your practice history and
               preferences are synchronized securely with PostgreSQL Row Level Security (RLS) so only
               your account can access your records.
@@ -82,8 +82,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
           </ul>
         </section>
 
-        <section className="space-y-2 text-xs sm:text-sm text-[#476082] leading-relaxed">
-          <h2 className="text-base font-extrabold text-[#15345C]">
+        <section className="space-y-2 text-xs sm:text-sm kc-muted leading-relaxed">
+          <h2 className="text-base font-extrabold kc-title">
             4. Analytics &amp; Opt-Out Controls
           </h2>
           <p>
@@ -91,12 +91,12 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
             visited tab/route, and active browsing duration) to understand overall site engagement.
             Where Google Analytics 4 is enabled, aggregated typing milestones (such as lesson
             starts, lesson completions, and WPM/accuracy summaries) are also sent. You can disable
-            analytics at any time via your browser&apos;s <strong>Do Not Track</strong> setting or on
+            analytics at any time via your browser&apos;s <strong className="kc-title">Do Not Track</strong> setting or on
             the{' '}
             <a
               href={getPathForTab('settings')}
               onClick={(e) => go(e, 'settings')}
-              className="font-bold text-[#087bee] hover:underline"
+              className="font-bold kc-accent-text hover:underline"
             >
               KeyCraft Settings page
             </a>
@@ -104,8 +104,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
           </p>
         </section>
 
-        <section className="space-y-2 text-xs sm:text-sm text-[#476082] leading-relaxed">
-          <h2 className="text-base font-extrabold text-[#15345C]">
+        <section className="space-y-2 text-xs sm:text-sm kc-muted leading-relaxed">
+          <h2 className="text-base font-extrabold kc-title">
             5. Third-Party Advertising &amp; Cookies Notice
           </h2>
           <p>
@@ -118,7 +118,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
               href="https://www.google.com/settings/ads"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-[#087bee] hover:underline"
+              className="font-bold kc-accent-text hover:underline"
             >
               Google Ads Settings
             </a>
@@ -126,14 +126,14 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
           </p>
         </section>
 
-        <section className="space-y-2 text-xs sm:text-sm text-[#476082] leading-relaxed">
-          <h2 className="text-base font-extrabold text-[#15345C]">6. Contact</h2>
+        <section className="space-y-2 text-xs sm:text-sm kc-muted leading-relaxed">
+          <h2 className="text-base font-extrabold kc-title">6. Contact</h2>
           <p>
             For privacy or data requests, please reach us via our{' '}
             <a
               href={getPathForTab('contact')}
               onClick={(e) => go(e, 'contact')}
-              className="font-bold text-[#087bee] hover:underline"
+              className="font-bold kc-accent-text hover:underline"
             >
               Contact page
             </a>

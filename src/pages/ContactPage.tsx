@@ -81,31 +81,31 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       <a
         href={getPathForTab('practice')}
         onClick={(e) => go(e, 'practice')}
-        className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white text-[#15345C] text-xs font-semibold shadow-xs border border-white/95 transition"
+        className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition"
       >
-        <ArrowLeft className="w-4 h-4 text-[#087bee]" />
+        <ArrowLeft className="w-4 h-4 kc-accent-text" />
         <span>Back to Practice</span>
       </a>
 
-      <div className="p-6 sm:p-10 rounded-[32px] glass-card border border-white/95 shadow-sm text-[#15345C]">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#087bee] mb-2">
+      <div className="p-6 sm:p-10 rounded-[32px] glass-card border">
+        <div className="flex items-center gap-2 text-xs font-bold kc-accent-text mb-2">
           <Mail className="w-4 h-4" />
           <span>Support &amp; Feedback</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08254B] tracking-tight mb-2">
+        <h1 className="text-2xl sm:text-3xl font-extrabold kc-title tracking-tight mb-2">
           Contact KeyCraft
         </h1>
-        <p className="text-xs sm:text-sm text-[#476082] leading-relaxed mb-6">
+        <p className="text-xs sm:text-sm kc-muted leading-relaxed mb-6">
           Have a lesson suggestion, accessibility request, bug report, or privacy question? Reach
           out using the form below.
         </p>
 
         {PUBLIC_CONTACT_EMAIL && (
-          <div className="mb-6 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-[#15345C]">
+          <div className="mb-6 p-4 rounded-2xl kc-subpanel border text-xs kc-text">
             Direct Support Email:{' '}
             <a
               href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
-              className="font-bold text-[#087bee] hover:underline"
+              className="font-bold kc-accent-text hover:underline"
             >
               {PUBLIC_CONTACT_EMAIL}
             </a>
@@ -113,27 +113,27 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
         )}
 
         {submitted ? (
-          <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-3">
-            <div className="flex items-center gap-2 font-bold text-sm">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+          <div className="p-6 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 space-y-3">
+            <div className="flex items-center gap-2 font-bold text-sm kc-title">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
               <span>
                 {PUBLIC_CONTACT_EMAIL ? 'Email Draft Opened' : 'Formatted Inquiry Ready'}
               </span>
             </div>
-            <p className="text-xs text-emerald-800 leading-relaxed">
+            <p className="text-xs kc-muted leading-relaxed">
               {PUBLIC_CONTACT_EMAIL
                 ? 'Your email client has been opened with your formatted message to our support inbox.'
                 : 'No public support inbox is configured yet, so messages are not sent automatically from this page. You can copy your formatted inquiry below.'}
             </p>
             {!PUBLIC_CONTACT_EMAIL && (
               <div className="space-y-2">
-                <pre className="p-3 rounded-xl bg-white/90 border border-emerald-200 text-[11px] text-slate-700 whitespace-pre-wrap font-mono">
+                <pre className="p-3 rounded-xl kc-subpanel border text-[11px] kc-text whitespace-pre-wrap font-mono">
                   {formattedMessage}
                 </pre>
                 <button
                   type="button"
                   onClick={handleCopyInquiry}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl kc-btn-secondary border text-xs font-bold transition"
                 >
                   {copied ? (
                     <>
@@ -168,7 +168,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2"
+                className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-400 text-xs flex items-center gap-2"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
@@ -177,7 +177,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="contact-name" className="block text-xs font-bold mb-1">
+                <label htmlFor="contact-name" className="block text-xs font-bold kc-title mb-1">
                   Your Name
                 </label>
                 <input
@@ -187,12 +187,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#087bee]"
+                  className="w-full px-3 py-2.5 rounded-xl border kc-input text-xs focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-xs font-bold mb-1">
+                <label htmlFor="contact-email" className="block text-xs font-bold kc-title mb-1">
                   Your Email
                 </label>
                 <input
@@ -201,20 +201,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#087bee]"
+                  className="w-full px-3 py-2.5 rounded-xl border kc-input text-xs focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="contact-topic" className="block text-xs font-bold mb-1">
+              <label htmlFor="contact-topic" className="block text-xs font-bold kc-title mb-1">
                 Topic
               </label>
               <select
                 id="contact-topic"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#087bee]"
+                className="w-full px-3 py-2.5 rounded-xl border kc-input text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
               >
                 <option value="Feedback">General Feedback</option>
                 <option value="Bug Report">Bug Report</option>
@@ -224,7 +224,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <label htmlFor="contact-message" className="block text-xs font-bold mb-1">
+              <label htmlFor="contact-message" className="block text-xs font-bold kc-title mb-1">
                 Message
               </label>
               <textarea
@@ -234,13 +234,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Tell us how we can help..."
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#087bee]"
+                className="w-full px-3 py-2.5 rounded-xl border kc-input text-xs focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
               />
             </div>
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#168bff] to-[#087bee] text-white text-xs font-bold shadow-md hover:brightness-105 transition"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105 transition"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Send Message</span>

@@ -8,6 +8,7 @@ import {
   Check
 } from 'lucide-react';
 import { Lesson, PracticeMode, TimeLimit } from '../types';
+import { useTheme } from '../context/ThemeContext';
 
 interface PracticeToolbarProps {
   currentLesson: Lesson;
@@ -38,6 +39,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   onOpenLessonsModal,
   onMenuOpenChange
 }) => {
+  const { isDarkNeon } = useTheme();
   const [isLessonMenuOpen, setIsLessonMenuOpen] = useState(false);
   const [isLevelMenuOpen, setIsLevelMenuOpen] = useState(false);
   const [isTimeMenuOpen, setIsTimeMenuOpen] = useState(false);
@@ -103,6 +105,32 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   const levels = currentLesson.levels || [];
   const activeLevel = levels[currentLevelIdx] || levels[0];
 
+  const pillClass = isDarkNeon
+    ? 'flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#07132B]/90 backdrop-blur-xl border border-[rgba(0,190,255,0.28)] shadow-[0_6px_18px_rgba(2,8,28,0.5),0_0_14px_rgba(0,184,255,0.12)] hover:border-[#00F0FF]/60 hover:shadow-[0_0_20px_rgba(0,240,255,0.22)] text-white font-semibold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#00F0FF]'
+    : 'flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#168bff]';
+
+  const dropdownCardClass = isDarkNeon
+    ? 'bg-[#0B1835]/95 backdrop-blur-2xl rounded-2xl shadow-[0_20px_48px_rgba(2,6,23,0.85),0_0_24px_rgba(0,184,255,0.18)] border border-[rgba(0,190,255,0.3)] z-40 p-1.5 animate-scaleUp text-white'
+    : 'bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn text-[#15345C]';
+
+  const dropdownHeaderClass = isDarkNeon
+    ? 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9FB2D0] border-b border-[#00B8FF]/15'
+    : 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71839d] border-b border-slate-100';
+
+  const getOptionClass = (isActive: boolean) =>
+    isDarkNeon
+      ? isActive
+        ? 'bg-[#00B8FF]/20 text-[#00F0FF] border border-[#00F0FF]/35'
+        : 'text-white hover:bg-white/5 border border-transparent'
+      : isActive
+      ? 'bg-[#dceeff] text-[#087bee]'
+      : 'text-[#15345c] hover:bg-slate-50';
+
+  const iconPrimaryClass = isDarkNeon ? 'w-4 h-4 text-[#00F0FF]' : 'w-4 h-4 text-[#087bee]';
+  const iconMutedClass = isDarkNeon ? 'w-4 h-4 text-[#00B8FF]' : 'w-4 h-4 text-[#71839d]';
+  const chevronClass = isDarkNeon ? 'w-3.5 h-3.5 text-[#9FB2D0]' : 'w-3.5 h-3.5 text-[#71839d]';
+  const checkClass = isDarkNeon ? 'w-3.5 h-3.5 text-[#00F0FF] shrink-0' : 'w-3.5 h-3.5 text-[#087bee] shrink-0';
+
   return (
     <div
       data-toolbar="true"
@@ -115,20 +143,20 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsLessonMenuOpen(!isLessonMenuOpen)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+            className={pillClass}
           >
-            <FileText className="w-4 h-4 text-[#087bee]" />
+            <FileText className={iconPrimaryClass} />
             <span>
               {currentLesson.id === 999
                 ? 'Custom – Weak Keys'
                 : `${currentLesson.id}. ${currentLesson.title}`}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#71839d]" />
+            <ChevronDown className={chevronClass} />
           </button>
 
           {isLessonMenuOpen && (
-            <div className="absolute left-0 top-full mt-2 w-72 max-h-80 overflow-y-auto bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn">
-              <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71839d] border-b border-slate-100">
+            <div className={`absolute left-0 top-full mt-2 w-72 max-h-80 overflow-y-auto ${dropdownCardClass}`}>
+              <div className={dropdownHeaderClass}>
                 Learn the Keys 1 ({lessons.length} Lessons)
               </div>
               {lessons.map((lessonItem, idx) => {
@@ -141,32 +169,40 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                       onSelectLesson(idx, 0);
                       setIsLessonMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                       idx === currentLessonIdx
-                        ? 'bg-[#dceeff] text-[#087bee]'
-                        : 'text-[#15345c] hover:bg-slate-50'
-                    }`}
+                    )}`}
                   >
                     <div className="truncate pr-2">
                       <div className="truncate">
                         {isCustom ? lessonItem.title : `${lessonItem.id}. ${lessonItem.title}`}
                       </div>
-                      <div className="text-[10px] font-medium text-[#71839d]">
+                      <div
+                        className={`text-[10px] font-medium ${
+                          isDarkNeon ? 'text-[#9FB2D0]' : 'text-[#71839d]'
+                        }`}
+                      >
                         {lessonItem.section} • {lessonItem.levels.length} Levels
                       </div>
                     </div>
-                    {idx === currentLessonIdx && <Check className="w-3.5 h-3.5 text-[#087bee] shrink-0" />}
+                    {idx === currentLessonIdx && <Check className={checkClass} />}
                   </button>
                 );
               })}
-              <div className="p-1 border-t border-slate-100 mt-1">
+              <div
+                className={`p-1 border-t mt-1 ${
+                  isDarkNeon ? 'border-[#00B8FF]/15' : 'border-slate-100'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => {
                     setIsLessonMenuOpen(false);
                     onOpenLessonsModal();
                   }}
-                  className="w-full text-center py-1.5 text-xs text-[#087bee] font-bold hover:underline"
+                  className={`w-full text-center py-1.5 text-xs font-bold hover:underline ${
+                    isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'
+                  }`}
                 >
                   View All Sections & Levels →
                 </button>
@@ -180,18 +216,18 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsLevelMenuOpen(!isLevelMenuOpen)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+            className={pillClass}
           >
-            <Layers className="w-4 h-4 text-[#087bee]" />
+            <Layers className={iconPrimaryClass} />
             <span>
               Level {activeLevel?.levelNumber ?? currentLevelIdx + 1} / {levels.length}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#71839d]" />
+            <ChevronDown className={chevronClass} />
           </button>
 
           {isLevelMenuOpen && (
-            <div className="absolute left-0 top-full mt-2 w-64 max-h-72 overflow-y-auto bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn">
-              <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71839d] border-b border-slate-100">
+            <div className={`absolute left-0 top-full mt-2 w-64 max-h-72 overflow-y-auto ${dropdownCardClass}`}>
+              <div className={dropdownHeaderClass}>
                 Select Level (90s+ each)
               </div>
               {levels.map((lvl, idx) => (
@@ -202,21 +238,23 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                     onSelectLevel(idx);
                     setIsLevelMenuOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                     idx === currentLevelIdx
-                      ? 'bg-[#dceeff] text-[#087bee]'
-                      : 'text-[#15345c] hover:bg-slate-50'
-                  }`}
+                  )}`}
                 >
                   <div className="truncate pr-2">
                     <div>
                       Level {lvl.levelNumber} — {lvl.title}
                     </div>
-                    <div className="text-[10px] text-[#71839d] font-medium">
+                    <div
+                      className={`text-[10px] font-medium ${
+                        isDarkNeon ? 'text-[#9FB2D0]' : 'text-[#71839d]'
+                      }`}
+                    >
                       {lvl.style === 'column-drop' ? 'Column Drop Lanes' : 'Key Tile Strip'} • 90s+
                     </div>
                   </div>
-                  {idx === currentLevelIdx && <Check className="w-3.5 h-3.5 text-[#087bee] shrink-0" />}
+                  {idx === currentLevelIdx && <Check className={checkClass} />}
                 </button>
               ))}
             </div>
@@ -231,15 +269,15 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsTimeMenuOpen(!isTimeMenuOpen)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+            className={pillClass}
           >
-            <Clock className="w-4 h-4 text-[#71839d]" />
+            <Clock className={iconMutedClass} />
             <span>Time: {formatTimeLabel(timeLimit)}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#71839d]" />
+            <ChevronDown className={chevronClass} />
           </button>
 
           {isTimeMenuOpen && (
-            <div className="absolute right-0 top-full mt-2 w-44 bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn">
+            <div className={`absolute right-0 top-full mt-2 w-44 ${dropdownCardClass}`}>
               {[90, 120, 180, 0].map((sec) => (
                 <button
                   key={sec}
@@ -248,14 +286,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                     onSelectTimeLimit(sec as TimeLimit);
                     setIsTimeMenuOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
+                  className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                     timeLimit === sec
-                      ? 'bg-[#dceeff] text-[#087bee]'
-                      : 'text-[#15345c] hover:bg-slate-50'
-                  }`}
+                  )}`}
                 >
                   <span>{formatTimeLabel(sec as TimeLimit)}</span>
-                  {timeLimit === sec && <Check className="w-3.5 h-3.5 text-[#087bee]" />}
+                  {timeLimit === sec && <Check className={checkClass} />}
                 </button>
               ))}
             </div>
@@ -267,15 +303,15 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsModeMenuOpen(!isModeMenuOpen)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+            className={pillClass}
           >
-            <Keyboard className="w-4 h-4 text-[#71839d]" />
+            <Keyboard className={iconMutedClass} />
             <span>Mode: {formatModeLabel(practiceMode)}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#71839d]" />
+            <ChevronDown className={chevronClass} />
           </button>
 
           {isModeMenuOpen && (
-            <div className="absolute right-0 top-full mt-2 w-44 bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn">
+            <div className={`absolute right-0 top-full mt-2 w-44 ${dropdownCardClass}`}>
               {[
                 { id: 'normal', label: 'Normal' },
                 { id: 'strict', label: 'Strict (Require Key)' },
@@ -288,14 +324,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                     onSelectMode(m.id as PracticeMode);
                     setIsModeMenuOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
+                  className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                     practiceMode === m.id
-                      ? 'bg-[#dceeff] text-[#087bee]'
-                      : 'text-[#15345c] hover:bg-slate-50'
-                  }`}
+                  )}`}
                 >
                   <span>{m.label}</span>
-                  {practiceMode === m.id && <Check className="w-3.5 h-3.5 text-[#087bee]" />}
+                  {practiceMode === m.id && <Check className={checkClass} />}
                 </button>
               ))}
             </div>

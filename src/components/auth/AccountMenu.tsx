@@ -15,6 +15,7 @@ import {
   LogIn
 } from 'lucide-react';
 import { CloudSyncStatus, NavTab, UserProfile } from '../../types';
+import { useTheme } from '../../context/ThemeContext';
 
 interface AccountMenuProps {
   isAuthenticated: boolean;
@@ -39,6 +40,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   onSyncNow,
   onUpdateDisplayName
 }) => {
+  const { isDarkNeon } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
@@ -82,7 +84,11 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
       <button
         type="button"
         onClick={() => onOpenAuthModal('login')}
-        className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#168bff] to-[#087bee] hover:brightness-110 text-white text-xs font-bold border border-blue-300/30 shadow-[0_4px_14px_rgba(22,139,255,0.4)] transition focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-white text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-[#38bdf8] ${
+          isDarkNeon
+            ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 border border-cyan-300/40 shadow-[0_0_20px_rgba(0,184,255,0.55)]'
+            : 'bg-gradient-to-r from-[#168bff] to-[#087bee] hover:brightness-110 border border-blue-300/30 shadow-[0_4px_14px_rgba(22,139,255,0.4)]'
+        }`}
       >
         <LogIn className="w-3.5 h-3.5" />
         <span>Sign In</span>
@@ -137,9 +143,19 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
         onClick={() => setMenuOpen((v) => !v)}
         aria-label="Open account menu"
         aria-expanded={menuOpen}
-        className="flex items-center gap-2 pl-1 pr-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 transition focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+        className={`flex items-center gap-2 pl-1 pr-2.5 py-0.5 rounded-full transition focus:outline-none focus:ring-2 ${
+          isDarkNeon
+            ? 'bg-[#07132B]/90 hover:bg-[#0B1835] border border-[rgba(0,190,255,0.3)] focus:ring-[#00F0FF]'
+            : 'bg-white/10 hover:bg-white/15 border border-white/15 focus:ring-[#168bff]'
+        }`}
       >
-        <div className="relative w-8 h-8 rounded-full bg-gradient-to-tr from-[#168bff] to-[#087bee] border border-white/40 shadow-sm flex items-center justify-center text-white text-xs font-extrabold">
+        <div
+          className={`relative w-8 h-8 rounded-full border border-white/40 shadow-sm flex items-center justify-center text-white text-xs font-extrabold ${
+            isDarkNeon
+              ? 'bg-gradient-to-tr from-[#00F0FF] via-[#00B8FF] to-[#8B35FF]'
+              : 'bg-gradient-to-tr from-[#168bff] to-[#087bee]'
+          }`}
+        >
           {initial || <User className="w-4 h-4" />}
           <span
             title={statusLabel}
@@ -157,9 +173,21 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 mt-2.5 w-72 rounded-2xl bg-white/98 backdrop-blur-xl border border-slate-200 shadow-[0_18px_45px_rgba(12,35,66,0.28)] p-2.5 text-[#15345C] z-50 select-text">
+        <div
+          className={`absolute right-0 mt-2.5 w-72 rounded-2xl backdrop-blur-xl p-2.5 z-50 select-text ${
+            isDarkNeon
+              ? 'bg-[#0B1835]/95 border border-[rgba(0,190,255,0.32)] shadow-[0_20px_50px_rgba(2,6,23,0.85),0_0_24px_rgba(0,184,255,0.18)] text-white'
+              : 'bg-white/98 border border-slate-200 shadow-[0_18px_45px_rgba(12,35,66,0.28)] text-[#15345C]'
+          }`}
+        >
           {/* Profile Header */}
-          <div className="px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 mb-2">
+          <div
+            className={`px-2.5 py-2 rounded-xl border mb-2 ${
+              isDarkNeon
+                ? 'bg-[#07132B]/90 border-[rgba(0,190,255,0.2)]'
+                : 'bg-slate-50 border-slate-200/80'
+            }`}
+          >
             {editingName ? (
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1">
@@ -168,7 +196,11 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                     maxLength={60}
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    className="flex-1 min-w-0 px-2 py-1 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#087bee]"
+                    className={`flex-1 min-w-0 px-2 py-1 text-xs rounded-lg border focus:outline-none focus:ring-2 ${
+                      isDarkNeon
+                        ? 'border-[rgba(0,190,255,0.35)] bg-[#030817] text-white focus:ring-[#00F0FF]'
+                        : 'border-slate-300 bg-white focus:ring-[#087bee]'
+                    }`}
                     autoFocus
                   />
                   <button
@@ -187,27 +219,47 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       setNameError(null);
                     }}
                     aria-label="Cancel display name edit"
-                    className="p-1.5 rounded-lg bg-slate-200 text-slate-600 hover:bg-slate-300"
+                    className={`p-1.5 rounded-lg ${
+                      isDarkNeon
+                        ? 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+                        : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                    }`}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                {nameError && <p className="text-[11px] text-rose-600">{nameError}</p>}
+                {nameError && <p className="text-[11px] text-rose-500">{nameError}</p>}
               </div>
             ) : (
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-extrabold text-[#15345C] truncate">
+                    <span
+                      className={`text-xs font-extrabold truncate ${
+                        isDarkNeon ? 'text-white' : 'text-[#15345C]'
+                      }`}
+                    >
                       {profile.displayName}
                     </span>
                     {profile.role === 'admin' && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                      <span
+                        className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                          isDarkNeon
+                            ? 'bg-[#8B35FF]/30 text-purple-200 border border-[#8B35FF]/40'
+                            : 'bg-indigo-100 text-indigo-700'
+                        }`}
+                      >
                         Admin
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[#64748b] truncate">{profile.email}</div>
+                  <div
+                    className={`text-[11px] truncate ${
+                      isDarkNeon ? 'text-[#9FB2D0]' : 'text-[#64748b]'
+                    }`}
+                  >
+                    {profile.email}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -217,7 +269,11 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                     setNameError(null);
                     setEditingName(true);
                   }}
-                  className="p-1 rounded-lg text-slate-400 hover:text-[#087bee] hover:bg-white transition shrink-0"
+                  className={`p-1 rounded-lg transition shrink-0 ${
+                    isDarkNeon
+                      ? 'text-[#9FB2D0] hover:text-[#00F0FF] hover:bg-white/10'
+                      : 'text-slate-400 hover:text-[#087bee] hover:bg-white'
+                  }`}
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
@@ -225,14 +281,26 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
             )}
 
             {/* Cloud Sync Status Strip */}
-            <div className="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
-              <div className="flex items-center gap-1.5 text-[#526580]">
+            <div
+              className={`mt-2 pt-2 border-t flex items-center justify-between text-[11px] ${
+                isDarkNeon ? 'border-[#00B8FF]/15' : 'border-slate-200/80'
+              }`}
+            >
+              <div
+                className={`flex items-center gap-1.5 ${
+                  isDarkNeon ? 'text-[#9FB2D0]' : 'text-[#526580]'
+                }`}
+              >
                 {syncStatus.state === 'offline' ? (
-                  <CloudOff className="w-3.5 h-3.5 text-amber-500" />
+                  <CloudOff className="w-3.5 h-3.5 text-amber-400" />
                 ) : (
                   <Cloud
                     className={`w-3.5 h-3.5 ${
-                      syncStatus.state === 'error' ? 'text-rose-500' : 'text-[#087bee]'
+                      syncStatus.state === 'error'
+                        ? 'text-rose-400'
+                        : isDarkNeon
+                        ? 'text-[#00F0FF]'
+                        : 'text-[#087bee]'
                     }`}
                   />
                 )}
@@ -243,7 +311,11 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 onClick={() => onSyncNow()}
                 disabled={syncStatus.state === 'syncing'}
                 title="Sync now"
-                className="p-1 rounded-md text-[#087bee] hover:bg-blue-50 disabled:opacity-50 transition"
+                className={`p-1 rounded-md disabled:opacity-50 transition ${
+                  isDarkNeon
+                    ? 'text-[#00F0FF] hover:bg-[#00B8FF]/15'
+                    : 'text-[#087bee] hover:bg-blue-50'
+                }`}
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
@@ -263,7 +335,11 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   setMenuOpen(false);
                   onNavigate('admin');
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/80 transition"
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
+                  isDarkNeon
+                    ? 'text-purple-200 bg-[#8B35FF]/20 hover:bg-[#8B35FF]/30 border border-[#8B35FF]/30'
+                    : 'text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/80'
+                }`}
               >
                 <Shield className="w-4 h-4" />
                 <span>Admin Dashboard</span>
@@ -276,9 +352,13 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 setMenuOpen(false);
                 onNavigate('stats');
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#15345C] hover:bg-slate-100 transition"
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                isDarkNeon
+                  ? 'text-white hover:bg-[#00B8FF]/15'
+                  : 'text-[#15345C] hover:bg-slate-100'
+              }`}
             >
-              <BarChart2 className="w-4 h-4 text-[#087bee]" />
+              <BarChart2 className={`w-4 h-4 ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`} />
               <span>Practice Statistics</span>
             </button>
 
@@ -288,13 +368,19 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 setMenuOpen(false);
                 onNavigate('settings');
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#15345C] hover:bg-slate-100 transition"
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                isDarkNeon
+                  ? 'text-white hover:bg-[#00B8FF]/15'
+                  : 'text-[#15345C] hover:bg-slate-100'
+              }`}
             >
-              <Settings className="w-4 h-4 text-[#087bee]" />
+              <Settings className={`w-4 h-4 ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`} />
               <span>Account & Preferences</span>
             </button>
 
-            <div className="my-1.5 border-t border-slate-100" />
+            <div
+              className={`my-1.5 border-t ${isDarkNeon ? 'border-[#00B8FF]/15' : 'border-slate-100'}`}
+            />
 
             <button
               type="button"
@@ -302,7 +388,11 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 setMenuOpen(false);
                 await onSignOut();
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                isDarkNeon
+                  ? 'text-rose-400 hover:bg-rose-500/15'
+                  : 'text-rose-600 hover:bg-rose-50'
+              }`}
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>

@@ -4,6 +4,22 @@ All deployment engineering, security hardening, and verification activities reco
 
 ---
 
+## 2026-11-11 — Header Themes Switcher & Dark Neon Gaming Interface
+
+### Changes Applied
+- Implemented dynamic multi-theme state & CSS token system (`dark-neon` default, `glass-light` classic preserved) in [`src/types.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/types.ts), [`src/utils/themeStorage.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/utils/themeStorage.ts), [`src/context/ThemeContext.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/context/ThemeContext.tsx), [`index.html`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/index.html) (pre-hydration FOUC guard + `Inter`/`Outfit` fonts), [`src/index.css`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/index.css), and [`src/main.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/main.tsx).
+- Added [`src/components/ThemeSwitcher.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/ThemeSwitcher.tsx) (`Themes` button & dropdown menu) directly to the right of `Settings` in [`src/components/Header.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/Header.tsx) and synced theme selection in [`src/pages/SettingsPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/SettingsPage.tsx).
+- Redesigned Dark Neon surfaces across [`src/components/PracticeToolbar.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/PracticeToolbar.tsx), [`src/components/TypingDisplay.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/TypingDisplay.tsx), [`src/data/keyboard.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/data/keyboard.ts), [`src/components/KeyboardChassis.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/KeyboardChassis.tsx), [`src/components/HandsOverlay.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/HandsOverlay.tsx), [`src/components/PracticeSidePanels.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/PracticeSidePanels.tsx) (desktop Cyber Bot companion & Typing Tips panel), [`src/App.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/App.tsx), secondary pages (`LessonsPage`, `StatsPage`, `AboutPage`, `PrivacyPolicyPage`, `TermsPage`, `ContactPage`, `ResetPasswordPage`, `NotFoundPage`), `AuthModal`, `CompletionModal`, and `AdminPage` + `src/components/admin/*`.
+- Added [`src/utils/themeStorage.test.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/utils/themeStorage.test.ts) and updated [`.github/workflows/deploy.yml`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/.github/workflows/deploy.yml) to include theme tests in CI.
+
+### Verification (`https://keycraft-typing-tutor.pages.dev` / `https://683cc98a.keycraft-typing-tutor.pages.dev`)
+- `npm run lint`: `0` TypeScript errors.
+- `npx tsx --test ...`: **29 / 29** unit tests passing (`fail 0`).
+- Local Chrome CDP E2E (`1440×900`, `1280×800`, `390×844`): **25 / 25** assertions passed (`0px` overflow across desktop/laptop/mobile, `Themes` right of `Settings`, `Escape` & outside-click dismissal, active session XP preservation on theme swap, `localStorage` persistence across reload, Settings sync, `AuthModal` & mobile menu viewport fit).
+- Live Production (`https://keycraft-typing-tutor.pages.dev/`): Verified Dark Neon default, theme switching, `G-WM89M9EPTL` GA4 script injection, `0px` horizontal overflow on desktop and mobile, and zero runtime/console errors.
+
+---
+
 ## 2026-11-10 — Remove Visible Footer & Below-Keyboard Guide Section
 
 ### Changes Applied

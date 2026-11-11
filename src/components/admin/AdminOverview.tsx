@@ -11,6 +11,7 @@ import {
   Activity
 } from 'lucide-react';
 import { AdminOverviewData, DateRangePreset } from '../../services/adminService';
+import { useTheme } from '../../context/ThemeContext';
 
 interface AdminOverviewProps {
   data: AdminOverviewData | null;
@@ -51,6 +52,7 @@ export const AdminDateRangeControls: React.FC<{
   onRefresh,
   isLoading
 }) => {
+  const { isDarkNeon } = useTheme();
   const presets: Array<{ id: DateRangePreset; label: string }> = [
     { id: 'today', label: 'Today' },
     { id: '7d', label: '7 Days' },
@@ -60,9 +62,9 @@ export const AdminDateRangeControls: React.FC<{
   ];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl glass-card border border-white/95 shadow-xs">
+    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl glass-card shadow-xs">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Calendar className="w-4 h-4 text-[#087bee] mr-1" />
+        <Calendar className="w-4 h-4 kc-accent-text mr-1" />
         {presets.map((p) => (
           <button
             key={p.id}
@@ -70,8 +72,10 @@ export const AdminDateRangeControls: React.FC<{
             onClick={() => onChangePreset(p.id)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
               preset === p.id
-                ? 'bg-[#087bee] text-white shadow-xs'
-                : 'bg-slate-100 text-[#15345C] hover:bg-slate-200/80'
+                ? isDarkNeon
+                  ? 'bg-[#00B8FF] text-slate-950 shadow-[0_0_12px_rgba(0,184,255,0.45)]'
+                  : 'bg-[#087bee] text-white shadow-xs'
+                : 'kc-subpanel border kc-text hover:opacity-85'
             }`}
           >
             {p.label}
@@ -84,14 +88,14 @@ export const AdminDateRangeControls: React.FC<{
               type="date"
               value={customStart}
               onChange={(e) => onChangeCustomRange(e.target.value, customEnd)}
-              className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-[#15345C]"
+              className="px-2.5 py-1 rounded-lg border kc-input text-xs"
             />
-            <span className="text-xs text-[#71839d]">to</span>
+            <span className="text-xs kc-muted">to</span>
             <input
               type="date"
               value={customEnd}
               onChange={(e) => onChangeCustomRange(customStart, e.target.value)}
-              className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-[#15345C]"
+              className="px-2.5 py-1 rounded-lg border kc-input text-xs"
             />
           </div>
         )}
@@ -101,9 +105,9 @@ export const AdminDateRangeControls: React.FC<{
         type="button"
         onClick={onRefresh}
         disabled={isLoading}
-        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#15345C] disabled:opacity-50 transition"
+        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border kc-btn-secondary text-xs font-bold disabled:opacity-50 transition"
       >
-        <RefreshCw className={`w-3.5 h-3.5 text-[#087bee] ${isLoading ? 'animate-spin' : ''}`} />
+        <RefreshCw className={`w-3.5 h-3.5 kc-accent-text ${isLoading ? 'animate-spin' : ''}`} />
         <span>Refresh</span>
       </button>
     </div>
@@ -121,6 +125,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
   onChangeCustomRange,
   onRefresh
 }) => {
+  const { isDarkNeon } = useTheme();
   const trends = data?.dailyTrends ?? [];
   const maxVisitors = Math.max(1, ...trends.map((d) => Math.max(d.uniqueVisitors, d.visitSessions)));
   const maxActivity = Math.max(
@@ -141,7 +146,13 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       />
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+        <div
+          className={`p-4 rounded-2xl border text-xs font-semibold ${
+            isDarkNeon
+              ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
+              : 'bg-rose-50 border-rose-200 text-rose-700'
+          }`}
+        >
           {error}
         </div>
       )}
@@ -149,22 +160,22 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       {isLoading && !data ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-32 rounded-2xl glass-card animate-pulse bg-white/60" />
+            <div key={i} className="h-32 rounded-2xl glass-card animate-pulse" />
           ))}
         </div>
       ) : data ? (
         <>
           {/* KPI Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl glass-card border border-white/95 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-bold text-[#71839d] mb-2">
+            <div className="p-5 rounded-2xl glass-card shadow-xs">
+              <div className="flex items-center justify-between text-xs font-bold kc-muted mb-2">
                 <span>Registered Users</span>
-                <Users className="w-4 h-4 text-[#087bee]" />
+                <Users className="w-4 h-4 kc-accent-text" />
               </div>
-              <div className="text-3xl font-extrabold text-[#15345C]">
+              <div className="text-3xl font-extrabold kc-title">
                 {data.userStats.totalRegisteredUsers}
               </div>
-              <div className="text-[11px] text-[#64748b] mt-2 flex flex-wrap gap-x-2">
+              <div className="text-[11px] kc-muted mt-2 flex flex-wrap gap-x-2">
                 <span>+{data.userStats.newToday} today</span>
                 <span>•</span>
                 <span>+{data.userStats.newWeek} 7d</span>
@@ -173,43 +184,51 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl glass-card border border-white/95 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-bold text-[#71839d] mb-2">
+            <div className="p-5 rounded-2xl glass-card shadow-xs">
+              <div className="flex items-center justify-between text-xs font-bold kc-muted mb-2">
                 <span>Site Visits (Range)</span>
-                <Eye className="w-4 h-4 text-sky-600" />
+                <Eye className="w-4 h-4 text-sky-400" />
               </div>
-              <div className="text-3xl font-extrabold text-[#087bee]">
+              <div className="text-3xl font-extrabold kc-accent-text">
                 {data.websiteAnalytics.totalVisits}
               </div>
-              <div className="text-[11px] text-[#64748b] mt-2">
+              <div className="text-[11px] kc-muted mt-2">
                 {data.websiteAnalytics.uniqueVisitors} unique visitors •{' '}
                 {data.websiteAnalytics.totalPageViews} page views
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl glass-card border border-white/95 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-bold text-[#71839d] mb-2">
+            <div className="p-5 rounded-2xl glass-card shadow-xs">
+              <div className="flex items-center justify-between text-xs font-bold kc-muted mb-2">
                 <span>Active Time & Live</span>
-                <Clock className="w-4 h-4 text-indigo-600" />
+                <Clock className="w-4 h-4 text-indigo-400" />
               </div>
-              <div className="text-3xl font-extrabold text-indigo-600">
+              <div
+                className={`text-3xl font-extrabold ${
+                  isDarkNeon ? 'text-indigo-300' : 'text-indigo-600'
+                }`}
+              >
                 {formatAdminDuration(data.websiteAnalytics.avgActiveSeconds)}
               </div>
-              <div className="text-[11px] text-[#64748b] mt-2 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-emerald-500" />
+              <div className="text-[11px] kc-muted mt-2 flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-emerald-400" />
                 <span>{data.websiteAnalytics.activeSessions} active sessions now</span>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl glass-card border border-white/95 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-bold text-[#71839d] mb-2">
+            <div className="p-5 rounded-2xl glass-card shadow-xs">
+              <div className="flex items-center justify-between text-xs font-bold kc-muted mb-2">
                 <span>Cloud Practice</span>
-                <Keyboard className="w-4 h-4 text-emerald-600" />
+                <Keyboard className="w-4 h-4 text-emerald-400" />
               </div>
-              <div className="text-3xl font-extrabold text-emerald-600">
+              <div
+                className={`text-3xl font-extrabold ${
+                  isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                }`}
+              >
                 {data.practiceAnalytics.totalPracticeSessions}
               </div>
-              <div className="text-[11px] text-[#64748b] mt-2">
+              <div className="text-[11px] kc-muted mt-2">
                 Avg {data.practiceAnalytics.avgWpm} WPM • {data.practiceAnalytics.avgAccuracy}% acc
               </div>
             </div>
@@ -218,27 +237,34 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
           {/* Trend Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Visitors & Visit Sessions Bar Chart */}
-            <div className="p-5 rounded-[24px] glass-card border border-white/95 shadow-sm">
+            <div className="p-5 rounded-[24px] glass-card shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#15345C]">
+                  <h3 className="text-sm font-extrabold kc-title">
                     Daily Visitors & Visit Sessions
                   </h3>
-                  <p className="text-[11px] text-[#71839d]">
-                    Light blue = visits, Dark blue = unique visitors
+                  <p className="text-[11px] kc-muted">
+                    Light blue = visits, Accent blue = unique visitors
                   </p>
                 </div>
-                <TrendingUp className="w-4 h-4 text-[#087bee]" />
+                <TrendingUp className="w-4 h-4 kc-accent-text" />
               </div>
 
               {trends.length === 0 ? (
-                <div className="h-44 flex items-center justify-center text-xs text-[#71839d]">
+                <div className="h-44 flex items-center justify-center text-xs kc-muted">
                   No data recorded in this date range yet.
                 </div>
               ) : (
-                <div className="bg-[#f8fbfe] rounded-2xl p-3 border border-blue-100/70">
+                <div className="kc-subpanel rounded-2xl p-3 border">
                   <svg viewBox="0 0 600 180" className="w-full h-44">
-                    <line x1="0" y1="155" x2="600" y2="155" stroke="#cbd5e1" strokeWidth="1" />
+                    <line
+                      x1="0"
+                      y1="155"
+                      x2="600"
+                      y2="155"
+                      stroke={isDarkNeon ? 'rgba(0,190,255,0.28)' : '#cbd5e1'}
+                      strokeWidth="1"
+                    />
                     {trends.map((d, i) => {
                       const slotW = 600 / Math.max(1, trends.length);
                       const barW = Math.max(3, Math.min(18, slotW * 0.65));
@@ -256,7 +282,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                             width={barW}
                             height={Math.max(1, hVisits)}
                             rx="3"
-                            fill="#93c5fd"
+                            fill={isDarkNeon ? 'rgba(0, 184, 255, 0.35)' : '#93c5fd'}
                           />
                           <rect
                             x={x}
@@ -264,13 +290,13 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                             width={barW}
                             height={Math.max(1, hUnique)}
                             rx="3"
-                            fill="#087bee"
+                            fill={isDarkNeon ? '#00F0FF' : '#087bee'}
                           />
                         </g>
                       );
                     })}
                   </svg>
-                  <div className="flex justify-between text-[10px] text-[#71839d] mt-1 px-1">
+                  <div className="flex justify-between text-[10px] kc-muted mt-1 px-1">
                     <span>{trends[0]?.date}</span>
                     <span>{trends[Math.floor(trends.length / 2)]?.date}</span>
                     <span>{trends[trends.length - 1]?.date}</span>
@@ -280,27 +306,34 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
             </div>
 
             {/* Practice & Registration Chart */}
-            <div className="p-5 rounded-[24px] glass-card border border-white/95 shadow-sm">
+            <div className="p-5 rounded-[24px] glass-card shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#15345C]">
+                  <h3 className="text-sm font-extrabold kc-title">
                     Daily Practice Sessions & Signups
                   </h3>
-                  <p className="text-[11px] text-[#71839d]">
-                    Teal = practice sessions, Indigo = new signups
+                  <p className="text-[11px] kc-muted">
+                    Teal = practice sessions, Purple/Indigo = new signups
                   </p>
                 </div>
-                <Award className="w-4 h-4 text-emerald-600" />
+                <Award className="w-4 h-4 text-emerald-400" />
               </div>
 
               {trends.length === 0 ? (
-                <div className="h-44 flex items-center justify-center text-xs text-[#71839d]">
+                <div className="h-44 flex items-center justify-center text-xs kc-muted">
                   No activity recorded in this date range yet.
                 </div>
               ) : (
-                <div className="bg-[#f8fbfe] rounded-2xl p-3 border border-blue-100/70">
+                <div className="kc-subpanel rounded-2xl p-3 border">
                   <svg viewBox="0 0 600 180" className="w-full h-44">
-                    <line x1="0" y1="155" x2="600" y2="155" stroke="#cbd5e1" strokeWidth="1" />
+                    <line
+                      x1="0"
+                      y1="155"
+                      x2="600"
+                      y2="155"
+                      stroke={isDarkNeon ? 'rgba(0,190,255,0.28)' : '#cbd5e1'}
+                      strokeWidth="1"
+                    />
                     {trends.map((d, i) => {
                       const slotW = 600 / Math.max(1, trends.length);
                       const halfW = Math.max(2, Math.min(10, slotW * 0.35));
@@ -318,7 +351,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                             width={halfW}
                             height={Math.max(1, hPractice)}
                             rx="2"
-                            fill="#10b981"
+                            fill={isDarkNeon ? '#00E59B' : '#10b981'}
                           />
                           <rect
                             x={x + halfW + 1}
@@ -326,13 +359,13 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                             width={halfW}
                             height={Math.max(1, hReg)}
                             rx="2"
-                            fill="#6366f1"
+                            fill={isDarkNeon ? '#8B35FF' : '#6366f1'}
                           />
                         </g>
                       );
                     })}
                   </svg>
-                  <div className="flex justify-between text-[10px] text-[#71839d] mt-1 px-1">
+                  <div className="flex justify-between text-[10px] kc-muted mt-1 px-1">
                     <span>{trends[0]?.date}</span>
                     <span>{trends[Math.floor(trends.length / 2)]?.date}</span>
                     <span>{trends[trends.length - 1]?.date}</span>
@@ -343,12 +376,12 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
           </div>
 
           {/* Bottom Highlight Row */}
-          <div className="p-5 rounded-[24px] glass-card border border-white/95 shadow-sm">
-            <h3 className="text-sm font-extrabold text-[#15345C] mb-3">
+          <div className="p-5 rounded-[24px] glass-card shadow-sm">
+            <h3 className="text-sm font-extrabold kc-title mb-3">
               Most Practised Lessons (Selected Range)
             </h3>
             {data.practiceAnalytics.mostPractisedLessons.length === 0 ? (
-              <p className="text-xs text-[#71839d]">
+              <p className="text-xs kc-muted">
                 No cloud-synced practice sessions in this time window yet.
               </p>
             ) : (
@@ -356,17 +389,17 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 {data.practiceAnalytics.mostPractisedLessons.map((item) => (
                   <div
                     key={item.lessonId}
-                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80"
+                    className="p-3.5 rounded-2xl kc-subpanel border"
                   >
-                    <div className="text-[11px] font-bold text-[#087bee]">
+                    <div className="text-[11px] font-bold kc-accent-text">
                       Lesson {item.lessonId}
                     </div>
-                    <div className="text-xs font-bold text-[#15345C] truncate mt-0.5">
+                    <div className="text-xs font-bold kc-text truncate mt-0.5">
                       {item.title}
                     </div>
-                    <div className="text-lg font-extrabold text-[#15345C] mt-1.5">
+                    <div className="text-lg font-extrabold kc-title mt-1.5">
                       {item.count}{' '}
-                      <span className="text-[11px] font-medium text-[#71839d]">sessions</span>
+                      <span className="text-[11px] font-medium kc-muted">sessions</span>
                     </div>
                   </div>
                 ))}

@@ -177,6 +177,20 @@ export const FINGER_ZONE_COLORS_HIGH_CONTRAST: Record<FingerId, string> = {
   R_PINKY: '#fecdd3'
 };
 
+// Dark Neon translucent finger tints preserving crisp white keycap legends
+export const FINGER_ZONE_COLORS_DARK_NEON: Record<FingerId, string> = {
+  L_PINKY: 'rgba(236, 72, 153, 0.24)',
+  L_RING: 'rgba(249, 115, 22, 0.24)',
+  L_MIDDLE: 'rgba(234, 179, 8, 0.24)',
+  L_INDEX: 'rgba(0, 229, 155, 0.22)',
+  L_THUMB: 'rgba(100, 116, 139, 0.28)',
+  R_THUMB: 'rgba(100, 116, 139, 0.28)',
+  R_INDEX: 'rgba(0, 184, 255, 0.25)',
+  R_MIDDLE: 'rgba(139, 53, 255, 0.26)',
+  R_RING: 'rgba(217, 70, 239, 0.24)',
+  R_PINKY: 'rgba(244, 63, 94, 0.24)'
+};
+
 // Skin tones palettes for diverse, realistic rendering
 export const SKIN_TONE_PALETTES: Record<
   HandSkinTone,

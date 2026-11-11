@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { ActiveKeyInfo, HandSkinTone } from '../types';
 import { ALL_KEYS, FINGER_HOME_POS, KEY_BY_ID, SKIN_TONE_PALETTES } from '../data/keyboard';
+import { useTheme } from '../context/ThemeContext';
 
 interface HandsOverlayProps {
   activeKeyInfo: ActiveKeyInfo;
@@ -15,6 +16,7 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = React.memo(({
   opacity = 0.72,
   skinTone = 'medium-light'
 }) => {
+  const { isDarkNeon } = useTheme();
   const { finger, targetKey, shiftId } = activeKeyInfo;
 
   const isShiftLeft = shiftId === 'ShiftLeft';
@@ -166,8 +168,8 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = React.memo(({
 
           {/* Blue sleeve cuff gradient */}
           <linearGradient id="sleeveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#3b82f6" />
-            <stop offset="100%" stopColor="#1d4ed8" />
+            <stop offset="0%" stopColor={isDarkNeon ? '#00B8FF' : '#3b82f6'} />
+            <stop offset="100%" stopColor={isDarkNeon ? '#1d4ed8' : '#1d4ed8'} />
           </linearGradient>
 
           {/* Active finger glow aura filter */}
@@ -176,8 +178,8 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = React.memo(({
           </filter>
 
           <linearGradient id="blueFingerAura" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1ca0f2" stopOpacity="0.75" />
-            <stop offset="65%" stopColor="#38b2f8" stopOpacity="0.45" />
+            <stop offset="0%" stopColor={isDarkNeon ? '#00F0FF' : '#1ca0f2'} stopOpacity={isDarkNeon ? '0.88' : '0.75'} />
+            <stop offset="65%" stopColor={isDarkNeon ? '#00B8FF' : '#38b2f8'} stopOpacity={isDarkNeon ? '0.52' : '0.45'} />
             <stop offset="100%" stopColor="#38b2f8" stopOpacity="0.0" />
           </linearGradient>
         </defs>
@@ -298,17 +300,17 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = React.memo(({
             </g>
 
             {/* Cyan spotlight on whichever left finger is active */}
-            {LP.isActive && <circle cx={LP.x} cy={LP.y} r="18" fill="#1ca0f2" fillOpacity="0.32" />}
-            {LR.isActive && <circle cx={LR.x} cy={LR.y} r="19" fill="#1ca0f2" fillOpacity="0.32" />}
-            {LM.isActive && <circle cx={LM.x} cy={LM.y} r="19" fill="#1ca0f2" fillOpacity="0.32" />}
-            {LI.isActive && <circle cx={LI.x} cy={LI.y} r="19" fill="#1ca0f2" fillOpacity="0.32" />}
-            {LT.isActive && <circle cx={LT.x} cy={LT.y} r="20" fill="#1ca0f2" fillOpacity="0.32" />}
+            {LP.isActive && <circle cx={LP.x} cy={LP.y} r="18" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {LR.isActive && <circle cx={LR.x} cy={LR.y} r="19" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {LM.isActive && <circle cx={LM.x} cy={LM.y} r="19" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {LI.isActive && <circle cx={LI.x} cy={LI.y} r="19" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {LT.isActive && <circle cx={LT.x} cy={LT.y} r="20" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
 
             {/* Left Hand Blue Sleeve Cuff (Matches Mockup) */}
             <path
               d="M 96 398 C 120 392, 230 392, 258 398 L 270 445 L 84 445 Z"
               fill="url(#sleeveGradient)"
-              stroke="#1d4ed8"
+              stroke={isDarkNeon ? '#00B8FF' : '#1d4ed8'}
               strokeWidth="1.5"
             />
           </g>
@@ -428,17 +430,17 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = React.memo(({
             </g>
 
             {/* Cyan spotlight on whichever right finger is active */}
-            {RT.isActive && <circle cx={RT.x} cy={RT.y} r="20" fill="#1ca0f2" fillOpacity="0.32" />}
-            {RI.isActive && <circle cx={RI.x} cy={RI.y} r="19" fill="#1ca0f2" fillOpacity="0.32" />}
-            {RM.isActive && <circle cx={RM.x} cy={RM.y} r="19" fill="#1ca0f2" fillOpacity="0.32" />}
-            {RR.isActive && <circle cx={RR.x} cy={RR.y} r="19" fill="#1ca0f2" fillOpacity="0.32" />}
-            {RP.isActive && <circle cx={RP.x} cy={RP.y} r="18" fill="#1ca0f2" fillOpacity="0.32" />}
+            {RT.isActive && <circle cx={RT.x} cy={RT.y} r="20" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {RI.isActive && <circle cx={RI.x} cy={RI.y} r="19" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {RM.isActive && <circle cx={RM.x} cy={RM.y} r="19" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {RR.isActive && <circle cx={RR.x} cy={RR.y} r="19" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
+            {RP.isActive && <circle cx={RP.x} cy={RP.y} r="18" fill={isDarkNeon ? '#00F0FF' : '#1ca0f2'} fillOpacity={isDarkNeon ? '0.45' : '0.32'} />}
 
             {/* Right Hand Blue Sleeve Cuff (Matches Mockup) */}
             <path
               d="M 438 398 C 466 392, 576 392, 600 398 L 612 445 L 426 445 Z"
               fill="url(#sleeveGradient)"
-              stroke="#1d4ed8"
+              stroke={isDarkNeon ? '#00B8FF' : '#1d4ed8'}
               strokeWidth="1.5"
             />
           </g>

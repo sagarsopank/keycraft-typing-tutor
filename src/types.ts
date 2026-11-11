@@ -72,6 +72,16 @@ export type SoundProfile = 'tactile' | 'clicky' | 'thock' | 'gentle' | 'soft';
 export type HandSkinTone = 'medium-light' | 'fair' | 'golden' | 'deep' | 'cyber';
 export type FontSizePreference = 'small' | 'standard' | 'large' | 'extralarge';
 export type KeyboardStyle = 'glass' | 'marble' | 'classic';
+export type AppTheme = 'dark-neon' | 'glass-light';
+
+export interface ThemeOption {
+  id: AppTheme;
+  name: string;
+  subtitle: string;
+  badge: string;
+  previewBg: string;
+  previewAccent: string;
+}
 
 export interface AppSettings {
   showHands: boolean;

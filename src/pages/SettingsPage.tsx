@@ -18,6 +18,8 @@ import {
 import { AppSettings, HandSkinTone, SoundProfile, FontSizePreference, KeyboardStyle } from '../types';
 import { soundEngine } from '../utils/soundEngine';
 import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../services/analyticsService';
+import { useTheme } from '../context/ThemeContext';
+import { THEME_OPTIONS } from '../utils/themeStorage';
 
 interface SettingsPageProps {
   settings: AppSettings;
@@ -34,6 +36,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onNavigateToPractice,
   onAnalyticsPreferenceChange
 }) => {
+  const { theme, isDarkNeon, setTheme } = useTheme();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [analyticsOptOutState, setAnalyticsOptOutState] = useState<boolean>(() =>
     isAnalyticsOptedOut()
@@ -85,8 +88,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 py-6 pb-28 select-none animate-fadeIn">
       {/* Toast Alert Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 bg-[#08254B] text-white px-5 py-3 rounded-2xl shadow-xl border border-white/20 flex items-center gap-2 animate-scaleUp">
-          <Check className="w-4 h-4 text-emerald-400" />
+        <div
+          className={`fixed top-20 right-6 z-50 text-white px-5 py-3 rounded-2xl shadow-xl border flex items-center gap-2 animate-scaleUp ${
+            isDarkNeon
+              ? 'bg-[#0B1835] border-[rgba(0,190,255,0.4)] shadow-[0_0_24px_rgba(0,184,255,0.28)]'
+              : 'bg-[#08254B] border-white/20'
+          }`}
+        >
+          <Check className={`w-4 h-4 ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-400'}`} />
           <span className="text-xs font-bold">{toastMessage}</span>
         </div>
       )}
@@ -96,14 +105,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         <button
           type="button"
           onClick={onNavigateToPractice}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-[#15345C] text-xs font-semibold shadow-xs border border-white/90 transition-all hover:-translate-x-0.5"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition-all hover:-translate-x-0.5"
         >
-          <ArrowLeft className="w-4 h-4 text-[#087bee]" />
+          <ArrowLeft className="w-4 h-4 kc-accent-text" />
           <span>Return to Practice</span>
         </button>
 
-        <div className="flex items-center gap-2 text-xs text-[#71839d] font-medium">
-          <Sliders className="w-4 h-4 text-[#087bee]" />
+        <div className="flex items-center gap-2 text-xs kc-muted font-medium">
+          <Sliders className="w-4 h-4 kc-accent-text" />
           <span>Application Settings</span>
           <span>•</span>
           <span>Saved Automatically</span>
@@ -111,16 +120,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       </div>
 
       {/* Hero Header Section */}
-      <div className="p-6 sm:p-8 rounded-[32px] glass-card border border-white/95 shadow-[0_16px_40px_rgba(15,70,140,0.08)] mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="p-6 sm:p-8 rounded-[32px] glass-card border mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#dceeff] text-[#087bee] text-xs font-bold mb-3 border border-[#a5cffb]/60">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full kc-badge-accent text-xs font-bold mb-3 border">
             <Sliders className="w-3.5 h-3.5" />
             <span>Preferences & Customization</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08254B] tracking-tight mb-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold kc-title tracking-tight mb-2">
             Configure Your Typing Environment
           </h1>
-          <p className="text-sm sm:text-base text-[#476082] leading-relaxed max-w-2xl">
+          <p className="text-sm sm:text-base kc-muted leading-relaxed max-w-2xl">
             Tailor the visual hand guides, synthesized mechanical switch acoustics, typography,
             and strictness rules to match your personal touch-typing goals.
           </p>
@@ -132,7 +141,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             onResetSettings();
             showToast('All settings reset to defaults');
           }}
-          className="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-[#71839d] hover:text-[#15345C] border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-xs"
+          className="px-4 py-2.5 rounded-2xl kc-btn-secondary border text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-xs"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset All to Defaults</span>
@@ -142,24 +151,24 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Main Settings Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* SECTION 1: HAND GUIDES & OVERLAY */}
-        <div className="p-6 rounded-[28px] glass-card border border-white/95 shadow-sm space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <div className="p-2 rounded-xl bg-[#dceeff] text-[#087bee]">
+        <div className="p-6 rounded-[28px] glass-card border space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
+            <div className="p-2 rounded-xl kc-badge-accent border">
               <Hand className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#15345C]">Hand Guides & Overlay</h2>
-              <p className="text-xs text-[#71839d]">Anatomical 3D hands with real-time finger positioning</p>
+              <h2 className="text-base font-bold kc-title">Hand Guides & Overlay</h2>
+              <p className="text-xs kc-muted">Anatomical 3D hands with real-time finger positioning</p>
             </div>
           </div>
 
           {/* Toggle Hands */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div>
-              <label htmlFor="settings-toggle-hands" className="text-xs font-bold text-[#15345C] block cursor-pointer">
+              <label htmlFor="settings-toggle-hands" className="text-xs font-bold kc-title block cursor-pointer">
                 Show Translucent Hands
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Displays ergonomic guide hands above virtual keyboard
               </span>
             </div>
@@ -179,9 +188,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className="space-y-4 pt-1">
               {/* Hand Transparency */}
               <div>
-                <div className="flex justify-between text-xs font-semibold text-[#15345C] mb-1.5">
+                <div className="flex justify-between text-xs font-semibold kc-title mb-1.5">
                   <label htmlFor="settings-hand-opacity">Hand Transparency</label>
-                  <span className="font-extrabold text-[#087bee]">
+                  <span className="font-extrabold kc-accent-text">
                     {Math.round(settings.handOpacity * 100)}%
                   </span>
                 </div>
@@ -206,7 +215,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
               {/* Skin Tone Palette Swatches */}
               <div>
-                <span className="block text-xs font-semibold text-[#15345C] mb-2">
+                <span className="block text-xs font-semibold kc-title mb-2">
                   Hand Tone Theme
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -222,8 +231,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                         }}
                         className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-semibold transition ${
                           isSelected
-                            ? 'bg-[#dceeff] border-[#087bee] text-[#087bee] ring-1 ring-[#087bee]'
-                            : 'bg-white border-slate-200 text-[#15345C] hover:bg-slate-50'
+                            ? isDarkNeon
+                              ? 'bg-[#00B8FF]/20 border-[#00F0FF] text-[#00F0FF] ring-1 ring-[#00F0FF]'
+                              : 'bg-[#dceeff] border-[#087bee] text-[#087bee] ring-1 ring-[#087bee]'
+                            : 'kc-subpanel hover:opacity-90'
                         }`}
                       >
                         <span className={`w-4 h-4 rounded-full border border-black/10 shrink-0 ${tone.swatch}`} />
@@ -237,12 +248,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {/* Color Coded Finger Zones (always accessible even when hands are hidden) */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div>
-              <label htmlFor="settings-toggle-color-keys" className="text-xs font-bold text-[#15345C] block cursor-pointer">
+              <label htmlFor="settings-toggle-color-keys" className="text-xs font-bold kc-title block cursor-pointer">
                 Color-Coded Finger Zones
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Tints keys according to the assigned touch finger
               </span>
             </div>
@@ -260,24 +271,24 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
 
         {/* SECTION 2: MECHANICAL AUDIO FEEDBACK */}
-        <div className="p-6 rounded-[28px] glass-card border border-white/95 shadow-sm space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <div className="p-2 rounded-xl bg-[#dceeff] text-[#087bee]">
+        <div className="p-6 rounded-[28px] glass-card border space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
+            <div className="p-2 rounded-xl kc-badge-accent border">
               <Volume2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#15345C]">Mechanical Audio Feedback</h2>
-              <p className="text-xs text-[#71839d]">Synthesized switch acoustics using Web Audio API</p>
+              <h2 className="text-base font-bold kc-title">Mechanical Audio Feedback</h2>
+              <p className="text-xs kc-muted">Synthesized switch acoustics using Web Audio API</p>
             </div>
           </div>
 
           {/* Toggle Audio */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div>
-              <label htmlFor="settings-toggle-sound" className="text-xs font-bold text-[#15345C] block cursor-pointer">
+              <label htmlFor="settings-toggle-sound" className="text-xs font-bold kc-title block cursor-pointer">
                 Keystroke Sound Effects
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Auditory clicks for tactile cadence reinforcement
               </span>
             </div>
@@ -299,7 +310,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className="space-y-4 pt-1">
               {/* Switch Profiles List with Test Buttons */}
               <div>
-                <span className="block text-xs font-semibold text-[#15345C] mb-2">
+                <span className="block text-xs font-semibold kc-title mb-2">
                   Switch Sound Profile
                 </span>
                 <div className="space-y-2">
@@ -310,8 +321,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                         key={prof.id}
                         className={`p-3 rounded-xl border flex items-center justify-between transition ${
                           isSelected
-                            ? 'bg-[#dceeff] border-[#087bee] text-[#087bee]'
-                            : 'bg-white border-slate-200 text-[#15345C] hover:bg-slate-50'
+                            ? isDarkNeon
+                              ? 'bg-[#00B8FF]/18 border-[#00F0FF] text-[#00F0FF]'
+                              : 'bg-[#dceeff] border-[#087bee] text-[#087bee]'
+                            : 'kc-subpanel hover:opacity-90'
                         }`}
                       >
                         <div
@@ -323,7 +336,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                           }}
                         >
                           <div className="text-xs font-bold">{prof.name}</div>
-                          <div className="text-[11px] text-[#71839d]">{prof.desc}</div>
+                          <div className="text-[11px] kc-muted">{prof.desc}</div>
                         </div>
 
                         <button
@@ -332,7 +345,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                             soundEngine.playKeyClick(prof.id);
                           }}
                           title="Test Click Sound"
-                          className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#087bee] shadow-2xs hover:bg-slate-100 flex items-center gap-1 shrink-0"
+                          className="px-2.5 py-1 rounded-lg kc-btn-secondary border text-xs font-bold kc-accent-text shadow-2xs flex items-center gap-1 shrink-0"
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>Test</span>
@@ -345,9 +358,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
               {/* Master Volume */}
               <div>
-                <div className="flex justify-between text-xs font-semibold text-[#15345C] mb-1.5">
+                <div className="flex justify-between text-xs font-semibold kc-title mb-1.5">
                   <label htmlFor="settings-volume-slider">Acoustic Volume</label>
-                  <span className="font-extrabold text-[#087bee]">
+                  <span className="font-extrabold kc-accent-text">
                     {Math.round(settings.soundVolume * 100)}%
                   </span>
                 </div>
@@ -372,24 +385,24 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
 
         {/* SECTION 3: TYPING PREFERENCES & RULES */}
-        <div className="p-6 rounded-[28px] glass-card border border-white/95 shadow-sm space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <div className="p-2 rounded-xl bg-[#dceeff] text-[#087bee]">
+        <div className="p-6 rounded-[28px] glass-card border space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
+            <div className="p-2 rounded-xl kc-badge-accent border">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#15345C]">Typing Rules & Discipline</h2>
-              <p className="text-xs text-[#71839d]">Enforce muscle memory and accuracy standards</p>
+              <h2 className="text-base font-bold kc-title">Typing Rules & Discipline</h2>
+              <p className="text-xs kc-muted">Enforce muscle memory and accuracy standards</p>
             </div>
           </div>
 
           {/* Stop on error */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div>
-              <label htmlFor="settings-stop-error" className="text-xs font-bold text-[#15345C] block cursor-pointer">
+              <label htmlFor="settings-stop-error" className="text-xs font-bold kc-title block cursor-pointer">
                 Strict Muscle Memory (Require Correct Key)
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Pauses the cursor on a mistake until the correct key is struck
               </span>
             </div>
@@ -406,12 +419,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
 
           {/* Live Top HUD */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div>
-              <label htmlFor="settings-live-hud" className="text-xs font-bold text-[#15345C] block cursor-pointer">
+              <label htmlFor="settings-live-hud" className="text-xs font-bold kc-title block cursor-pointer">
                 Show Live WPM in Top Bar
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Displays instantaneous speed counter during active typing drills
               </span>
             </div>
@@ -429,20 +442,64 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
 
         {/* SECTION 4: THEME, FONT & ACCESSIBILITY */}
-        <div className="p-6 rounded-[28px] glass-card border border-white/95 shadow-sm space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <div className="p-2 rounded-xl bg-[#dceeff] text-[#087bee]">
-              <Keyboard className="w-5 h-5" />
+        <div className="p-6 rounded-[28px] glass-card border space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
+            <div className="p-2 rounded-xl kc-badge-accent border">
+              <Palette className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#15345C]">Theme & Keyboard Appearance</h2>
-              <p className="text-xs text-[#71839d]">Keyboard chassis texture, typography, and contrast</p>
+              <h2 className="text-base font-bold kc-title">Theme & Keyboard Appearance</h2>
+              <p className="text-xs kc-muted">Visual interface theme, keyboard texture, typography, and contrast</p>
+            </div>
+          </div>
+
+          {/* Interface Theme Switcher (synced with Header Themes menu) */}
+          <div className="p-3.5 rounded-2xl kc-subpanel border">
+            <span className="text-xs font-bold kc-title block mb-2.5">
+              Interface Theme
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {THEME_OPTIONS.map((opt) => {
+                const isSelected = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setTheme(opt.id);
+                      showToast(`Interface theme set to ${opt.name}`);
+                    }}
+                    className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition ${
+                      isSelected
+                        ? isDarkNeon
+                          ? 'bg-gradient-to-r from-[#00B8FF]/20 to-[#8B35FF]/20 border-[#00F0FF] shadow-[0_0_16px_rgba(0,184,255,0.2)]'
+                          : 'border-[#087bee] bg-blue-50/70 shadow-xs'
+                        : 'kc-subpanel hover:opacity-90'
+                    }`}
+                  >
+                    <div
+                      className="w-9 h-9 rounded-xl shrink-0 border border-white/25 flex items-end justify-end p-1 shadow-xs"
+                      style={{ background: opt.previewBg }}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-white/40"
+                        style={{ background: opt.previewAccent }}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-extrabold kc-title truncate">{opt.name}</div>
+                      <div className="text-[10px] kc-muted truncate">{opt.subtitle}</div>
+                    </div>
+                    {isSelected && <Check className="w-4 h-4 kc-accent-text shrink-0" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Keyboard style option [Glass, Marble, Classic] */}
-          <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80">
-            <span className="text-xs font-bold text-[#15345C] block mb-2.5">
+          <div className="p-3.5 rounded-2xl kc-subpanel border">
+            <span className="text-xs font-bold kc-title block mb-2.5">
               Keyboard style
             </span>
             <div className="grid grid-cols-3 gap-2.5">
@@ -458,7 +515,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     }}
                     className={`flex flex-col items-center justify-between p-3 rounded-2xl transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-2 border-[#168bff] bg-blue-50/70 shadow-[0_4px_14px_rgba(22,139,255,0.22)] ring-1 ring-[#168bff]/30 -translate-y-0.5'
+                        ? isDarkNeon
+                          ? 'border-2 border-[#00F0FF] bg-[#00B8FF]/20 shadow-[0_0_16px_rgba(0,240,255,0.25)] -translate-y-0.5'
+                          : 'border-2 border-[#168bff] bg-blue-50/70 shadow-[0_4px_14px_rgba(22,139,255,0.22)] ring-1 ring-[#168bff]/30 -translate-y-0.5'
+                        : isDarkNeon
+                        ? 'border border-[rgba(0,190,255,0.22)] bg-[#030817]/60 hover:border-[#00F0FF]/50'
                         : 'border border-slate-200 bg-white hover:bg-slate-50/90 hover:border-slate-300 shadow-2xs'
                     }`}
                   >
@@ -493,7 +554,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     {/* Label below */}
                     <span
                       className={`text-xs font-bold transition-colors ${
-                        isSelected ? 'text-[#087bee]' : 'text-[#15345C]'
+                        isSelected ? 'kc-accent-text' : 'kc-title'
                       }`}
                     >
                       {opt.label}
@@ -505,8 +566,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
 
           {/* Font Size Selector */}
-          <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
-            <label htmlFor="settings-font-size" className="text-xs font-bold text-[#15345C] block mb-1">
+          <div className="p-3 rounded-2xl kc-subpanel border">
+            <label htmlFor="settings-font-size" className="text-xs font-bold kc-title block mb-1">
               Typing Display Font Size
             </label>
             <select
@@ -517,7 +578,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 onUpdateSettings((s) => ({ ...s, fontSize: fs }));
                 showToast(`Font scale updated to ${fs}`);
               }}
-              className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 bg-white font-semibold text-[#15345C] focus:outline-none focus:ring-2 focus:ring-[#087bee]"
+              className="w-full text-xs py-2 px-3 rounded-xl border kc-input font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
             >
               <option value="extralarge">Extra Large (XL - Default)</option>
               <option value="large">Large (+15% Magnification)</option>
@@ -527,12 +588,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
 
           {/* High Contrast Mode */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div>
-              <label htmlFor="settings-high-contrast" className="text-xs font-bold text-[#15345C] block cursor-pointer">
+              <label htmlFor="settings-high-contrast" className="text-xs font-bold kc-title block cursor-pointer">
                 High Contrast Mode (WCAG AAA)
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Increases border emphasis and switches to ultra-high text contrast
               </span>
             </div>
@@ -549,12 +610,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
 
           {/* Dyslexia-Friendly Lettering */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div>
-              <label htmlFor="settings-dyslexic" className="text-xs font-bold text-[#15345C] block cursor-pointer">
+              <label htmlFor="settings-dyslexic" className="text-xs font-bold kc-title block cursor-pointer">
                 Dyslexia-Friendly Lettering
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Weighted letterform baselines to prevent character inversion
               </span>
             </div>
@@ -571,15 +632,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
 
           {/* Anonymous Analytics Opt-Out */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
             <div className="pr-3">
               <label
                 htmlFor="settings-analytics-optout"
-                className="text-xs font-bold text-[#15345C] block cursor-pointer"
+                className="text-xs font-bold kc-title block cursor-pointer"
               >
                 Opt Out of Anonymous Site Analytics
               </label>
-              <span className="text-[11px] text-[#71839d]">
+              <span className="text-[11px] kc-muted">
                 Disables anonymous page-view & active-time tracking (KeyCraft never logs typed text or keystrokes)
               </span>
             </div>

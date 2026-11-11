@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { TypingStats, PracticeSession } from '../types';
 import { getPerformanceRating } from '../utils/typingLogic';
+import { useTheme } from '../context/ThemeContext';
 
 interface StatsPageProps {
   stats: TypingStats;
@@ -34,6 +35,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
   onNavigateToPractice,
   onClearHistory
 }) => {
+  const { isDarkNeon } = useTheme();
   const rating = getPerformanceRating(stats.wpm, stats.accuracy);
   const troubledKeysList = Object.entries(stats.troubledKeys).sort((a, b) => b[1] - a[1]);
 
@@ -153,14 +155,14 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         <button
           type="button"
           onClick={onNavigateToPractice}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-[#15345C] text-xs font-semibold shadow-xs border border-white/90 transition-all hover:-translate-x-0.5"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition-all hover:-translate-x-0.5"
         >
-          <ArrowLeft className="w-4 h-4 text-[#087bee]" />
+          <ArrowLeft className="w-4 h-4 kc-accent-text" />
           <span>Return to Practice</span>
         </button>
 
-        <div className="flex items-center gap-2 text-xs text-[#71839d] font-medium">
-          <Activity className="w-4 h-4 text-[#087bee]" />
+        <div className="flex items-center gap-2 text-xs kc-muted font-medium">
+          <Activity className="w-4 h-4 kc-accent-text" />
           <span>Live Typing Analytics</span>
           <span>•</span>
           <span>Updated Real-Time</span>
@@ -168,24 +170,30 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       </div>
 
       {/* Hero Header Section with Level & XP */}
-      <div className="p-6 sm:p-8 rounded-[32px] glass-card border border-white/95 shadow-[0_16px_40px_rgba(15,70,140,0.08)] mb-8 relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-[32px] glass-card border mb-8 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#dceeff] text-[#087bee] text-xs font-bold mb-3 border border-[#a5cffb]/60">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full kc-badge-accent text-xs font-bold mb-3 border">
               <Trophy className="w-3.5 h-3.5 fill-current" />
               <span>Typing Mastery Dashboard</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08254B] tracking-tight mb-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold kc-title tracking-tight mb-2">
               Performance & Detailed Analytics
             </h1>
-            <p className="text-sm sm:text-base text-[#476082] leading-relaxed">
+            <p className="text-sm sm:text-base kc-muted leading-relaxed">
               Track your speed milestones, accuracy consistency, keystroke cadence, and identify troubled keys
               to achieve effortless touch-typing speed.
             </p>
           </div>
 
           {/* Gamified Level Card */}
-          <div className="w-full lg:w-72 p-5 rounded-2xl bg-gradient-to-br from-[#0b2447] to-[#123b70] text-white shadow-lg border border-white/10 shrink-0">
+          <div
+            className={`w-full lg:w-72 p-5 rounded-2xl text-white shadow-lg border shrink-0 ${
+              isDarkNeon
+                ? 'bg-gradient-to-br from-[#07132B] via-[#0d2252] to-[#231954] border-[rgba(0,190,255,0.32)] shadow-[0_0_26px_rgba(0,184,255,0.18)]'
+                : 'bg-gradient-to-br from-[#0b2447] to-[#123b70] border-white/10'
+            }`}
+          >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-400" />
@@ -215,99 +223,115 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       {/* 6 Top Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-8">
         {/* Net Speed */}
-        <div className="p-4 rounded-2xl glass-card border border-white/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#71839d] mb-1">
-            <Zap className="w-4 h-4 text-[#087bee]" />
+        <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
+            <Zap className={`w-4 h-4 ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`} />
             <span>Net Speed</span>
           </div>
-          <div className="text-3xl font-extrabold text-[#087bee] tracking-tight">{stats.wpm}</div>
-          <div className="text-[11px] text-[#71839d] mt-1 font-medium">
-            Raw: <span className="font-bold text-[#15345C]">{stats.rawWpm}</span> WPM
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`}>
+            {stats.wpm}
+          </div>
+          <div className="text-[11px] kc-muted mt-1 font-medium">
+            Raw: <span className="font-bold kc-title">{stats.rawWpm}</span> WPM
           </div>
         </div>
 
         {/* Accuracy */}
-        <div className="p-4 rounded-2xl glass-card border border-white/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#71839d] mb-1">
-            <Target className="w-4 h-4 text-emerald-600" />
+        <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
+            <Target className={`w-4 h-4 ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'}`} />
             <span>Accuracy</span>
           </div>
-          <div className="text-3xl font-extrabold text-emerald-600 tracking-tight">{stats.accuracy}%</div>
-          <div className="text-[11px] text-[#71839d] mt-1 font-medium">
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'}`}>
+            {stats.accuracy}%
+          </div>
+          <div className="text-[11px] kc-muted mt-1 font-medium">
             {stats.errorCount} total errors
           </div>
         </div>
 
         {/* Best WPM */}
-        <div className="p-4 rounded-2xl glass-card border border-white/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#71839d] mb-1">
-            <TrendingUp className="w-4 h-4 text-purple-600" />
+        <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
+            <TrendingUp className={`w-4 h-4 ${isDarkNeon ? 'text-[#c084fc]' : 'text-purple-600'}`} />
             <span>Best Speed</span>
           </div>
-          <div className="text-3xl font-extrabold text-purple-600 tracking-tight">
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#c084fc]' : 'text-purple-600'}`}>
             {historyStats.bestWpm}
           </div>
-          <div className="text-[11px] text-[#71839d] mt-1 font-medium">Peak session WPM</div>
+          <div className="text-[11px] kc-muted mt-1 font-medium">Peak session WPM</div>
         </div>
 
         {/* Max Streak */}
-        <div className="p-4 rounded-2xl glass-card border border-white/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#71839d] mb-1">
-            <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
+        <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
+            <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
             <span>Max Streak</span>
           </div>
-          <div className="text-3xl font-extrabold text-amber-500 tracking-tight">{stats.maxStreak}</div>
-          <div className="text-[11px] text-[#71839d] mt-1 font-medium">Flawless keystrokes</div>
+          <div className="text-3xl font-extrabold text-amber-400 tracking-tight">{stats.maxStreak}</div>
+          <div className="text-[11px] kc-muted mt-1 font-medium">Flawless keystrokes</div>
         </div>
 
         {/* Practice Time */}
-        <div className="p-4 rounded-2xl glass-card border border-white/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#71839d] mb-1">
-            <Clock className="w-4 h-4 text-indigo-500" />
+        <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
+            <Clock className={`w-4 h-4 ${isDarkNeon ? 'text-[#60a5fa]' : 'text-indigo-500'}`} />
             <span>Time Typed</span>
           </div>
-          <div className="text-3xl font-extrabold text-indigo-600 tracking-tight">
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#60a5fa]' : 'text-indigo-600'}`}>
             {stats.elapsedSeconds > 0 ? Math.max(1, Math.round(stats.elapsedSeconds)) : 0}s
           </div>
-          <div className="text-[11px] text-[#71839d] mt-1 font-medium">
+          <div className="text-[11px] kc-muted mt-1 font-medium">
             Total: {historyStats.totalTimeMinutes}m
           </div>
         </div>
 
         {/* Tests Taken */}
-        <div className="p-4 rounded-2xl glass-card border border-white/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#71839d] mb-1">
-            <CheckCircle2 className="w-4 h-4 text-teal-600" />
+        <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
+            <CheckCircle2 className={`w-4 h-4 ${isDarkNeon ? 'text-[#2dd4bf]' : 'text-teal-600'}`} />
             <span>Tests Taken</span>
           </div>
-          <div className="text-3xl font-extrabold text-teal-600 tracking-tight">
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#2dd4bf]' : 'text-teal-600'}`}>
             {historyStats.totalTests}
           </div>
-          <div className="text-[11px] text-[#71839d] mt-1 font-medium">Drills recorded</div>
+          <div className="text-[11px] kc-muted mt-1 font-medium">Drills recorded</div>
         </div>
       </div>
 
       {/* Analytics Charts & Troubled Keys 2-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* WPM Progression Trend Chart (2 columns) */}
-        <div className="lg:col-span-2 p-6 rounded-[28px] glass-card border border-white/95 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-2 p-6 rounded-[28px] glass-card border flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-[#087bee]" />
-                <h2 className="text-base font-bold text-[#15345C]">Speed Progress Over Time (WPM)</h2>
+                <BarChart3 className="w-5 h-5 kc-accent-text" />
+                <h2 className="text-base font-bold kc-title">Speed Progress Over Time (WPM)</h2>
               </div>
-              <span className="text-xs font-semibold text-[#71839d] bg-slate-100 px-3 py-1 rounded-full">
+              <span
+                className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                  isDarkNeon
+                    ? 'text-[#00F0FF] bg-[#07132B] border border-[rgba(0,190,255,0.28)]'
+                    : 'text-[#71839d] bg-slate-100'
+                }`}
+              >
                 Avg: {historyStats.avgWpm} WPM
               </span>
             </div>
-            <p className="text-xs text-[#71839d] mb-4">
+            <p className="text-xs kc-muted mb-4">
               Visualizing touch-typing velocity trajectory across your recent practice sessions
             </p>
           </div>
 
           {/* Render SVG Line Chart */}
-          <div className="w-full bg-[#f8fbfe] rounded-2xl p-4 border border-blue-100/60 relative overflow-hidden">
+          <div
+            className={`w-full rounded-2xl p-4 border relative overflow-hidden ${
+              isDarkNeon
+                ? 'bg-[#07132B]/90 border-[rgba(0,190,255,0.22)]'
+                : 'bg-[#f8fbfe] border-blue-100/60'
+            }`}
+          >
             {svgChartData ? (
               <div className="w-full">
                 <svg
@@ -316,8 +340,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                 >
                   <defs>
                     <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#168bff" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="#168bff" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor={isDarkNeon ? '#00F0FF' : '#168bff'} stopOpacity="0.35" />
+                      <stop offset="100%" stopColor={isDarkNeon ? '#00B8FF' : '#168bff'} stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
 
@@ -327,7 +351,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     y1={svgChartData.padding}
                     x2={svgChartData.width - svgChartData.padding}
                     y2={svgChartData.padding}
-                    stroke="#e2e8f0"
+                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.2)' : '#e2e8f0'}
                     strokeDasharray="4 4"
                   />
                   <line
@@ -335,7 +359,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     y1={svgChartData.height / 2}
                     x2={svgChartData.width - svgChartData.padding}
                     y2={svgChartData.height / 2}
-                    stroke="#e2e8f0"
+                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.2)' : '#e2e8f0'}
                     strokeDasharray="4 4"
                   />
                   <line
@@ -343,7 +367,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     y1={svgChartData.height - svgChartData.padding}
                     x2={svgChartData.width - svgChartData.padding}
                     y2={svgChartData.height - svgChartData.padding}
-                    stroke="#cbd5e1"
+                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.35)' : '#cbd5e1'}
                   />
 
                   {/* Gradient Area Fill */}
@@ -353,7 +377,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   <path
                     d={svgChartData.pathD}
                     fill="none"
-                    stroke="#087bee"
+                    stroke={isDarkNeon ? '#00F0FF' : '#087bee'}
                     strokeWidth="3.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -366,8 +390,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                         cx={pt.x}
                         cy={pt.y}
                         r="5"
-                        fill="#ffffff"
-                        stroke="#087bee"
+                        fill={isDarkNeon ? '#07132B' : '#ffffff'}
+                        stroke={isDarkNeon ? '#00F0FF' : '#087bee'}
                         strokeWidth="3"
                         className="transition-all hover:scale-125"
                       />
@@ -376,20 +400,22 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                         x={pt.x}
                         y={pt.y - 9}
                         textAnchor="middle"
-                        className="text-[10px] font-extrabold fill-[#08254B]"
+                        className={`text-[10px] font-extrabold ${
+                          isDarkNeon ? 'fill-white' : 'fill-[#08254B]'
+                        }`}
                       >
                         {pt.wpm}
                       </text>
                     </g>
                   ))}
                 </svg>
-                <div className="flex justify-between text-[11px] text-[#71839d] font-semibold mt-2 px-3">
+                <div className="flex justify-between text-[11px] kc-muted font-semibold mt-2 px-3">
                   <span>Earlier Sessions</span>
                   <span>Latest Session</span>
                 </div>
               </div>
             ) : (
-              <div className="py-12 text-center text-xs text-[#71839d]">
+              <div className="py-12 text-center text-xs kc-muted">
                 Complete at least two practice drills to generate dynamic trend curves.
               </div>
             )}
@@ -397,26 +423,44 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         </div>
 
         {/* Troubled Keys & Accuracy Heatmap (1 column) */}
-        <div className="p-6 rounded-[28px] glass-card border border-white/95 shadow-sm flex flex-col justify-between">
+        <div className="p-6 rounded-[28px] glass-card border flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Target className="w-5 h-5 text-rose-500" />
-                <h2 className="text-base font-bold text-[#15345C]">Troubled Keys Matrix</h2>
+                <h2 className="text-base font-bold kc-title">Troubled Keys Matrix</h2>
               </div>
-              <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+              <span
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
+                  isDarkNeon
+                    ? 'text-rose-300 bg-rose-500/15 border-rose-400/40'
+                    : 'text-rose-600 bg-rose-50 border-rose-200'
+                }`}
+              >
                 {troubledKeysList.length} Keys
               </span>
             </div>
-            <p className="text-xs text-[#71839d] mb-4">
+            <p className="text-xs kc-muted mb-4">
               Characters where typos or pauses occurred during practice sessions
             </p>
 
             {troubledKeysList.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center my-4">
-                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-                <div className="text-sm font-bold text-emerald-900">Zero Error Hotspots!</div>
-                <div className="text-xs text-emerald-700 mt-1">
+              <div
+                className={`p-6 rounded-2xl border text-center my-4 ${
+                  isDarkNeon
+                    ? 'bg-[#00E59B]/12 border-[#00E59B]/35'
+                    : 'bg-emerald-50/70 border-emerald-200'
+                }`}
+              >
+                <CheckCircle2
+                  className={`w-8 h-8 mx-auto mb-2 ${
+                    isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                  }`}
+                />
+                <div className={`text-sm font-bold ${isDarkNeon ? 'text-white' : 'text-emerald-900'}`}>
+                  Zero Error Hotspots!
+                </div>
+                <div className={`text-xs mt-1 ${isDarkNeon ? 'text-[#9FB2D0]' : 'text-emerald-700'}`}>
                   Your tactile keystroke accuracy is currently near flawless. Keep it up!
                 </div>
               </div>
@@ -428,22 +472,32 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   return (
                     <div
                       key={key}
-                      className="p-2.5 rounded-xl bg-white/90 border border-slate-200 flex items-center justify-between gap-3 shadow-2xs"
+                      className="p-2.5 rounded-xl kc-subpanel border flex items-center justify-between gap-3 shadow-2xs"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-mono font-extrabold text-sm flex items-center justify-center border border-rose-200">
+                        <span
+                          className={`w-7 h-7 rounded-lg font-mono font-extrabold text-sm flex items-center justify-center border ${
+                            isDarkNeon
+                              ? 'bg-rose-500/20 text-rose-300 border-rose-400/40'
+                              : 'bg-rose-100 text-rose-700 border-rose-200'
+                          }`}
+                        >
                           {key === ' ' ? '␣' : key === '\n' ? '↵' : key.toUpperCase()}
                         </span>
                         <div>
-                          <span className="text-xs font-bold text-[#15345C]">
-                            Key '{key === ' ' ? 'Space' : key === '\n' ? 'Enter' : key}'
+                          <span className="text-xs font-bold kc-title">
+                            Key &apos;{key === ' ' ? 'Space' : key === '\n' ? 'Enter' : key}&apos;
                           </span>
-                          <span className="text-[10px] text-[#71839d] block">{count} mistake(s)</span>
+                          <span className="text-[10px] kc-muted block">{count} mistake(s)</span>
                         </div>
                       </div>
 
                       {/* Bar indicator */}
-                      <div className="w-20 h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div
+                        className={`w-20 h-2 rounded-full overflow-hidden ${
+                          isDarkNeon ? 'bg-[#030817]' : 'bg-slate-100'
+                        }`}
+                      >
                         <div
                           className="h-full bg-rose-500 rounded-full"
                           style={{ width: `${percent}%` }}
@@ -472,28 +526,36 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       {/* Daily & Weekly Summary + Recent History Table */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Weekly Activity Summary (1 col) */}
-        <div className="p-6 rounded-[28px] glass-card border border-white/95 shadow-sm">
+        <div className="p-6 rounded-[28px] glass-card border">
           <div className="flex items-center gap-2 mb-2">
-            <Calendar className="w-5 h-5 text-[#087bee]" />
-            <h2 className="text-base font-bold text-[#15345C]">Practice Streak & Activity</h2>
+            <Calendar className="w-5 h-5 kc-accent-text" />
+            <h2 className="text-base font-bold kc-title">Practice Streak & Activity</h2>
           </div>
-          <p className="text-xs text-[#71839d] mb-4">
+          <p className="text-xs kc-muted mb-4">
             Daily consistency ensures muscle memory permanence
           </p>
 
           <div className="grid grid-cols-7 gap-2 mb-6 text-center">
             {weeklyActivity.days.map((day) => (
               <div key={day.key} className="flex flex-col items-center gap-1.5">
-                <span className="text-[10px] font-bold text-[#71839d]">{day.label}</span>
+                <span className="text-[10px] font-bold kc-muted">{day.label}</span>
                 <div
                   title={day.key}
                   className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition ${
                     day.isToday && day.hasActivity
-                      ? 'bg-[#087bee] text-white shadow-md ring-2 ring-blue-300'
+                      ? isDarkNeon
+                        ? 'bg-gradient-to-br from-[#00F0FF] to-[#087BFF] text-white shadow-[0_0_16px_rgba(0,240,255,0.45)]'
+                        : 'bg-[#087bee] text-white shadow-md ring-2 ring-blue-300'
                       : day.hasActivity
-                      ? 'bg-blue-50 text-[#087bee] border border-blue-200'
+                      ? isDarkNeon
+                        ? 'bg-[#00B8FF]/20 text-[#00F0FF] border border-[#00F0FF]/40'
+                        : 'bg-blue-50 text-[#087bee] border border-blue-200'
                       : day.isToday
-                      ? 'bg-slate-100 text-[#087bee] border border-blue-200'
+                      ? isDarkNeon
+                        ? 'bg-[#07132B] text-[#00F0FF] border border-[#00B8FF]/45'
+                        : 'bg-slate-100 text-[#087bee] border border-blue-200'
+                      : isDarkNeon
+                      ? 'bg-[#07132B]/80 text-[#64748b] border border-[rgba(0,190,255,0.14)]'
                       : 'bg-slate-100 text-slate-400'
                   }`}
                 >
@@ -503,18 +565,22 @@ export const StatsPage: React.FC<StatsPageProps> = ({
             ))}
           </div>
 
-          <div className="space-y-3 pt-3 border-t border-slate-100 text-xs">
-            <div className="flex justify-between items-center text-[#71839d]">
+          <div className="space-y-3 pt-3 border-t kc-divider text-xs">
+            <div className="flex justify-between items-center kc-muted">
               <span>Weekly Average Speed:</span>
-              <span className="font-extrabold text-[#15345C]">{historyStats.avgWpm} WPM</span>
+              <span className="font-extrabold kc-title">{historyStats.avgWpm} WPM</span>
             </div>
-            <div className="flex justify-between items-center text-[#71839d]">
+            <div className="flex justify-between items-center kc-muted">
               <span>Average Accuracy:</span>
-              <span className="font-extrabold text-emerald-600">{historyStats.avgAccuracy}%</span>
+              <span
+                className={`font-extrabold ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'}`}
+              >
+                {historyStats.avgAccuracy}%
+              </span>
             </div>
-            <div className="flex justify-between items-center text-[#71839d]">
+            <div className="flex justify-between items-center kc-muted">
               <span>Active Streak:</span>
-              <span className="font-extrabold text-amber-600">
+              <span className="font-extrabold text-amber-400">
                 {weeklyActivity.streakDays} {weeklyActivity.streakDays === 1 ? 'Day' : 'Days'} Active
               </span>
             </div>
@@ -522,31 +588,31 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         </div>
 
         {/* Recent Practice History Table (2 cols) */}
-        <div className="lg:col-span-2 p-6 rounded-[28px] glass-card border border-white/95 shadow-sm">
+        <div className="lg:col-span-2 p-6 rounded-[28px] glass-card border">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Keyboard className="w-5 h-5 text-[#087bee]" />
-              <h2 className="text-base font-bold text-[#15345C]">Recent Practice Log</h2>
+              <Keyboard className="w-5 h-5 kc-accent-text" />
+              <h2 className="text-base font-bold kc-title">Recent Practice Log</h2>
             </div>
             {onClearHistory && (
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="text-xs text-[#71839d] hover:text-rose-600 flex items-center gap-1 transition"
+                className="text-xs kc-muted hover:text-rose-400 flex items-center gap-1 transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset History</span>
               </button>
             )}
           </div>
-          <p className="text-xs text-[#71839d] mb-4">
+          <p className="text-xs kc-muted mb-4">
             Detailed log of completed touch-typing curriculum screens
           </p>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[#71839d] font-bold">
+                <tr className="border-b kc-divider kc-muted font-bold">
                   <th className="pb-2.5">Lesson Drill</th>
                   <th className="pb-2.5 text-center">Net WPM</th>
                   <th className="pb-2.5 text-center">Accuracy</th>
@@ -554,19 +620,24 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   <th className="pb-2.5 text-right">XP Earned</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className={`divide-y ${isDarkNeon ? 'divide-[#00B8FF]/15' : 'divide-slate-100'}`}>
                 {practiceHistory.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-[#71839d]">
+                    <td colSpan={5} className="py-8 text-center text-xs kc-muted">
                       No practice sessions recorded yet. Complete a drill to track your history.
                     </td>
                   </tr>
                 ) : (
                   practiceHistory.slice(0, 6).map((session) => (
-                    <tr key={session.id} className="hover:bg-slate-50/70 transition">
+                    <tr
+                      key={session.id}
+                      className={`transition ${
+                        isDarkNeon ? 'hover:bg-[#00B8FF]/10' : 'hover:bg-slate-50/70'
+                      }`}
+                    >
                       <td className="py-2.5 pr-2">
-                        <div className="font-bold text-[#15345C]">{session.lessonTitle}</div>
-                        <div className="text-[10px] text-[#71839d]">
+                        <div className="font-bold kc-title">{session.lessonTitle}</div>
+                        <div className="text-[10px] kc-muted">
                           {session.lessonId === 999
                             ? 'Custom Drill'
                             : session.levelNumber
@@ -574,16 +645,20 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                             : `Lesson ${session.lessonId}`}
                         </div>
                       </td>
-                      <td className="py-2.5 text-center font-extrabold text-[#087bee]">
+                      <td className="py-2.5 text-center font-extrabold kc-accent-text">
                         {session.wpm}
                       </td>
-                      <td className="py-2.5 text-center font-bold text-emerald-600">
+                      <td
+                        className={`py-2.5 text-center font-bold ${
+                          isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                        }`}
+                      >
                         {session.accuracy}%
                       </td>
-                      <td className="py-2.5 text-center text-[#71839d] font-medium">
+                      <td className="py-2.5 text-center kc-muted font-medium">
                         {session.elapsedSeconds}s
                       </td>
-                      <td className="py-2.5 text-right font-extrabold text-amber-600">
+                      <td className="py-2.5 text-right font-extrabold text-amber-400">
                         +{session.xpEarned} XP
                       </td>
                     </tr>

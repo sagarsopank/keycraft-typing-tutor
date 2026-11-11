@@ -9,7 +9,7 @@ Welcome! This guide explains how your KeyCraft website is hosted for **$0/month*
 - **Selected Hosting Provider:** **Cloudflare Pages** (Free Plan)
 - **Current Monthly Cost:** **$0 / month** (No credit card required)
 - **Live Fallback Production URL:** **https://keycraft-typing-tutor.pages.dev**
-- **Latest Verified Deployment URL:** **https://2dd21fc1.keycraft-typing-tutor.pages.dev**
+- **Latest Verified Deployment URL:** **https://683cc98a.keycraft-typing-tutor.pages.dev**
 
 ### Why Cloudflare Pages Was Chosen
 - **Unlimited Static Bandwidth ($0 Egress):** No surprise charges if traffic spikes, unlike credit-pool limits (e.g., Netlify Free ~300 credits / ~15 GB) or non-commercial restrictions (Vercel Hobby / GitHub Pages).
@@ -65,7 +65,7 @@ Your workflow file [`.github/workflows/deploy.yml`](file:///c:/Users/Administrat
 
 1. Checks out your latest code from GitHub.
 2. Installs dependencies cleanly via `npm ci` (using Node `22.14.0` + [`.npmrc`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/.npmrc)).
-3. Runs TypeScript verification (`npm run lint`) and **all 26 automated tests** (`npx tsx --test ...`). If anything fails, deployment stops immediately so **broken code never replaces your live site**.
+3. Runs TypeScript verification (`npm run lint`) and **all 29 automated tests** (`npx tsx --test ...`). If anything fails, deployment stops immediately so **broken code never replaces your live site**.
 4. Builds `dist/` (`npm run build`).
 5. Deploys `dist/` to Cloudflare Pages (`keycraft-typing-tutor`) once `CLOUDFLARE_API_TOKEN` is saved in GitHub Secrets.
 
