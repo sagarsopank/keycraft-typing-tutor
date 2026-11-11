@@ -4,6 +4,20 @@ All deployment engineering, security hardening, and verification activities reco
 
 ---
 
+## 2026-11-11 — Minimal Settings UI & Centered Dark Neon Practice
+
+### Changes Applied
+- Removed both side panels (`DarkNeonMascotCard` "You Can Do It!" bot and `DarkNeonTipsCard` typing tips panel) from Dark Neon Practice in [`src/App.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/App.tsx), deleted [`src/components/PracticeSidePanels.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/PracticeSidePanels.tsx), removed the unused `.neon-tip-card` block in [`src/index.css`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/index.css), and restored a centered `max-w-[1000px]` Practice workspace.
+- Redesigned [`src/pages/SettingsPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/SettingsPage.tsx) into a compact 2x2 icon-driven control panel (`Hand Guides`, `Sound`, `Appearance`, `Behavior`) using `role="switch"` toggles, pill option selectors, color swatches, sliders, Lucide SVG icons, concise 1–4 word labels, bottom-right non-overlapping feedback toasts, and consistent theme styling across `Dark Neon`, `Glass`, and `Soft Clay` while preserving all settings handlers, defaults, analytics opt-out, sound preview, and accessibility states.
+
+### Verification (`https://keycraft-typing-tutor.pages.dev` / `https://3f395a83.keycraft-typing-tutor.pages.dev`)
+- `npm run lint`: `0` TypeScript errors.
+- `npx tsx --test ...`: **29 / 29** unit tests passing (`fail 0`).
+- Local Chrome CDP E2E (`qa_settings_and_dark.cjs`, `1440×900` & `390×844`): **14 / 14** assertions passed (`hasMascot: false`, `hasTips: false`, `centerDiff: 0`, `switchCount: 8`, `0px` horizontal overflow, bottom-right toast clearance across desktop & mobile).
+- Live Production (`https://keycraft-typing-tutor.pages.dev/`): Verified centered Dark Neon Practice without side panels, minimal Settings switches & live `Dark Neon` / `Glass Sky` / `Soft Clay` switching, `G-WM89M9EPTL` GA4 tag active, `0px` overflow on desktop & mobile, and zero runtime/console errors.
+
+---
+
 ## 2026-11-11 — Theme #3 (`Soft Clay` / Claymorphism UI)
 
 ### Changes Applied

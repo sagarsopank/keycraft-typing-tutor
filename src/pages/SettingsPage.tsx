@@ -1,21 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Sliders,
-  Volume2,
-  Hand,
-  Eye,
-  Type,
+  Activity,
   ArrowLeft,
   Check,
-  RotateCcw,
-  Sparkles,
-  VolumeX,
-  Play,
-  ShieldCheck,
+  Eye,
+  Hand,
+  Keyboard,
   Palette,
-  Keyboard
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+  SunMoon,
+  Type,
+  Volume2,
+  VolumeX,
+  Zap
 } from 'lucide-react';
-import { AppSettings, HandSkinTone, SoundProfile, FontSizePreference, KeyboardStyle } from '../types';
+import {
+  AppSettings,
+  AppTheme,
+  FontSizePreference,
+  HandSkinTone,
+  KeyboardStyle,
+  SoundProfile
+} from '../types';
 import { soundEngine } from '../utils/soundEngine';
 import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../services/analyticsService';
 import { useTheme } from '../context/ThemeContext';
@@ -28,6 +38,137 @@ interface SettingsPageProps {
   onNavigateToPractice: () => void;
   onAnalyticsPreferenceChange?: () => void;
 }
+
+const SKIN_TONE_OPTIONS: ReadonlyArray<{
+  id: HandSkinTone;
+  label: string;
+  swatch: string;
+}> = [
+  { id: 'medium-light', label: 'Medium', swatch: 'bg-[#f5c6a5]' },
+  { id: 'fair', label: 'Fair', swatch: 'bg-[#ffdfc4]' },
+  { id: 'golden', label: 'Golden', swatch: 'bg-[#d89f76]' },
+  { id: 'deep', label: 'Deep', swatch: 'bg-[#8d5524]' },
+  { id: 'cyber', label: 'Cyber', swatch: 'bg-[#38bdf8]' }
+];
+
+const SOUND_PROFILE_OPTIONS: ReadonlyArray<{ id: SoundProfile; label: string }> = [
+  { id: 'tactile', label: 'Tactile' },
+  { id: 'clicky', label: 'Clicky' },
+  { id: 'thock', label: 'Deep Thock' },
+  { id: 'gentle', label: 'Gentle' },
+  { id: 'soft', label: 'Soft' }
+];
+
+const KEYBOARD_STYLE_OPTIONS: ReadonlyArray<{
+  id: KeyboardStyle;
+  label: string;
+  swatch: string;
+}> = [
+  { id: 'glass', label: 'Glass', swatch: 'bg-sky-400' },
+  { id: 'marble', label: 'Marble', swatch: 'bg-slate-300' },
+  { id: 'classic', label: 'Classic', swatch: 'bg-slate-500' }
+];
+
+const FONT_SIZE_OPTIONS: ReadonlyArray<{
+  id: FontSizePreference;
+  label: string;
+  title: string;
+}> = [
+  { id: 'small', label: 'S', title: 'Small text' },
+  { id: 'standard', label: 'M', title: 'Standard text' },
+  { id: 'large', label: 'L', title: 'Large text' },
+  { id: 'extralarge', label: 'XL', title: 'Extra Large text' }
+];
+
+const THEME_SHORT_LABELS: Record<AppTheme, string> = {
+  'dark-neon': 'Dark Neon',
+  'glass-light': 'Glass',
+  claymorphism: 'Soft Clay'
+};
+
+interface ControlCardProps {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  headerAction?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+const ControlCard: React.FC<ControlCardProps> = ({
+  title,
+  icon: Icon,
+  headerAction,
+  children
+}) => (
+  <section className="p-4 sm:p-5 rounded-2xl glass-card border space-y-3">
+    <div className="flex items-center justify-between gap-2 pb-2.5 border-b kc-divider">
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="w-7 h-7 rounded-lg kc-badge-accent border flex items-center justify-center shrink-0">
+          <Icon className="w-4 h-4" />
+        </span>
+        <h2 className="text-sm font-extrabold kc-title tracking-tight truncate">{title}</h2>
+      </div>
+      {headerAction}
+    </div>
+    <div className="space-y-3">{children}</div>
+  </section>
+);
+
+interface ToggleSwitchRowProps {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  checked: boolean;
+  onToggle: (next: boolean) => void;
+  isDarkNeon: boolean;
+  isClay: boolean;
+}
+
+const ToggleSwitchRow: React.FC<ToggleSwitchRowProps> = ({
+  id,
+  label,
+  icon: Icon,
+  checked,
+  onToggle,
+  isDarkNeon,
+  isClay
+}) => (
+  <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl kc-subpanel border">
+    <label
+      htmlFor={id}
+      className="flex items-center gap-2 text-xs font-bold kc-title cursor-pointer select-none min-w-0"
+    >
+      <Icon className="w-4 h-4 kc-accent-text shrink-0" />
+      <span className="truncate">{label}</span>
+    </label>
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onToggle(!checked)}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 ${
+        checked
+          ? isDarkNeon
+            ? 'bg-gradient-to-r from-[#00B8FF] to-[#00F0FF] border-cyan-300/60 shadow-[0_0_10px_rgba(0,240,255,0.45)] focus-visible:ring-[#00F0FF]'
+            : isClay
+            ? 'bg-[#EC4899] border-white/80 focus-visible:ring-[#6D28D9]'
+            : 'bg-[#087bee] border-blue-400 focus-visible:ring-[#087bee]'
+          : isDarkNeon
+          ? 'bg-[#030817] border-[rgba(0,190,255,0.28)] focus-visible:ring-[#00F0FF]'
+          : isClay
+          ? 'bg-white/75 border-slate-300 focus-visible:ring-[#6D28D9]'
+          : 'bg-slate-200 border-slate-300 focus-visible:ring-[#087bee]'
+      }`}
+    >
+      <span
+        className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform duration-150 ${
+          checked ? 'translate-x-4.5' : 'translate-x-0.5'
+        }`}
+      />
+    </button>
+  </div>
+);
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   settings,
@@ -59,138 +200,127 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
       toastTimerRef.current = null;
-    }, 2500);
+    }, 2200);
   };
 
-  const skinToneOptions: Array<{ id: HandSkinTone; label: string; swatch: string }> = [
-    { id: 'medium-light', label: 'Medium-Light', swatch: 'bg-[#f5c6a5]' },
-    { id: 'fair', label: 'Fair Light', swatch: 'bg-[#ffdfc4]' },
-    { id: 'golden', label: 'Golden Warm', swatch: 'bg-[#d89f76]' },
-    { id: 'deep', label: 'Deep Rich', swatch: 'bg-[#8d5524]' },
-    { id: 'cyber', label: 'Cyber Blue', swatch: 'bg-[#38bdf8]' }
-  ];
+  const getOptionButtonClass = (isSelected: boolean) =>
+    isSelected
+      ? isDarkNeon
+        ? 'bg-[#00B8FF]/20 border-[#00F0FF] text-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.28)]'
+        : isClay
+        ? 'clay-pill-press bg-[#FDBCB4] border-white/85 text-[#1F2937] shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_8px_rgba(0,0,0,0.1)]'
+        : 'bg-[#dceeff] border-[#087bee] text-[#087bee] shadow-2xs'
+      : isDarkNeon
+      ? 'bg-[#07132B]/80 border-[rgba(0,190,255,0.22)] text-[#9FB2D0] hover:text-white hover:border-[#00F0FF]/50'
+      : isClay
+      ? 'bg-white/65 border-white/80 text-[#374151] hover:bg-white/90'
+      : 'bg-white/80 border-slate-200 text-[#475569] hover:border-slate-300 hover:text-[#15345C]';
 
-  const soundProfileOptions: Array<{ id: SoundProfile; name: string; desc: string }> = [
-    { id: 'tactile', name: 'Tactile Brown', desc: 'Balanced mechanical click with smooth return' },
-    { id: 'clicky', name: 'Clicky Blue', desc: 'Crisp, high-pitched mechanical tactile response' },
-    { id: 'thock', name: 'Deep Thock', desc: 'Deep bass acoustic signature from lubed linear switches' },
-    { id: 'gentle', name: 'Gentle Tick', desc: 'Subtle minimalist feedback for quiet environments' },
-    { id: 'soft', name: 'Soft Whisper', desc: 'Muted tactile dampening' }
-  ];
-
-  const keyboardStyleOptions: Array<{ id: KeyboardStyle; label: string }> = [
-    { id: 'glass', label: 'Glass' },
-    { id: 'marble', label: 'Marble' },
-    { id: 'classic', label: 'Classic' }
-  ];
+  const sliderAccentClass = isDarkNeon
+    ? 'accent-[#00F0FF]'
+    : isClay
+    ? 'accent-[#6D28D9]'
+    : 'accent-[#087bee]';
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 py-6 pb-28 select-none animate-fadeIn">
-      {/* Toast Alert Notification */}
+    <div className="w-full max-w-[1040px] mx-auto px-4 sm:px-6 py-5 pb-20 select-none animate-fadeIn">
+      {/* Compact Save Feedback Pill */}
       {toastMessage && (
         <div
-          className={`fixed top-20 right-6 z-50 text-white px-5 py-3 rounded-2xl shadow-xl border flex items-center gap-2 animate-scaleUp ${
+          role="status"
+          className={`fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 pointer-events-none max-w-[calc(100vw-2rem)] px-4 py-2 rounded-full border flex items-center gap-2 animate-scaleUp text-xs font-bold ${
             isDarkNeon
-              ? 'bg-[#0B1835] border-[rgba(0,190,255,0.4)] shadow-[0_0_24px_rgba(0,184,255,0.28)]'
-              : 'bg-[#08254B] border-white/20'
+              ? 'bg-[#0B1835] text-white border-[rgba(0,190,255,0.45)] shadow-[0_0_20px_rgba(0,184,255,0.3)]'
+              : isClay
+              ? 'bg-[#98FF98] text-[#1F2937] border-white/80 shadow-lg'
+              : 'bg-[#08254B] text-white border-white/20 shadow-xl'
           }`}
         >
-          <Check className={`w-4 h-4 ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-400'}`} />
-          <span className="text-xs font-bold">{toastMessage}</span>
+          <Check
+            className={`w-3.5 h-3.5 ${
+              isDarkNeon ? 'text-[#00E59B]' : isClay ? 'text-[#065F46]' : 'text-emerald-400'
+            }`}
+          />
+          <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Breadcrumb & Return to Practice Button */}
-      <div className="flex items-center justify-between mb-6">
-        <button
-          type="button"
-          onClick={onNavigateToPractice}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition-all hover:-translate-x-0.5"
-        >
-          <ArrowLeft className="w-4 h-4 kc-accent-text" />
-          <span>Return to Practice</span>
-        </button>
+      {/* Compact Control Panel Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl glass-card border mb-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onNavigateToPractice}
+            aria-label="Back to Practice"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl kc-btn-secondary text-xs font-bold border transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 kc-accent-text" />
+            <span>Back</span>
+          </button>
 
-        <div className="flex items-center gap-2 text-xs kc-muted font-medium">
-          <Sliders className="w-4 h-4 kc-accent-text" />
-          <span>Application Settings</span>
-          <span>•</span>
-          <span>Saved Automatically</span>
-        </div>
-      </div>
-
-      {/* Hero Header Section */}
-      <div className="p-6 sm:p-8 rounded-[32px] glass-card border mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full kc-badge-accent text-xs font-bold mb-3 border">
-            <Sliders className="w-3.5 h-3.5" />
-            <span>Preferences & Customization</span>
+          <div className="flex items-center gap-2">
+            <Sliders className="w-4 h-4 kc-accent-text shrink-0" />
+            <h1 className="text-base sm:text-lg font-extrabold kc-title tracking-tight">
+              Settings
+            </h1>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold kc-title tracking-tight mb-2">
-            Configure Your Typing Environment
-          </h1>
-          <p className="text-sm sm:text-base kc-muted leading-relaxed max-w-2xl">
-            Tailor the visual hand guides, synthesized mechanical switch acoustics, typography,
-            and strictness rules to match your personal touch-typing goals.
-          </p>
         </div>
 
         <button
           type="button"
           onClick={() => {
             onResetSettings();
-            showToast('All settings reset to defaults');
+            showToast('Defaults restored');
           }}
-          className="px-4 py-2.5 rounded-2xl kc-btn-secondary border text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-xs"
+          aria-label="Reset settings to defaults"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl kc-btn-secondary border text-xs font-bold transition"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset All to Defaults</span>
+          <RotateCcw className="w-3.5 h-3.5 kc-accent-text" />
+          <span>Reset</span>
         </button>
       </div>
 
-      {/* Main Settings Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* SECTION 1: HAND GUIDES & OVERLAY */}
-        <div className="p-6 rounded-[28px] glass-card border space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
-            <div className="p-2 rounded-xl kc-badge-accent border">
-              <Hand className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold kc-title">Hand Guides & Overlay</h2>
-              <p className="text-xs kc-muted">Anatomical 3D hands with real-time finger positioning</p>
-            </div>
-          </div>
-
-          {/* Toggle Hands */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div>
-              <label htmlFor="settings-toggle-hands" className="text-xs font-bold kc-title block cursor-pointer">
-                Show Translucent Hands
-              </label>
-              <span className="text-[11px] kc-muted">
-                Displays ergonomic guide hands above virtual keyboard
-              </span>
-            </div>
-            <input
+      {/* Compact 2x2 Control Panel Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* 1. HAND GUIDES */}
+        <ControlCard title="Hand Guides" icon={Hand}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <ToggleSwitchRow
               id="settings-toggle-hands"
-              type="checkbox"
+              label="Show Hands"
+              icon={Hand}
               checked={settings.showHands}
-              onChange={(e) => {
-                onUpdateSettings((s) => ({ ...s, showHands: e.target.checked }));
-                showToast(e.target.checked ? 'Hand guides enabled' : 'Hand guides hidden');
+              isDarkNeon={isDarkNeon}
+              isClay={isClay}
+              onToggle={(next) => {
+                onUpdateSettings((s) => ({ ...s, showHands: next }));
+                showToast(next ? 'Hands on' : 'Hands off');
               }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer"
+            />
+            <ToggleSwitchRow
+              id="settings-toggle-color-keys"
+              label="Finger Zones"
+              icon={Sparkles}
+              checked={settings.colorCodedKeys}
+              isDarkNeon={isDarkNeon}
+              isClay={isClay}
+              onToggle={(next) => {
+                onUpdateSettings((s) => ({ ...s, colorCodedKeys: next }));
+                showToast(next ? 'Finger zones on' : 'Finger zones off');
+              }}
             />
           </div>
 
           {settings.showHands && (
-            <div className="space-y-4 pt-1">
-              {/* Hand Transparency */}
-              <div>
-                <div className="flex justify-between text-xs font-semibold kc-title mb-1.5">
-                  <label htmlFor="settings-hand-opacity">Hand Transparency</label>
-                  <span className="font-extrabold kc-accent-text">
+            <>
+              {/* Hand Opacity Slider */}
+              <div className="px-3 py-2.5 rounded-xl kc-subpanel border space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-bold kc-title">
+                  <label htmlFor="settings-hand-opacity" className="flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5 kc-accent-text" />
+                    <span>Opacity</span>
+                  </label>
+                  <span className="font-mono kc-accent-text">
                     {Math.round(settings.handOpacity * 100)}%
                   </span>
                 </div>
@@ -204,165 +334,117 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   onChange={(e) => {
                     const opacity = parseFloat(e.target.value);
                     if (!Number.isFinite(opacity)) return;
-                    onUpdateSettings((s) => ({
-                      ...s,
-                      handOpacity: opacity
-                    }));
+                    onUpdateSettings((s) => ({ ...s, handOpacity: opacity }));
                   }}
-                  className="w-full accent-[#087bee] cursor-pointer"
+                  className={`w-full h-1.5 cursor-pointer ${sliderAccentClass}`}
                 />
               </div>
 
-              {/* Skin Tone Palette Swatches */}
-              <div>
-                <span className="block text-xs font-semibold kc-title mb-2">
-                  Hand Tone Theme
+              {/* Hand Tone Swatches */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider kc-muted block">
+                  Hand Tone
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {skinToneOptions.map((tone) => {
+                <div className="flex flex-wrap gap-1.5">
+                  {SKIN_TONE_OPTIONS.map((tone) => {
                     const isSelected = settings.skinTone === tone.id;
                     return (
                       <button
                         key={tone.id}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => {
                           onUpdateSettings((s) => ({ ...s, skinTone: tone.id }));
-                          showToast(`Hand tone changed to ${tone.label}`);
+                          showToast(`Hand tone: ${tone.label}`);
                         }}
-                        className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-semibold transition ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition ${getOptionButtonClass(
                           isSelected
-                            ? isDarkNeon
-                              ? 'bg-[#00B8FF]/20 border-[#00F0FF] text-[#00F0FF] ring-1 ring-[#00F0FF]'
-                              : isClay
-                              ? 'bg-[#FDBCB4] border-2 border-white/85 text-[#1F2937] shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_8px_rgba(0,0,0,0.1)]'
-                              : 'bg-[#dceeff] border-[#087bee] text-[#087bee] ring-1 ring-[#087bee]'
-                            : 'kc-subpanel hover:opacity-90'
-                        }`}
+                        )}`}
                       >
-                        <span className={`w-4 h-4 rounded-full border border-black/10 shrink-0 ${tone.swatch}`} />
-                        <span className="truncate">{tone.label}</span>
+                        <span
+                          className={`w-3 h-3 rounded-full border border-black/15 shrink-0 ${tone.swatch}`}
+                        />
+                        <span>{tone.label}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
-            </div>
+            </>
           )}
+        </ControlCard>
 
-          {/* Color Coded Finger Zones (always accessible even when hands are hidden) */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div>
-              <label htmlFor="settings-toggle-color-keys" className="text-xs font-bold kc-title block cursor-pointer">
-                Color-Coded Finger Zones
-              </label>
-              <span className="text-[11px] kc-muted">
-                Tints keys according to the assigned touch finger
-              </span>
-            </div>
-            <input
-              id="settings-toggle-color-keys"
-              type="checkbox"
-              checked={settings.colorCodedKeys}
-              onChange={(e) => {
-                onUpdateSettings((s) => ({ ...s, colorCodedKeys: e.target.checked }));
-                showToast(e.target.checked ? 'Color-coded zones enabled' : 'Color zones disabled');
-              }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer"
-            />
-          </div>
-        </div>
-
-        {/* SECTION 2: MECHANICAL AUDIO FEEDBACK */}
-        <div className="p-6 rounded-[28px] glass-card border space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
-            <div className="p-2 rounded-xl kc-badge-accent border">
-              <Volume2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold kc-title">Mechanical Audio Feedback</h2>
-              <p className="text-xs kc-muted">Synthesized switch acoustics using Web Audio API</p>
-            </div>
-          </div>
-
-          {/* Toggle Audio */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div>
-              <label htmlFor="settings-toggle-sound" className="text-xs font-bold kc-title block cursor-pointer">
-                Keystroke Sound Effects
-              </label>
-              <span className="text-[11px] kc-muted">
-                Auditory clicks for tactile cadence reinforcement
-              </span>
-            </div>
-            <input
-              id="settings-toggle-sound"
-              type="checkbox"
-              checked={settings.soundEnabled}
-              onChange={(e) => {
-                const val = e.target.checked;
-                onUpdateSettings((s) => ({ ...s, soundEnabled: val }));
-                soundEngine.setEnabled(val);
-                showToast(val ? 'Audio feedback enabled' : 'Audio muted');
-              }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer"
-            />
-          </div>
+        {/* 2. SOUND & AUDIO */}
+        <ControlCard
+          title="Sound"
+          icon={settings.soundEnabled ? Volume2 : VolumeX}
+          headerAction={
+            settings.soundEnabled ? (
+              <button
+                type="button"
+                aria-label="Test active sound profile"
+                onClick={() => soundEngine.playKeyClick(settings.soundProfile)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg kc-btn-secondary border text-[11px] font-bold kc-accent-text transition"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                <span>Test</span>
+              </button>
+            ) : null
+          }
+        >
+          <ToggleSwitchRow
+            id="settings-toggle-sound"
+            label="Key Sounds"
+            icon={settings.soundEnabled ? Volume2 : VolumeX}
+            checked={settings.soundEnabled}
+            isDarkNeon={isDarkNeon}
+            isClay={isClay}
+            onToggle={(next) => {
+              onUpdateSettings((s) => ({ ...s, soundEnabled: next }));
+              soundEngine.setEnabled(next);
+              showToast(next ? 'Sound on' : 'Sound muted');
+            }}
+          />
 
           {settings.soundEnabled && (
-            <div className="space-y-4 pt-1">
-              {/* Switch Profiles List with Test Buttons */}
-              <div>
-                <span className="block text-xs font-semibold kc-title mb-2">
-                  Switch Sound Profile
+            <>
+              {/* Compact Sound Profile Selector Buttons */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider kc-muted block">
+                  Sound Profile
                 </span>
-                <div className="space-y-2">
-                  {soundProfileOptions.map((prof) => {
+                <div className="flex flex-wrap gap-1.5">
+                  {SOUND_PROFILE_OPTIONS.map((prof) => {
                     const isSelected = settings.soundProfile === prof.id;
                     return (
-                      <div
+                      <button
                         key={prof.id}
-                        className={`p-3 rounded-xl border flex items-center justify-between transition ${
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          onUpdateSettings((s) => ({ ...s, soundProfile: prof.id }));
+                          soundEngine.playKeyClick(prof.id);
+                          showToast(`Sound: ${prof.label}`);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition ${getOptionButtonClass(
                           isSelected
-                            ? isDarkNeon
-                              ? 'bg-[#00B8FF]/18 border-[#00F0FF] text-[#00F0FF]'
-                              : 'bg-[#dceeff] border-[#087bee] text-[#087bee]'
-                            : 'kc-subpanel hover:opacity-90'
-                        }`}
+                        )}`}
                       >
-                        <div
-                          className="flex-1 cursor-pointer"
-                          onClick={() => {
-                            onUpdateSettings((s) => ({ ...s, soundProfile: prof.id }));
-                            soundEngine.playKeyClick(prof.id);
-                            showToast(`Profile changed to ${prof.name}`);
-                          }}
-                        >
-                          <div className="text-xs font-bold">{prof.name}</div>
-                          <div className="text-[11px] kc-muted">{prof.desc}</div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            soundEngine.playKeyClick(prof.id);
-                          }}
-                          title="Test Click Sound"
-                          className="px-2.5 py-1 rounded-lg kc-btn-secondary border text-xs font-bold kc-accent-text shadow-2xs flex items-center gap-1 shrink-0"
-                        >
-                          <Play className="w-3 h-3 fill-current" />
-                          <span>Test</span>
-                        </button>
-                      </div>
+                        {prof.label}
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Master Volume */}
-              <div>
-                <div className="flex justify-between text-xs font-semibold kc-title mb-1.5">
-                  <label htmlFor="settings-volume-slider">Acoustic Volume</label>
-                  <span className="font-extrabold kc-accent-text">
+              {/* Master Volume Slider */}
+              <div className="px-3 py-2.5 rounded-xl kc-subpanel border space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-bold kc-title">
+                  <label htmlFor="settings-volume-slider" className="flex items-center gap-1.5">
+                    <Volume2 className="w-3.5 h-3.5 kc-accent-text" />
+                    <span>Volume</span>
+                  </label>
+                  <span className="font-mono kc-accent-text">
                     {Math.round(settings.soundVolume * 100)}%
                   </span>
                 </div>
@@ -379,296 +461,177 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     onUpdateSettings((s) => ({ ...s, soundVolume: vol }));
                     soundEngine.setVolume(vol);
                   }}
-                  className="w-full accent-[#087bee] cursor-pointer"
+                  className={`w-full h-1.5 cursor-pointer ${sliderAccentClass}`}
                 />
               </div>
-            </div>
+            </>
           )}
-        </div>
+        </ControlCard>
 
-        {/* SECTION 3: TYPING PREFERENCES & RULES */}
-        <div className="p-6 rounded-[28px] glass-card border space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
-            <div className="p-2 rounded-xl kc-badge-accent border">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold kc-title">Typing Rules & Discipline</h2>
-              <p className="text-xs kc-muted">Enforce muscle memory and accuracy standards</p>
-            </div>
-          </div>
-
-          {/* Stop on error */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div>
-              <label htmlFor="settings-stop-error" className="text-xs font-bold kc-title block cursor-pointer">
-                Strict Muscle Memory (Require Correct Key)
-              </label>
-              <span className="text-[11px] kc-muted">
-                Pauses the cursor on a mistake until the correct key is struck
-              </span>
-            </div>
-            <input
-              id="settings-stop-error"
-              type="checkbox"
-              checked={settings.stopOnError}
-              onChange={(e) => {
-                onUpdateSettings((s) => ({ ...s, stopOnError: e.target.checked }));
-                showToast(e.target.checked ? 'Strict correction enabled' : 'Strict correction disabled');
-              }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer"
-            />
-          </div>
-
-          {/* Live Top HUD */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div>
-              <label htmlFor="settings-live-hud" className="text-xs font-bold kc-title block cursor-pointer">
-                Show Live WPM in Top Bar
-              </label>
-              <span className="text-[11px] kc-muted">
-                Displays instantaneous speed counter during active typing drills
-              </span>
-            </div>
-            <input
-              id="settings-live-hud"
-              type="checkbox"
-              checked={settings.showLiveHud}
-              onChange={(e) => {
-                onUpdateSettings((s) => ({ ...s, showLiveHud: e.target.checked }));
-                showToast(e.target.checked ? 'Live HUD enabled' : 'Live HUD hidden');
-              }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer"
-            />
-          </div>
-        </div>
-
-        {/* SECTION 4: THEME, FONT & ACCESSIBILITY */}
-        <div className="p-6 rounded-[28px] glass-card border space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b kc-divider">
-            <div className="p-2 rounded-xl kc-badge-accent border">
-              <Palette className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold kc-title">Theme & Keyboard Appearance</h2>
-              <p className="text-xs kc-muted">Visual interface theme, keyboard texture, typography, and contrast</p>
-            </div>
-          </div>
-
-          {/* Interface Theme Switcher (synced with Header Themes menu) */}
-          <div className="p-3.5 rounded-2xl kc-subpanel border">
-            <span className="text-xs font-bold kc-title block mb-2.5">
+        {/* 3. APPEARANCE */}
+        <ControlCard title="Appearance" icon={Palette}>
+          {/* Interface Theme Segmented Buttons */}
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider kc-muted block">
               Interface Theme
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-1.5">
               {THEME_OPTIONS.map((opt) => {
                 const isSelected = theme === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => {
                       setTheme(opt.id);
-                      showToast(`Interface theme set to ${opt.name}`);
+                      showToast(`Theme: ${opt.name}`);
                     }}
-                    className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition ${
+                    className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-bold transition ${getOptionButtonClass(
                       isSelected
-                        ? isDarkNeon
-                          ? 'bg-gradient-to-r from-[#00B8FF]/20 to-[#8B35FF]/20 border-[#00F0FF] shadow-[0_0_16px_rgba(0,184,255,0.2)]'
-                          : isClay
-                          ? 'clay-pill-press bg-[#FDBCB4] border-[3px] border-white/85 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)]'
-                          : 'border-[#087bee] bg-blue-50/70 shadow-xs'
-                        : 'kc-subpanel hover:opacity-90'
-                    }`}
+                    )}`}
                   >
-                    <div
-                      className={`w-9 h-9 rounded-xl shrink-0 border flex items-end justify-end p-1 shadow-xs ${
-                        isClay ? 'border-white/80' : 'border-white/25'
-                      }`}
-                      style={{ background: opt.previewBg }}
-                    >
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/50"
-                        style={{ background: opt.previewAccent }}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-extrabold kc-title truncate">{opt.name}</div>
-                      <div className="text-[10px] kc-muted truncate">{opt.subtitle}</div>
-                    </div>
-                    {isSelected && <Check className="w-4 h-4 kc-accent-text shrink-0" />}
+                    <span
+                      className="w-3 h-3 rounded-full border border-white/50 shrink-0"
+                      style={{ background: opt.previewAccent }}
+                    />
+                    <span className="truncate">{THEME_SHORT_LABELS[opt.id]}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Keyboard style option [Glass, Marble, Classic] */}
-          <div className="p-3.5 rounded-2xl kc-subpanel border">
-            <span className="text-xs font-bold kc-title block mb-2.5">
-              Keyboard style
+          {/* Keyboard Style Segmented Buttons */}
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider kc-muted flex items-center gap-1.5">
+              <Keyboard className="w-3.5 h-3.5 kc-accent-text" />
+              <span>Keyboard Style</span>
             </span>
-            <div className="grid grid-cols-3 gap-2.5">
-              {keyboardStyleOptions.map((opt) => {
+            <div className="grid grid-cols-3 gap-1.5">
+              {KEYBOARD_STYLE_OPTIONS.map((opt) => {
                 const isSelected = settings.keyboardStyle === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => {
                       onUpdateSettings((s) => ({ ...s, keyboardStyle: opt.id }));
-                      showToast(`Keyboard style set to ${opt.label}`);
+                      showToast(`Keyboard: ${opt.label}`);
                     }}
-                    className={`flex flex-col items-center justify-between p-3 rounded-2xl transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-bold transition ${getOptionButtonClass(
                       isSelected
-                        ? isDarkNeon
-                          ? 'border-2 border-[#00F0FF] bg-[#00B8FF]/20 shadow-[0_0_16px_rgba(0,240,255,0.25)] -translate-y-0.5'
-                          : isClay
-                          ? 'border-[3px] border-white/85 bg-[#ADD8E6] shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)] -translate-y-0.5'
-                          : 'border-2 border-[#168bff] bg-blue-50/70 shadow-[0_4px_14px_rgba(22,139,255,0.22)] ring-1 ring-[#168bff]/30 -translate-y-0.5'
-                        : isDarkNeon
-                        ? 'border border-[rgba(0,190,255,0.22)] bg-[#030817]/60 hover:border-[#00F0FF]/50'
-                        : isClay
-                        ? 'border-2 border-white/80 bg-white/60 hover:bg-white/80 shadow-2xs'
-                        : 'border border-slate-200 bg-white hover:bg-slate-50/90 hover:border-slate-300 shadow-2xs'
-                    }`}
+                    )}`}
                   >
-                    {/* 2x2 Miniature Keycaps Preview matching screenshot */}
-                    <div className="w-12 h-12 flex items-center justify-center mb-1.5">
-                      {opt.id === 'glass' && (
-                        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#dceeff]/60 border border-[#b9dcfe]/80 shadow-2xs">
-                          <div className="w-4 h-4 rounded-full bg-white/95 border border-white shadow-[0_1px_2px_rgba(8,123,238,0.25)] flex items-center justify-center text-[8px] font-bold text-[#15345C]">W</div>
-                          <div className="w-4 h-4 rounded-full bg-white/95 border border-white shadow-[0_1px_2px_rgba(8,123,238,0.25)] flex items-center justify-center text-[8px] font-bold text-[#15345C]">E</div>
-                          <div className="w-4 h-4 rounded-full bg-white/95 border border-white shadow-[0_1px_2px_rgba(8,123,238,0.25)] flex items-center justify-center text-[8px] font-bold text-[#15345C]">S</div>
-                          <div className="w-4 h-4 rounded-full bg-white/95 border border-white shadow-[0_1px_2px_rgba(8,123,238,0.25)] flex items-center justify-center text-[8px] font-bold text-[#15345C]">D</div>
-                        </div>
-                      )}
-                      {opt.id === 'marble' && (
-                        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shadow-2xs">
-                          <div className="w-4 h-4 rounded-md bg-gradient-to-b from-white to-slate-200 border border-slate-300 shadow-[0_1px_2px_rgba(0,0,0,0.1)] flex items-center justify-center text-[8px] font-bold text-slate-700">W</div>
-                          <div className="w-4 h-4 rounded-md bg-gradient-to-b from-white to-slate-200 border border-slate-300 shadow-[0_1px_2px_rgba(0,0,0,0.1)] flex items-center justify-center text-[8px] font-bold text-slate-700">E</div>
-                          <div className="w-4 h-4 rounded-md bg-gradient-to-b from-white to-slate-200 border border-slate-300 shadow-[0_1px_2px_rgba(0,0,0,0.1)] flex items-center justify-center text-[8px] font-bold text-slate-700">S</div>
-                          <div className="w-4 h-4 rounded-md bg-gradient-to-b from-white to-slate-200 border border-slate-300 shadow-[0_1px_2px_rgba(0,0,0,0.1)] flex items-center justify-center text-[8px] font-bold text-slate-700">D</div>
-                        </div>
-                      )}
-                      {opt.id === 'classic' && (
-                        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/80 border border-slate-300 shadow-2xs">
-                          <div className="w-4 h-4 rounded-xs bg-[#f8fafc] border-t border-l border-r border-white border-b-2 border-b-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.15)] flex items-center justify-center text-[8px] font-extrabold text-slate-800">W</div>
-                          <div className="w-4 h-4 rounded-xs bg-[#f8fafc] border-t border-l border-r border-white border-b-2 border-b-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.15)] flex items-center justify-center text-[8px] font-extrabold text-slate-800">E</div>
-                          <div className="w-4 h-4 rounded-xs bg-[#f8fafc] border-t border-l border-r border-white border-b-2 border-b-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.15)] flex items-center justify-center text-[8px] font-extrabold text-slate-800">S</div>
-                          <div className="w-4 h-4 rounded-xs bg-[#f8fafc] border-t border-l border-r border-white border-b-2 border-b-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.15)] flex items-center justify-center text-[8px] font-extrabold text-slate-800">D</div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Label below */}
-                    <span
-                      className={`text-xs font-bold transition-colors ${
-                        isSelected ? 'kc-accent-text' : 'kc-title'
-                      }`}
-                    >
-                      {opt.label}
-                    </span>
+                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${opt.swatch}`} />
+                    <span>{opt.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Font Size Selector */}
-          <div className="p-3 rounded-2xl kc-subpanel border">
-            <label htmlFor="settings-font-size" className="text-xs font-bold kc-title block mb-1">
-              Typing Display Font Size
-            </label>
-            <select
-              id="settings-font-size"
-              value={settings.fontSize}
-              onChange={(e) => {
-                const fs = e.target.value as FontSizePreference;
-                onUpdateSettings((s) => ({ ...s, fontSize: fs }));
-                showToast(`Font scale updated to ${fs}`);
-              }}
-              className="w-full text-xs py-2 px-3 rounded-xl border kc-input font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
-            >
-              <option value="extralarge">Extra Large (XL - Default)</option>
-              <option value="large">Large (+15% Magnification)</option>
-              <option value="standard">Standard</option>
-              <option value="small">Small (Compact)</option>
-            </select>
-          </div>
-
-          {/* High Contrast Mode */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div>
-              <label htmlFor="settings-high-contrast" className="text-xs font-bold kc-title block cursor-pointer">
-                High Contrast Mode (WCAG AAA)
-              </label>
-              <span className="text-[11px] kc-muted">
-                Increases border emphasis and switches to ultra-high text contrast
-              </span>
+          {/* Display Size Segmented Buttons */}
+          <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl kc-subpanel border">
+            <span className="flex items-center gap-2 text-xs font-bold kc-title">
+              <Type className="w-4 h-4 kc-accent-text shrink-0" />
+              <span>Display Size</span>
+            </span>
+            <div className="flex items-center gap-1" role="group" aria-label="Display Size">
+              {FONT_SIZE_OPTIONS.map((fs) => {
+                const isSelected = settings.fontSize === fs.id;
+                return (
+                  <button
+                    key={fs.id}
+                    type="button"
+                    title={fs.title}
+                    aria-label={fs.title}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      onUpdateSettings((s) => ({ ...s, fontSize: fs.id }));
+                      showToast(`Text size: ${fs.label}`);
+                    }}
+                    className={`w-8 h-7 rounded-lg border text-xs font-extrabold transition flex items-center justify-center ${getOptionButtonClass(
+                      isSelected
+                    )}`}
+                  >
+                    {fs.label}
+                  </button>
+                );
+              })}
             </div>
-            <input
+          </div>
+        </ControlCard>
+
+        {/* 4. BEHAVIOR & PRIVACY */}
+        <ControlCard title="Behavior" icon={ShieldCheck}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <ToggleSwitchRow
+              id="settings-stop-error"
+              label="Strict Keys"
+              icon={ShieldCheck}
+              checked={settings.stopOnError}
+              isDarkNeon={isDarkNeon}
+              isClay={isClay}
+              onToggle={(next) => {
+                onUpdateSettings((s) => ({ ...s, stopOnError: next }));
+                showToast(next ? 'Strict keys on' : 'Strict keys off');
+              }}
+            />
+            <ToggleSwitchRow
+              id="settings-live-hud"
+              label="Live WPM"
+              icon={Zap}
+              checked={settings.showLiveHud}
+              isDarkNeon={isDarkNeon}
+              isClay={isClay}
+              onToggle={(next) => {
+                onUpdateSettings((s) => ({ ...s, showLiveHud: next }));
+                showToast(next ? 'Live WPM on' : 'Live WPM hidden');
+              }}
+            />
+            <ToggleSwitchRow
               id="settings-high-contrast"
-              type="checkbox"
+              label="High Contrast"
+              icon={SunMoon}
               checked={settings.highContrast}
-              onChange={(e) => {
-                onUpdateSettings((s) => ({ ...s, highContrast: e.target.checked }));
-                showToast(e.target.checked ? 'High contrast enabled' : 'Standard contrast restored');
+              isDarkNeon={isDarkNeon}
+              isClay={isClay}
+              onToggle={(next) => {
+                onUpdateSettings((s) => ({ ...s, highContrast: next }));
+                showToast(next ? 'High contrast on' : 'Standard contrast');
               }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer"
             />
-          </div>
-
-          {/* Dyslexia-Friendly Lettering */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div>
-              <label htmlFor="settings-dyslexic" className="text-xs font-bold kc-title block cursor-pointer">
-                Dyslexia-Friendly Lettering
-              </label>
-              <span className="text-[11px] kc-muted">
-                Weighted letterform baselines to prevent character inversion
-              </span>
-            </div>
-            <input
+            <ToggleSwitchRow
               id="settings-dyslexic"
-              type="checkbox"
+              label="Dyslexic Font"
+              icon={Type}
               checked={settings.dyslexicFont}
-              onChange={(e) => {
-                onUpdateSettings((s) => ({ ...s, dyslexicFont: e.target.checked }));
-                showToast(e.target.checked ? 'Dyslexic font enabled' : 'Lora font restored');
+              isDarkNeon={isDarkNeon}
+              isClay={isClay}
+              onToggle={(next) => {
+                onUpdateSettings((s) => ({ ...s, dyslexicFont: next }));
+                showToast(next ? 'Dyslexic font on' : 'Default font');
               }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer"
             />
           </div>
 
-          {/* Anonymous Analytics Opt-Out */}
-          <div className="flex items-center justify-between p-3 rounded-2xl kc-subpanel border">
-            <div className="pr-3">
-              <label
-                htmlFor="settings-analytics-optout"
-                className="text-xs font-bold kc-title block cursor-pointer"
-              >
-                Opt Out of Anonymous Site Analytics
-              </label>
-              <span className="text-[11px] kc-muted">
-                Disables anonymous page-view & active-time tracking (KeyCraft never logs typed text or keystrokes)
-              </span>
-            </div>
-            <input
-              id="settings-analytics-optout"
-              type="checkbox"
-              checked={analyticsOptOutState}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setAnalyticsOptOut(next);
-                setAnalyticsOptOutState(next);
-                onAnalyticsPreferenceChange?.();
-                showToast(next ? 'Anonymous analytics disabled' : 'Anonymous analytics enabled');
-              }}
-              className="w-4 h-4 accent-[#087bee] rounded cursor-pointer shrink-0"
-            />
-          </div>
-        </div>
+          <ToggleSwitchRow
+            id="settings-analytics-optout"
+            label="Analytics Opt-Out"
+            icon={Activity}
+            checked={analyticsOptOutState}
+            isDarkNeon={isDarkNeon}
+            isClay={isClay}
+            onToggle={(next) => {
+              setAnalyticsOptOut(next);
+              setAnalyticsOptOutState(next);
+              onAnalyticsPreferenceChange?.();
+              showToast(next ? 'Analytics opted out' : 'Analytics active');
+            }}
+          />
+        </ControlCard>
       </div>
     </div>
   );

@@ -49,7 +49,6 @@ import { Header } from './components/Header';
 import { PracticeToolbar } from './components/PracticeToolbar';
 import { TypingDisplay } from './components/TypingDisplay';
 import { KeyboardChassis } from './components/KeyboardChassis';
-import { DarkNeonMascotCard, DarkNeonTipsCard } from './components/PracticeSidePanels';
 import { CompletionModal } from './components/CompletionModal';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
 
@@ -1146,11 +1145,7 @@ export default function App() {
       {/* FULL-PAGE VIEW 1: PRACTICE WORKSPACE                               */}
       {/* ------------------------------------------------------------------ */}
       {activeTab === 'practice' && (
-        <main
-          className={`w-full ${
-            isDarkNeon ? 'max-w-[1360px]' : 'max-w-[1000px]'
-          } flex-1 flex flex-col items-center px-4 pt-3 pb-14 relative z-10 animate-fadeIn`}
-        >
+        <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-4 pt-3 pb-14 relative z-10 animate-fadeIn">
           <h1 className="sr-only">KeyCraft — Free Interactive Touch Typing Tutor</h1>
           {/* Secondary Toolbar: Lesson, Level (1-10), Time, Mode */}
           <PracticeToolbar
@@ -1168,57 +1163,40 @@ export default function App() {
             onMenuOpenChange={setIsToolbarMenuOpen}
           />
 
-          <div
-            className={`w-full flex flex-col items-center justify-center ${
-              isDarkNeon ? 'xl:flex-row xl:items-center gap-6 xl:gap-7' : ''
-            }`}
-          >
-            {isDarkNeon && <DarkNeonMascotCard />}
+          <div className="w-full max-w-[820px] flex flex-col items-center">
+            {/* Screenshot-Style Typing Display (8-Tile Strip or 4-Lane Column Drop) */}
+            <TypingDisplay
+              flatChars={flatChars}
+              charStates={charStates}
+              cursorIndex={cursorIndex}
+              errorFlashIndex={errorFlashIndex}
+              isScreenComplete={isScreenComplete}
+              activeCharObj={activeCharObj}
+              displayStyle={currentLevel.style}
+              lessonTitle={currentLesson.title}
+              levelNumber={currentLevel.levelNumber}
+              totalLevels={currentLesson.levels.length}
+              elapsedSeconds={elapsedSeconds}
+              minDurationSeconds={currentLevel.minDurationSeconds}
+              timeLimit={timeLimit}
+              fontSize={settings.fontSize}
+              highContrast={settings.highContrast}
+              dyslexicFont={settings.dyslexicFont}
+              isFocused={!authModalOpen && isFocused}
+              onFocusClick={() => {
+                setIsFocused(true);
+              }}
+            />
 
-            <div className="w-full max-w-[820px] flex flex-col items-center">
-              {/* Screenshot-Style Typing Display (8-Tile Strip or 4-Lane Column Drop) */}
-              <TypingDisplay
-                flatChars={flatChars}
-                charStates={charStates}
-                cursorIndex={cursorIndex}
-                errorFlashIndex={errorFlashIndex}
-                isScreenComplete={isScreenComplete}
-                activeCharObj={activeCharObj}
-                displayStyle={currentLevel.style}
-                lessonTitle={currentLesson.title}
-                levelNumber={currentLevel.levelNumber}
-                totalLevels={currentLesson.levels.length}
-                elapsedSeconds={elapsedSeconds}
-                minDurationSeconds={currentLevel.minDurationSeconds}
-                timeLimit={timeLimit}
-                fontSize={settings.fontSize}
-                highContrast={settings.highContrast}
-                dyslexicFont={settings.dyslexicFont}
-                isFocused={!authModalOpen && isFocused}
-                onFocusClick={() => {
-                  setIsFocused(true);
-                }}
-              />
-
-              {/* Modern Chiclet Keyboard Chassis with Realistic Translucent Hands */}
-              <KeyboardChassis
-                activeKeyInfo={activeKeyInfo}
-                pressedPhysicalKey={pressedPhysicalKey}
-                capsLockOn={capsLockOn}
-                settings={settings}
-                onKeyClick={handleCharacterInput}
-                onOpenSettings={() => setActiveTab('settings')}
-              />
-            </div>
-
-            {isDarkNeon && (
-              <DarkNeonTipsCard
-                activeKeyInfo={activeKeyInfo}
-                accuracy={stats.accuracy}
-                wpm={stats.wpm}
-                isPlaying={isPlaying}
-              />
-            )}
+            {/* Modern Chiclet Keyboard Chassis with Realistic Translucent Hands */}
+            <KeyboardChassis
+              activeKeyInfo={activeKeyInfo}
+              pressedPhysicalKey={pressedPhysicalKey}
+              capsLockOn={capsLockOn}
+              settings={settings}
+              onKeyClick={handleCharacterInput}
+              onOpenSettings={() => setActiveTab('settings')}
+            />
           </div>
         </main>
       )}
