@@ -27,12 +27,46 @@ html[data-theme="dark-neon"] {
   --kc-border-color: rgba(0, 190, 255, 0.25);
 }
 
+html[data-theme="claymorphism"] {
+  --clay-peach: #FDBCB4;
+  --clay-blue: #ADD8E6;
+  --clay-mint: #98FF98;
+  --clay-lavender: #E6E6FA;
+  --clay-pink: #FFD1DC;
+  --clay-sage: #B5EAD7;
+  --clay-pink-deep: #EC4899;
+  --clay-bg: #F0E6FA;
+  --clay-text: #374151;
+  --clay-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.1), 8px 8px 16px rgba(0, 0, 0, 0.15);
+  --clay-shadow-pressed: inset 4px 4px 8px rgba(0, 0, 0, 0.12), 2px 2px 4px rgba(0, 0, 0, 0.1);
+  --kc-bg-main: #F0E6FA;
+  --kc-bg-secondary: #E6E6FA;
+  --kc-bg-card: #E6E6FA;
+  --kc-text-primary: #374151;
+  --kc-text-secondary: #4B5563;
+  --kc-border-color: rgba(255, 255, 255, 0.5);
+  --kc-accent-primary: #6D28D9;
+}
+
 html,
 body {
   font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: var(--kc-bg-main);
   color: var(--kc-text-primary);
   transition: background-color 220ms ease, color 220ms ease;
+}
+
+html[data-theme="claymorphism"],
+html[data-theme="claymorphism"] body {
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  background-color: var(--clay-bg);
+  color: var(--clay-text);
+}
+
+html[data-theme="claymorphism"] h1,
+html[data-theme="claymorphism"] h2,
+html[data-theme="claymorphism"] h3 {
+  font-weight: 700;
 }
 
 .font-display {
@@ -259,6 +293,191 @@ html[data-theme="dark-neon"] .kc-divider {
   border-color: rgba(0, 190, 255, 0.16);
 }
 
+/* Claymorphism surface tokens & reference class mappings */
+.clay-card,
+html[data-theme="claymorphism"] .card {
+  border: 4px solid rgba(255, 255, 255, 0.5);
+  border-radius: 1.5rem;
+  background: var(--clay-lavender);
+  color: var(--clay-text);
+  box-shadow: var(--clay-shadow);
+}
+
+.clay-button,
+html[data-theme="claymorphism"] .button {
+  border: 4px solid rgba(255, 255, 255, 0.5);
+  border-radius: 1rem;
+  background: var(--clay-peach);
+  color: var(--clay-text);
+  font-weight: 700;
+  box-shadow: var(--clay-shadow);
+  transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+}
+
+.clay-button:hover,
+html[data-theme="claymorphism"] .button:hover {
+  transform: scale(1.04);
+}
+
+.clay-button:active,
+html[data-theme="claymorphism"] .button:active {
+  transform: scale(0.97);
+  box-shadow: var(--clay-shadow-pressed);
+}
+
+.clay-button:focus-visible,
+html[data-theme="claymorphism"] .button:focus-visible,
+.clay-pill-press:focus-visible,
+html[data-theme="claymorphism"] button:focus-visible,
+html[data-theme="claymorphism"] a:focus-visible,
+html[data-theme="claymorphism"] select:focus-visible,
+html[data-theme="claymorphism"] input:focus-visible,
+html[data-theme="claymorphism"] textarea:focus-visible {
+  outline: 3px solid #6D28D9;
+  outline-offset: 3px;
+}
+
+.clay-pill-press {
+  transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
+}
+
+.clay-pill-press:hover {
+  transform: scale(1.03);
+}
+
+.clay-pill-press:active {
+  transform: scale(0.97);
+  box-shadow: var(--clay-shadow-pressed);
+}
+
+.clay-progress,
+html[data-theme="claymorphism"] .progress {
+  height: 1rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.clay-progress-bar,
+html[data-theme="claymorphism"] .progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--clay-pink), var(--clay-pink-deep));
+}
+
+html[data-theme="claymorphism"] .glass-header {
+  background: var(--clay-lavender);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 4px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--clay-shadow);
+  color: var(--clay-text);
+}
+
+html[data-theme="claymorphism"] .glass-card {
+  background: var(--clay-lavender);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 4px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--clay-shadow);
+  color: var(--clay-text);
+}
+
+html[data-theme="claymorphism"] .glass-pill {
+  background: var(--clay-blue);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 4px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--clay-shadow);
+  color: var(--clay-text);
+}
+
+html[data-theme="claymorphism"] .glass-keyboard {
+  background: var(--clay-blue);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 4px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--clay-shadow);
+}
+
+html[data-theme="claymorphism"] .kc-title,
+html[data-theme="claymorphism"] .kc-text {
+  color: #1F2937;
+}
+
+html[data-theme="claymorphism"] .kc-muted {
+  color: #4B5563;
+}
+
+html[data-theme="claymorphism"] .kc-accent-text {
+  color: #6D28D9;
+}
+
+html[data-theme="claymorphism"] .kc-subpanel {
+  background: rgba(255, 255, 255, 0.55);
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.06), 4px 4px 10px rgba(0, 0, 0, 0.08);
+  color: #374151;
+}
+
+html[data-theme="claymorphism"] .kc-card-elevated {
+  background: #F4EEFC;
+  border: 4px solid rgba(255, 255, 255, 0.65);
+  color: #374151;
+  box-shadow: var(--clay-shadow);
+}
+
+html[data-theme="claymorphism"] .kc-badge-accent {
+  background: var(--clay-pink);
+  color: #831843;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.06), 3px 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="claymorphism"] .kc-btn-secondary {
+  background: var(--clay-sage);
+  color: #1F2937;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.08), 5px 5px 12px rgba(0, 0, 0, 0.12);
+  transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+}
+
+html[data-theme="claymorphism"] .kc-btn-secondary:hover {
+  transform: scale(1.03);
+}
+
+html[data-theme="claymorphism"] .kc-btn-secondary:active {
+  transform: scale(0.97);
+  box-shadow: var(--clay-shadow-pressed);
+}
+
+html[data-theme="claymorphism"] .kc-input {
+  background: #FFFDFD;
+  color: #1F2937;
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.09);
+}
+
+html[data-theme="claymorphism"] .kc-divider {
+  border-color: rgba(109, 40, 217, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="claymorphism"],
+  html[data-theme="claymorphism"] body,
+  .clay-button,
+  .clay-pill-press,
+  html[data-theme="claymorphism"] .button,
+  html[data-theme="claymorphism"] .kc-btn-secondary,
+  html[data-theme="claymorphism"] .animate-fadeIn,
+  html[data-theme="claymorphism"] .animate-scaleUp {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -324,6 +543,15 @@ html[data-theme="dark-neon"] .ambient-mesh-bg {
     radial-gradient(circle at 50% 52%, rgba(8, 123, 255, 0.16) 0%, transparent 52%),
     radial-gradient(circle at 84% 84%, rgba(139, 53, 255, 0.22) 0%, transparent 42%),
     radial-gradient(circle at 16% 84%, rgba(0, 240, 255, 0.16) 0%, transparent 42%);
+}
+
+html[data-theme="claymorphism"] .ambient-mesh-bg {
+  background-color: #F0E6FA;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(253, 188, 180, 0.42) 0%, transparent 38%),
+    radial-gradient(circle at 88% 22%, rgba(173, 216, 230, 0.45) 0%, transparent 42%),
+    radial-gradient(circle at 18% 82%, rgba(181, 234, 215, 0.42) 0%, transparent 40%),
+    radial-gradient(circle at 84% 84%, rgba(255, 209, 220, 0.45) 0%, transparent 42%);
 }
 
 /* Responsive keyboard scaler so 744px chassis fits seamlessly on any screen */

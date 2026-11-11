@@ -34,7 +34,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
   onNavigateToStats,
   onNavigateToLessons
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -65,7 +65,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
       aria-modal="true"
       aria-labelledby="completion-title"
       className={`fixed inset-0 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn select-none ${
-        isDarkNeon ? 'bg-[#030817]/75' : 'bg-[#061c3b]/45'
+        isDarkNeon ? 'bg-[#030817]/75' : isClay ? 'bg-[#E6E6FA]/60' : 'bg-[#061c3b]/45'
       }`}
     >
       <div className="kc-card-elevated backdrop-blur-2xl rounded-3xl max-w-md w-full p-6 sm:p-7 border text-center animate-scaleUp">
@@ -74,6 +74,8 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
           className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3 shadow-inner ${
             isDarkNeon
               ? 'bg-[#00B8FF]/20 text-[#00F0FF] border border-[#00F0FF]/40 shadow-[0_0_20px_rgba(0,240,255,0.25)]'
+              : isClay
+              ? 'bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.12)]'
               : 'bg-[#dceeff] text-[#087bee]'
           }`}
         >
@@ -85,6 +87,8 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
           className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold mb-2 shadow-xs ${
             isDarkNeon
               ? 'bg-[#FFD43B]/15 text-[#FFD43B] border border-[#FFD43B]/35'
+              : isClay
+              ? 'bg-[#FFD1DC] text-[#831843] border-2 border-white/75'
               : 'bg-amber-100 text-amber-800'
           }`}
         >
@@ -205,10 +209,12 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
           <button
             type="button"
             onClick={onNextScreen}
-            className={`flex-1 py-2.5 px-4 rounded-2xl text-white font-bold text-sm transition flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#00F0FF] ${
+            className={`flex-1 py-2.5 px-4 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 ${
               isDarkNeon
-                ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_18px_rgba(0,184,255,0.45)]'
-                : 'bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8] shadow-[0_2px_12px_rgba(22,139,255,0.35)]'
+                ? 'text-white bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_18px_rgba(0,184,255,0.45)] focus-visible:ring-[#00F0FF]'
+                : isClay
+                ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)]'
+                : 'text-white bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8] shadow-[0_2px_12px_rgba(22,139,255,0.35)] focus-visible:ring-[#38bdf8]'
             }`}
           >
             <span>

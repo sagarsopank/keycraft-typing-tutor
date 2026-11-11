@@ -40,7 +40,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   onSyncNow,
   onUpdateDisplayName
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
@@ -84,10 +84,12 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
       <button
         type="button"
         onClick={() => onOpenAuthModal('login')}
-        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-white text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-[#38bdf8] ${
+        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition focus:outline-none focus-visible:ring-2 ${
           isDarkNeon
-            ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 border border-cyan-300/40 shadow-[0_0_20px_rgba(0,184,255,0.55)]'
-            : 'bg-gradient-to-r from-[#168bff] to-[#087bee] hover:brightness-110 border border-blue-300/30 shadow-[0_4px_14px_rgba(22,139,255,0.4)]'
+            ? 'text-white bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 border border-cyan-300/40 shadow-[0_0_20px_rgba(0,184,255,0.55)] focus-visible:ring-[#00F0FF]'
+            : isClay
+            ? 'clay-pill-press bg-[#98FF98] text-[#1F2937] border-[3px] border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)]'
+            : 'text-white bg-gradient-to-r from-[#168bff] to-[#087bee] hover:brightness-110 border border-blue-300/30 shadow-[0_4px_14px_rgba(22,139,255,0.4)] focus-visible:ring-[#38bdf8]'
         }`}
       >
         <LogIn className="w-3.5 h-3.5" />
@@ -143,41 +145,53 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
         onClick={() => setMenuOpen((v) => !v)}
         aria-label="Open account menu"
         aria-expanded={menuOpen}
-        className={`flex items-center gap-2 pl-1 pr-2.5 py-0.5 rounded-full transition focus:outline-none focus:ring-2 ${
+        className={`flex items-center gap-2 pl-1 pr-2.5 py-0.5 rounded-full transition focus:outline-none focus-visible:ring-2 ${
           isDarkNeon
-            ? 'bg-[#07132B]/90 hover:bg-[#0B1835] border border-[rgba(0,190,255,0.3)] focus:ring-[#00F0FF]'
-            : 'bg-white/10 hover:bg-white/15 border border-white/15 focus:ring-[#168bff]'
+            ? 'bg-[#07132B]/90 hover:bg-[#0B1835] border border-[rgba(0,190,255,0.3)] focus-visible:ring-[#00F0FF]'
+            : isClay
+            ? 'clay-pill-press bg-[#ADD8E6] border-[3px] border-white/75 text-[#1F2937] shadow-[inset_-2px_-2px_5px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.1)]'
+            : 'bg-white/10 hover:bg-white/15 border border-white/15 focus-visible:ring-[#168bff]'
         }`}
       >
         <div
-          className={`relative w-8 h-8 rounded-full border border-white/40 shadow-sm flex items-center justify-center text-white text-xs font-extrabold ${
+          className={`relative w-8 h-8 rounded-full border shadow-sm flex items-center justify-center text-xs font-extrabold ${
             isDarkNeon
-              ? 'bg-gradient-to-tr from-[#00F0FF] via-[#00B8FF] to-[#8B35FF]'
-              : 'bg-gradient-to-tr from-[#168bff] to-[#087bee]'
+              ? 'text-white border-white/40 bg-gradient-to-tr from-[#00F0FF] via-[#00B8FF] to-[#8B35FF]'
+              : isClay
+              ? 'text-[#1F2937] border-white/80 bg-[#FDBCB4]'
+              : 'text-white border-white/40 bg-gradient-to-tr from-[#168bff] to-[#087bee]'
           }`}
         >
           {initial || <User className="w-4 h-4" />}
           <span
             title={statusLabel}
-            className={`w-2.5 h-2.5 rounded-full border-2 border-[#081b36] absolute -bottom-0.5 -right-0.5 ${statusDotColor}`}
+            className={`w-2.5 h-2.5 rounded-full border-2 ${
+              isClay ? 'border-white' : 'border-[#081b36]'
+            } absolute -bottom-0.5 -right-0.5 ${statusDotColor}`}
           />
         </div>
-        <span className="hidden md:inline max-w-[110px] truncate text-xs font-semibold text-white">
+        <span
+          className={`hidden md:inline max-w-[110px] truncate text-xs font-semibold ${
+            isClay ? 'text-[#1F2937] font-bold' : 'text-white'
+          }`}
+        >
           {profile.displayName}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-white/75 transition-transform ${
-            menuOpen ? 'rotate-180' : ''
-          }`}
+          className={`w-3.5 h-3.5 transition-transform ${
+            isClay ? 'text-[#374151]' : 'text-white/75'
+          } ${menuOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
       {menuOpen && (
         <div
-          className={`absolute right-0 mt-2.5 w-72 rounded-2xl backdrop-blur-xl p-2.5 z-50 select-text ${
+          className={`absolute right-0 mt-2.5 w-72 p-2.5 z-50 select-text ${
             isDarkNeon
-              ? 'bg-[#0B1835]/95 border border-[rgba(0,190,255,0.32)] shadow-[0_20px_50px_rgba(2,6,23,0.85),0_0_24px_rgba(0,184,255,0.18)] text-white'
-              : 'bg-white/98 border border-slate-200 shadow-[0_18px_45px_rgba(12,35,66,0.28)] text-[#15345C]'
+              ? 'rounded-2xl backdrop-blur-xl bg-[#0B1835]/95 border border-[rgba(0,190,255,0.32)] shadow-[0_20px_50px_rgba(2,6,23,0.85),0_0_24px_rgba(0,184,255,0.18)] text-white'
+              : isClay
+              ? 'rounded-3xl bg-[#E6E6FA] border-[4px] border-white/65 shadow-[inset_-4px_-4px_8px_rgba(0,0,0,0.1),8px_8px_18px_rgba(0,0,0,0.16)] text-[#374151]'
+              : 'rounded-2xl backdrop-blur-xl bg-white/98 border border-slate-200 shadow-[0_18px_45px_rgba(12,35,66,0.28)] text-[#15345C]'
           }`}
         >
           {/* Profile Header */}
@@ -185,6 +199,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
             className={`px-2.5 py-2 rounded-xl border mb-2 ${
               isDarkNeon
                 ? 'bg-[#07132B]/90 border-[rgba(0,190,255,0.2)]'
+                : isClay
+                ? 'kc-subpanel'
                 : 'bg-slate-50 border-slate-200/80'
             }`}
           >
@@ -255,7 +271,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   </div>
                   <div
                     className={`text-[11px] truncate ${
-                      isDarkNeon ? 'text-[#9FB2D0]' : 'text-[#64748b]'
+                      isDarkNeon ? 'text-[#9FB2D0]' : isClay ? 'text-[#4B5563]' : 'text-[#64748b]'
                     }`}
                   >
                     {profile.email}
@@ -264,6 +280,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 <button
                   type="button"
                   title="Edit display name"
+                  aria-label="Edit display name"
                   onClick={() => {
                     setNameInput(profile.displayName);
                     setNameError(null);
@@ -272,6 +289,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   className={`p-1 rounded-lg transition shrink-0 ${
                     isDarkNeon
                       ? 'text-[#9FB2D0] hover:text-[#00F0FF] hover:bg-white/10'
+                      : isClay
+                      ? 'text-[#4B5563] hover:text-[#6D28D9] hover:bg-white/70'
                       : 'text-slate-400 hover:text-[#087bee] hover:bg-white'
                   }`}
                 >
@@ -283,23 +302,29 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
             {/* Cloud Sync Status Strip */}
             <div
               className={`mt-2 pt-2 border-t flex items-center justify-between text-[11px] ${
-                isDarkNeon ? 'border-[#00B8FF]/15' : 'border-slate-200/80'
+                isDarkNeon
+                  ? 'border-[#00B8FF]/15'
+                  : isClay
+                  ? 'border-[#6D28D9]/15'
+                  : 'border-slate-200/80'
               }`}
             >
               <div
                 className={`flex items-center gap-1.5 ${
-                  isDarkNeon ? 'text-[#9FB2D0]' : 'text-[#526580]'
+                  isDarkNeon ? 'text-[#9FB2D0]' : isClay ? 'text-[#374151]' : 'text-[#526580]'
                 }`}
               >
                 {syncStatus.state === 'offline' ? (
-                  <CloudOff className="w-3.5 h-3.5 text-amber-400" />
+                  <CloudOff className="w-3.5 h-3.5 text-amber-500" />
                 ) : (
                   <Cloud
                     className={`w-3.5 h-3.5 ${
                       syncStatus.state === 'error'
-                        ? 'text-rose-400'
+                        ? 'text-rose-500'
                         : isDarkNeon
                         ? 'text-[#00F0FF]'
+                        : isClay
+                        ? 'text-[#6D28D9]'
                         : 'text-[#087bee]'
                     }`}
                   />
@@ -311,9 +336,12 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 onClick={() => onSyncNow()}
                 disabled={syncStatus.state === 'syncing'}
                 title="Sync now"
+                aria-label="Sync now"
                 className={`p-1 rounded-md disabled:opacity-50 transition ${
                   isDarkNeon
                     ? 'text-[#00F0FF] hover:bg-[#00B8FF]/15'
+                    : isClay
+                    ? 'text-[#6D28D9] hover:bg-white/70'
                     : 'text-[#087bee] hover:bg-blue-50'
                 }`}
               >
@@ -346,37 +374,49 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onNavigate('stats');
-              }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                isDarkNeon
-                  ? 'text-white hover:bg-[#00B8FF]/15'
-                  : 'text-[#15345C] hover:bg-slate-100'
-              }`}
-            >
-              <BarChart2 className={`w-4 h-4 ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`} />
-              <span>Practice Statistics</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigate('stats');
+                }}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                  isDarkNeon
+                    ? 'text-white hover:bg-[#00B8FF]/15'
+                    : isClay
+                    ? 'text-[#1F2937] hover:bg-[#ADD8E6]/65'
+                    : 'text-[#15345C] hover:bg-slate-100'
+                }`}
+              >
+                <BarChart2
+                  className={`w-4 h-4 ${
+                    isDarkNeon ? 'text-[#00F0FF]' : isClay ? 'text-[#6D28D9]' : 'text-[#087bee]'
+                  }`}
+                />
+                <span>Practice Statistics</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onNavigate('settings');
-              }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                isDarkNeon
-                  ? 'text-white hover:bg-[#00B8FF]/15'
-                  : 'text-[#15345C] hover:bg-slate-100'
-              }`}
-            >
-              <Settings className={`w-4 h-4 ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`} />
-              <span>Account & Preferences</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigate('settings');
+                }}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                  isDarkNeon
+                    ? 'text-white hover:bg-[#00B8FF]/15'
+                    : isClay
+                    ? 'text-[#1F2937] hover:bg-[#FDBCB4]/65'
+                    : 'text-[#15345C] hover:bg-slate-100'
+                }`}
+              >
+                <Settings
+                  className={`w-4 h-4 ${
+                    isDarkNeon ? 'text-[#00F0FF]' : isClay ? 'text-[#6D28D9]' : 'text-[#087bee]'
+                  }`}
+                />
+                <span>Account & Preferences</span>
+              </button>
 
             <div
               className={`my-1.5 border-t ${isDarkNeon ? 'border-[#00B8FF]/15' : 'border-slate-100'}`}

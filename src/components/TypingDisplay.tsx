@@ -67,7 +67,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
   isFocused,
   onFocusClick
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
   const [scale, setScale] = useState(1);
 
   useEffect(() => {
@@ -139,14 +139,20 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
           ? 'bg-white border-2 border-slate-900 shadow-md text-slate-900'
           : isDarkNeon
           ? 'neon-practice-card text-white'
+          : isClay
+          ? 'clay-card text-[#374151]'
           : 'bg-white/85 backdrop-blur-2xl border border-white/95 shadow-[0_14px_36px_rgba(15,70,140,0.08),inset_0_1px_2px_rgba(255,255,255,0.95)]'
       } ${
         !isFocused && !isScreenComplete
           ? isDarkNeon
             ? 'ring-2 ring-[#FFD43B]/60'
+            : isClay
+            ? 'ring-3 ring-[#6D28D9]/55'
             : 'ring-2 ring-amber-400/50'
           : isDarkNeon
           ? 'focus:ring-2 focus:ring-[#00F0FF]/50'
+          : isClay
+          ? 'focus:ring-3 focus:ring-[#6D28D9]'
           : 'focus:ring-2 focus:ring-[#168bff]/40'
       }`}
     >
@@ -170,6 +176,8 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
             className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border shrink-0 ${
               isDarkNeon && !highContrast
                 ? 'bg-[#00B8FF]/20 text-[#00F0FF] border-[#00B8FF]/45 shadow-[0_0_12px_rgba(0,184,255,0.22)]'
+                : isClay && !highContrast
+                ? 'bg-[#ADD8E6] text-[#1F2937] border-2 border-white/75 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_6px_rgba(0,0,0,0.08)]'
                 : 'bg-[#dceeff] text-[#087bee] border-[#b4dbff]'
             }`}
           >
@@ -177,7 +185,11 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
           </span>
           <span
             className={`text-xs font-bold truncate ${
-              isDarkNeon && !highContrast ? 'text-white' : 'text-[#15345C]'
+              isDarkNeon && !highContrast
+                ? 'text-white'
+                : isClay && !highContrast
+                ? 'text-[#1F2937]'
+                : 'text-[#15345C]'
             }`}
           >
             {lessonTitle}
@@ -190,12 +202,18 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
             className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${
               isDarkNeon && !highContrast
                 ? 'text-white bg-[#07132B]/90 border-[rgba(0,190,255,0.28)]'
+                : isClay && !highContrast
+                ? 'text-[#1F2937] bg-[#B5EAD7] border-2 border-white/75 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_6px_rgba(0,0,0,0.08)]'
                 : 'text-[#15345C] bg-[#eef4fb] border-white/90'
             }`}
           >
             <Clock
               className={`w-3.5 h-3.5 ${
-                isDarkNeon && !highContrast ? 'text-[#00F0FF]' : 'text-[#087bee]'
+                isDarkNeon && !highContrast
+                  ? 'text-[#00F0FF]'
+                  : isClay && !highContrast
+                  ? 'text-[#065F46]'
+                  : 'text-[#087bee]'
               }`}
             />
             <span className="font-mono">
@@ -208,6 +226,8 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
               className={`hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${
                 isDarkNeon && !highContrast
                   ? 'text-[#9FB2D0] bg-[#07132B]/90 border border-[rgba(0,190,255,0.2)]'
+                  : isClay && !highContrast
+                  ? 'text-[#374151] bg-white/65 border-2 border-white/80 shadow-[inset_-1px_-1px_3px_rgba(0,0,0,0.06)]'
                   : 'text-[#71839d] bg-[#f1f5f9]'
               }`}
             >
@@ -233,6 +253,8 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
             let tileStyle =
               isDarkNeon && !highContrast
                 ? 'bg-white border-white/95 text-[#081938] shadow-[0_6px_16px_rgba(2,8,28,0.45)]'
+                : isClay && !highContrast
+                ? 'bg-[#FFFDFD] border-[3px] border-white/80 text-[#374151] shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),6px_6px_14px_rgba(0,0,0,0.12)]'
                 : 'bg-white border-slate-200/90 text-[#1e293b] shadow-[0_2px_6px_rgba(15,23,42,0.04)]';
 
             if (isCurrent) {
@@ -240,22 +262,30 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                 tileStyle =
                   isDarkNeon && !highContrast
                     ? 'bg-gradient-to-b from-rose-500 to-red-600 border-rose-300 text-white shadow-[0_0_24px_rgba(244,63,94,0.7)] scale-[1.04]'
+                    : isClay && !highContrast
+                    ? 'bg-[#FDA4AF] border-[3px] border-white/85 text-[#881337] shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.12),6px_6px_14px_rgba(236,72,153,0.28)] scale-[1.04]'
                     : 'bg-red-500 border-red-600 text-white shadow-[0_6px_16px_rgba(239,68,68,0.35)] scale-[1.03]';
               } else {
                 tileStyle =
                   isDarkNeon && !highContrast
                     ? 'bg-gradient-to-b from-[#00B8FF] to-[#087BFF] border-[#00F0FF] text-white shadow-[0_0_24px_rgba(0,184,255,0.75),0_0_10px_rgba(0,240,255,0.55)] scale-[1.04]'
+                    : isClay && !highContrast
+                    ? 'bg-[#FDBCB4] border-[3px] border-white/85 text-[#1F2937] shadow-[inset_-3px_-3px_7px_rgba(0,0,0,0.1),8px_8px_16px_rgba(0,0,0,0.16)] scale-[1.05]'
                     : 'bg-[#1c92e6] border-[#0c7bd1] text-white shadow-[0_6px_18px_rgba(28,146,230,0.35)] scale-[1.03]';
               }
             } else if (status === 'correct' || status === 'corrected') {
               tileStyle =
                 isDarkNeon && !highContrast
                   ? 'bg-[#00E59B]/20 border-[#00E59B]/60 text-[#00E59B] shadow-[0_0_12px_rgba(0,229,155,0.18)]'
+                  : isClay && !highContrast
+                  ? 'bg-[#98FF98] border-[3px] border-white/75 text-[#065F46] shadow-[inset_-2px_-2px_5px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.1)]'
                   : 'bg-emerald-50 border-emerald-200 text-emerald-700';
             } else if (status === 'wrong' || status === 'error') {
               tileStyle =
                 isDarkNeon && !highContrast
                   ? 'bg-rose-500/20 border-rose-400/65 text-rose-300'
+                  : isClay && !highContrast
+                  ? 'bg-[#FFD1DC] border-[3px] border-white/75 text-[#9F1239] shadow-[inset_-2px_-2px_5px_rgba(0,0,0,0.08)]'
                   : 'bg-red-100 border-red-300 text-red-700';
             }
 
@@ -264,7 +294,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                 key={tile.globalIdx}
                 id={`char-cell-${tile.globalIdx}`}
                 aria-current={isCurrent ? 'true' : undefined}
-                className={`relative w-[35px] h-[40px] sm:w-[74px] sm:h-[74px] shrink-0 rounded-lg sm:rounded-xl border flex flex-col items-center justify-center font-medium leading-none transition-all duration-100 ${tileStyle}`}
+                className={`relative w-[35px] h-[40px] sm:w-[74px] sm:h-[74px] shrink-0 rounded-lg sm:rounded-2xl border flex flex-col items-center justify-center font-medium leading-none transition-[transform,box-shadow] duration-150 ${tileStyle}`}
               >
                 {/* Downward caret indicator above active tile (Screenshot 1) */}
                 {isCurrent && (
@@ -272,9 +302,11 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                     aria-hidden="true"
                     className={`absolute -top-[8px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[7px] border-l-transparent border-r-transparent ${
                       isErrorFlash
-                        ? 'border-t-rose-400'
+                        ? 'border-t-rose-500'
                         : isDarkNeon && !highContrast
                         ? 'border-t-[#00F0FF]'
+                        : isClay && !highContrast
+                        ? 'border-t-[#6D28D9]'
                         : 'border-t-[#5b6470]'
                     }`}
                   />
@@ -288,10 +320,14 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                   <span
                     className={`text-[8px] sm:text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
                       isCurrent
-                        ? 'text-white/95'
+                        ? isClay && !highContrast
+                          ? 'text-[#374151]'
+                          : 'text-white/95'
                         : status === 'correct' || status === 'corrected'
                         ? isDarkNeon && !highContrast
                           ? 'text-[#00E59B]/85'
+                          : isClay && !highContrast
+                          ? 'text-[#065F46]'
                           : 'text-emerald-600'
                         : 'text-slate-500'
                     }`}
@@ -338,6 +374,12 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                             ? 'bg-rose-500/20 border border-rose-400/60'
                             : 'bg-[#00B8FF]/18 border border-[#00F0FF]/50 shadow-[0_0_16px_rgba(0,184,255,0.18)]'
                           : 'bg-[#07132B]/75 border border-[rgba(0,190,255,0.16)]'
+                        : isClay && !highContrast
+                        ? isBottomLane
+                          ? isActiveError
+                            ? 'bg-[#FFD1DC] border-[3px] border-white/75'
+                            : 'bg-[#ADD8E6] border-[3px] border-white/75 shadow-[inset_2px_2px_4px_rgba(0,0,0,0.08)]'
+                          : 'bg-white/55 border-2 border-white/70 shadow-[inset_2px_2px_4px_rgba(0,0,0,0.06)]'
                         : isBottomLane
                         ? isActiveError
                           ? 'bg-red-100/90 border border-red-300'
@@ -389,12 +431,18 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                       className={`w-[46px] h-[42px] rounded-xl border flex flex-col items-center justify-center leading-none transition-colors duration-150 ${
                         isActive
                           ? isErrorFlash
-                            ? 'bg-red-500 border-red-400 text-white shadow-[0_0_18px_rgba(239,68,68,0.5)] z-20'
+                            ? isClay && !highContrast
+                              ? 'bg-[#FDA4AF] border-[3px] border-white/85 text-[#881337] shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.1),4px_4px_10px_rgba(236,72,153,0.28)] z-20'
+                              : 'bg-red-500 border-red-400 text-white shadow-[0_0_18px_rgba(239,68,68,0.5)] z-20'
                             : isDarkNeon && !highContrast
                             ? 'bg-gradient-to-b from-[#00B8FF] to-[#087BFF] border-[#00F0FF] text-white shadow-[0_0_18px_rgba(0,240,255,0.6)] z-20'
+                            : isClay && !highContrast
+                            ? 'bg-[#FDBCB4] border-[3px] border-white/85 text-[#1F2937] shadow-[inset_-2px_-2px_5px_rgba(0,0,0,0.1),6px_6px_12px_rgba(0,0,0,0.16)] z-20'
                             : 'bg-[#1c92e6] border-[#0c7bd1] text-white shadow-[0_4px_14px_rgba(28,146,230,0.35)] z-20'
                           : isDarkNeon && !highContrast
                           ? 'bg-white border-white/95 text-[#081938] shadow-md z-10'
+                          : isClay && !highContrast
+                          ? 'bg-[#FFFDFD] border-2 border-white/80 text-[#374151] shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.06),3px_3px_8px_rgba(0,0,0,0.1)] z-10'
                           : 'bg-white border-slate-300/90 text-[#1e293b] shadow-2xs z-10'
                       }`}
                     >
@@ -404,7 +452,11 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                       {(charObj.char === ' ' || charObj.char === '\n') && (
                         <span
                           className={`text-[7px] font-bold uppercase leading-none ${
-                            isActive ? 'text-white/90' : 'text-slate-500'
+                            isActive
+                              ? isClay && !highContrast
+                                ? 'text-[#374151]'
+                                : 'text-white/90'
+                              : 'text-slate-500'
                           }`}
                         >
                           {charObj.char === ' ' ? 'space' : 'enter'}
@@ -420,6 +472,8 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                               ? 'bg-gradient-to-b from-red-400/35 to-transparent'
                               : isDarkNeon && !highContrast
                               ? 'bg-gradient-to-b from-[#00F0FF]/45 to-transparent'
+                              : isClay && !highContrast
+                              ? 'bg-gradient-to-b from-[#EC4899]/35 to-transparent'
                               : 'bg-gradient-to-b from-[#1c92e6]/25 to-transparent'
                           }`}
                         />
@@ -433,27 +487,33 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
         </div>
       )}
 
-      {/* Bottom Progress Bar */}
+      {/* Bottom Progress Bar (Clay uses reference .progress gradient & track) */}
       <div className="w-full mt-3 pt-1">
         <div
-          className={`w-full h-1.5 rounded-full overflow-hidden ${
+          className={`w-full overflow-hidden ${
             isDarkNeon && !highContrast
-              ? 'bg-[#07132B] border border-[rgba(0,190,255,0.2)]'
-              : 'bg-[#e6edf6]'
+              ? 'h-1.5 rounded-full bg-[#07132B] border border-[rgba(0,190,255,0.2)]'
+              : isClay && !highContrast
+              ? 'progress clay-progress'
+              : 'h-1.5 rounded-full bg-[#e6edf6]'
           }`}
           role="progressbar"
           aria-valuenow={Math.round(progressPercent)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div
-            className={`h-full rounded-full transition-all duration-150 ${
-              isDarkNeon && !highContrast
-                ? 'bg-gradient-to-r from-[#087BFF] via-[#00B8FF] to-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.65)]'
-                : 'bg-gradient-to-r from-[#087bee] to-[#168bff]'
-            }`}
-            style={{ width: `${progressPercent}%` }}
-          />
+          {isClay && !highContrast ? (
+            <span className="transition-all duration-200" style={{ width: `${progressPercent}%` }} />
+          ) : (
+            <div
+              className={`h-full rounded-full transition-all duration-150 ${
+                isDarkNeon && !highContrast
+                  ? 'bg-gradient-to-r from-[#087BFF] via-[#00B8FF] to-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.65)]'
+                  : 'bg-gradient-to-r from-[#087bee] to-[#168bff]'
+              }`}
+              style={{ width: `${progressPercent}%` }}
+            />
+          )}
         </div>
       </div>
     </div>

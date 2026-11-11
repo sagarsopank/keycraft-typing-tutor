@@ -4,6 +4,22 @@ All deployment engineering, security hardening, and verification activities reco
 
 ---
 
+## 2026-11-11 — Theme #3 (`Soft Clay` / Claymorphism UI)
+
+### Changes Applied
+- Extended [`src/types.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/types.ts), [`src/utils/themeStorage.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/utils/themeStorage.ts), [`src/context/ThemeContext.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/context/ThemeContext.tsx), and [`index.html`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/index.html) to register Theme 3 (`claymorphism` / `Soft Clay`), load the `Nunito` Google Font, and prevent reload FOUC.
+- Implemented scoped Claymorphism CSS variables (`--clay-peach: #FDBCB4`, `--clay-blue: #ADD8E6`, `--clay-mint: #98FF98`, `--clay-lavender: #E6E6FA`, `--clay-pink: #FFD1DC`, `--clay-sage: #B5EAD7`, `--clay-pink-deep: #EC4899`, `--clay-bg: #F0E6FA`, `--clay-text: #374151`), `4px solid rgba(255, 255, 255, 0.5)` rim borders, inner+outer shadows, `200ms ease-out` tactile press states, `#6D28D9` `:focus-visible` outlines, and `@media (prefers-reduced-motion: reduce)` guards in [`src/index.css`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/index.css) and `FINGER_ZONE_COLORS_CLAY` in [`src/data/keyboard.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/data/keyboard.ts).
+- Updated [`ThemeSwitcher.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/ThemeSwitcher.tsx), [`Header.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/Header.tsx), [`AccountMenu.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/auth/AccountMenu.tsx), [`PracticeToolbar.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/PracticeToolbar.tsx), [`TypingDisplay.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/TypingDisplay.tsx), [`KeyboardChassis.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/KeyboardChassis.tsx), [`HandsOverlay.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/HandsOverlay.tsx), [`CompletionModal.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/CompletionModal.tsx), [`AuthModal.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/auth/AuthModal.tsx), [`LessonsPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/LessonsPage.tsx), [`StatsPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/StatsPage.tsx), [`SettingsPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/SettingsPage.tsx), [`ResetPasswordPage.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/pages/ResetPasswordPage.tsx), [`AdminSidebar.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/components/admin/AdminSidebar.tsx), and [`App.tsx`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/App.tsx) with WCAG AA text contrast and explicit `aria-label` attributes on icon-only buttons.
+- Updated [`src/utils/themeStorage.test.ts`](file:///c:/Users/Administrator/Desktop/Keycraft%20Typing%20Bakcups/src/utils/themeStorage.test.ts) to validate all 3 themes.
+
+### Verification (`https://keycraft-typing-tutor.pages.dev` / `https://d6bfdfed.keycraft-typing-tutor.pages.dev`)
+- `npm run lint`: `0` TypeScript errors.
+- `npx tsx --test ...`: **29 / 29** unit tests passing (`fail 0`).
+- Local Chrome CDP E2E (`qa_clay.cjs`, `1440×900`, `1280×800`, `390×844`): **12 / 12** assertions passed (`0px` overflow, `Nunito` font, `4px` rims, `16px` `#FFD1DC -> #EC4899` progress bar, live typing XP increment, reload persistence, Settings 3-card sync, `AuthModal` & Lessons/Stats checks).
+- Live Production (`https://keycraft-typing-tutor.pages.dev/`): Verified live theme switching across Dark Neon, Glass Sky, and Soft Clay, `G-WM89M9EPTL` GA4 tag active, `0px` horizontal overflow on desktop and mobile, and zero runtime/console errors.
+
+---
+
 ## 2026-11-11 — Header Themes Switcher & Dark Neon Gaming Interface
 
 ### Changes Applied

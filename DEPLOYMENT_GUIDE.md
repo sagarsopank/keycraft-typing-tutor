@@ -9,7 +9,7 @@ Welcome! This guide explains how your KeyCraft website is hosted for **$0/month*
 - **Selected Hosting Provider:** **Cloudflare Pages** (Free Plan)
 - **Current Monthly Cost:** **$0 / month** (No credit card required)
 - **Live Fallback Production URL:** **https://keycraft-typing-tutor.pages.dev**
-- **Latest Verified Deployment URL:** **https://683cc98a.keycraft-typing-tutor.pages.dev**
+- **Latest Verified Deployment URL:** **https://d6bfdfed.keycraft-typing-tutor.pages.dev**
 
 ### Why Cloudflare Pages Was Chosen
 - **Unlimited Static Bandwidth ($0 Egress):** No surprise charges if traffic spikes, unlike credit-pool limits (e.g., Netlify Free ~300 credits / ~15 GB) or non-commercial restrictions (Vercel Hobby / GitHub Pages).

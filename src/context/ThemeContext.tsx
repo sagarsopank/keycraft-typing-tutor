@@ -10,6 +10,7 @@ import {
 interface ThemeContextValue {
   theme: AppTheme;
   isDarkNeon: boolean;
+  isClay: boolean;
   setTheme: (nextTheme: AppTheme) => void;
   toggleTheme: () => void;
 }
@@ -17,6 +18,7 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue>({
   theme: 'dark-neon',
   isDarkNeon: true,
+  isClay: false,
   setTheme: () => {},
   toggleTheme: () => {}
 });
@@ -38,7 +40,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
-      const next: AppTheme = prev === 'dark-neon' ? 'glass-light' : 'dark-neon';
+      const next: AppTheme =
+        prev === 'dark-neon'
+          ? 'glass-light'
+          : prev === 'glass-light'
+          ? 'claymorphism'
+          : 'dark-neon';
       applyDocumentTheme(next);
       saveThemeToStorage(next);
       return next;
@@ -49,6 +56,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     () => ({
       theme,
       isDarkNeon: theme === 'dark-neon',
+      isClay: theme === 'claymorphism',
       setTheme,
       toggleTheme
     }),

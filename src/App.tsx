@@ -128,7 +128,7 @@ export default function App() {
   const [activeTab, setActiveTabState] = useState<NavTab>(getInitialTab);
 
   // Authentication & Auth Modal state
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
   const auth = useAuth();
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
@@ -1008,6 +1008,8 @@ export default function App() {
           ? 'bg-slate-200 text-slate-950'
           : isDarkNeon
           ? 'ambient-mesh-bg text-white'
+          : isClay
+          ? 'ambient-mesh-bg text-[#374151]'
           : 'ambient-mesh-bg text-[#15345C]'
       }`}
     >
@@ -1055,6 +1057,17 @@ export default function App() {
               <circle cx="1360" cy="790" r="185" stroke="#8B35FF" strokeOpacity="0.22" strokeWidth="2.5" fill="none" />
             </svg>
           </div>
+        ) : isClay ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none"
+          >
+            {/* Fluffy pastel clay spheres */}
+            <div className="absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-[#FDBCB4]/45 border-[6px] border-white/40 blur-sm shadow-[inset_-12px_-12px_24px_rgba(0,0,0,0.06)]" />
+            <div className="absolute top-[16%] -right-28 w-[30rem] h-[30rem] rounded-full bg-[#ADD8E6]/45 border-[6px] border-white/45 blur-sm shadow-[inset_-12px_-12px_24px_rgba(0,0,0,0.06)]" />
+            <div className="absolute -bottom-28 left-[14%] w-[26rem] h-[26rem] rounded-full bg-[#B5EAD7]/45 border-[6px] border-white/40 blur-sm shadow-[inset_-10px_-10px_20px_rgba(0,0,0,0.06)]" />
+            <div className="absolute bottom-[10%] right-[10%] w-[18rem] h-[18rem] rounded-full bg-[#FFD1DC]/45 border-[6px] border-white/40 blur-sm" />
+          </div>
         ) : (
           <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none">
             <div className="absolute -top-28 -left-28 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-sky-200/45 to-blue-200/30 blur-2xl" />
@@ -1099,12 +1112,16 @@ export default function App() {
       {(auth.authNotice || cloudSync.syncNotice) && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-40 max-w-sm bg-[#08254B] text-white px-4 py-3 rounded-2xl shadow-xl border border-white/20 flex items-center gap-2.5 animate-scaleUp"
+          className={`fixed bottom-5 right-5 z-40 max-w-sm px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 animate-scaleUp ${
+            isClay
+              ? 'bg-[#E6E6FA] text-[#1F2937] border-[4px] border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),8px_8px_16px_rgba(0,0,0,0.14)]'
+              : 'bg-[#08254B] text-white border border-white/20'
+          }`}
         >
           {cloudSync.syncNotice ? (
-            <Cloud className="w-4 h-4 text-sky-300 shrink-0" />
+            <Cloud className={`w-4 h-4 shrink-0 ${isClay ? 'text-[#6D28D9]' : 'text-sky-300'}`} />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className={`w-4 h-4 shrink-0 ${isClay ? 'text-[#047857]' : 'text-emerald-400'}`} />
           )}
           <span className="text-xs font-semibold flex-1">
             {auth.authNotice || cloudSync.syncNotice}
@@ -1116,7 +1133,9 @@ export default function App() {
               auth.clearAuthNotice();
               cloudSync.clearSyncNotice();
             }}
-            className="p-1 rounded-full text-sky-200 hover:text-white hover:bg-white/10"
+            className={`p-1 rounded-full ${
+              isClay ? 'text-[#4B5563] hover:text-[#1F2937] hover:bg-white/60' : 'text-sky-200 hover:text-white hover:bg-white/10'
+            }`}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -1214,7 +1233,7 @@ export default function App() {
               <div className="w-full max-w-[1000px] mx-auto px-4 py-12 text-center">
                 <div
                   className={`inline-flex items-center px-5 py-3 rounded-2xl glass-card text-xs font-semibold ${
-                    isDarkNeon ? 'text-[#9FB2D0]' : 'border border-white/95 text-[#526580]'
+                    isDarkNeon ? 'text-[#9FB2D0]' : isClay ? 'text-[#374151]' : 'border border-white/95 text-[#526580]'
                   }`}
                 >
                   Loading view...

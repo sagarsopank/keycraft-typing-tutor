@@ -36,7 +36,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onNavigateToPractice,
   onAnalyticsPreferenceChange
 }) => {
-  const { theme, isDarkNeon, setTheme } = useTheme();
+  const { theme, isDarkNeon, isClay, setTheme } = useTheme();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [analyticsOptOutState, setAnalyticsOptOutState] = useState<boolean>(() =>
     isAnalyticsOptedOut()
@@ -233,6 +233,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                           isSelected
                             ? isDarkNeon
                               ? 'bg-[#00B8FF]/20 border-[#00F0FF] text-[#00F0FF] ring-1 ring-[#00F0FF]'
+                              : isClay
+                              ? 'bg-[#FDBCB4] border-2 border-white/85 text-[#1F2937] shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_8px_rgba(0,0,0,0.1)]'
                               : 'bg-[#dceeff] border-[#087bee] text-[#087bee] ring-1 ring-[#087bee]'
                             : 'kc-subpanel hover:opacity-90'
                         }`}
@@ -458,7 +460,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <span className="text-xs font-bold kc-title block mb-2.5">
               Interface Theme
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {THEME_OPTIONS.map((opt) => {
                 const isSelected = theme === opt.id;
                 return (
@@ -473,16 +475,20 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       isSelected
                         ? isDarkNeon
                           ? 'bg-gradient-to-r from-[#00B8FF]/20 to-[#8B35FF]/20 border-[#00F0FF] shadow-[0_0_16px_rgba(0,184,255,0.2)]'
+                          : isClay
+                          ? 'clay-pill-press bg-[#FDBCB4] border-[3px] border-white/85 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)]'
                           : 'border-[#087bee] bg-blue-50/70 shadow-xs'
                         : 'kc-subpanel hover:opacity-90'
                     }`}
                   >
                     <div
-                      className="w-9 h-9 rounded-xl shrink-0 border border-white/25 flex items-end justify-end p-1 shadow-xs"
+                      className={`w-9 h-9 rounded-xl shrink-0 border flex items-end justify-end p-1 shadow-xs ${
+                        isClay ? 'border-white/80' : 'border-white/25'
+                      }`}
                       style={{ background: opt.previewBg }}
                     >
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/40"
+                        className="w-3.5 h-3.5 rounded-full border border-white/50"
                         style={{ background: opt.previewAccent }}
                       />
                     </div>
@@ -517,9 +523,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       isSelected
                         ? isDarkNeon
                           ? 'border-2 border-[#00F0FF] bg-[#00B8FF]/20 shadow-[0_0_16px_rgba(0,240,255,0.25)] -translate-y-0.5'
+                          : isClay
+                          ? 'border-[3px] border-white/85 bg-[#ADD8E6] shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)] -translate-y-0.5'
                           : 'border-2 border-[#168bff] bg-blue-50/70 shadow-[0_4px_14px_rgba(22,139,255,0.22)] ring-1 ring-[#168bff]/30 -translate-y-0.5'
                         : isDarkNeon
                         ? 'border border-[rgba(0,190,255,0.22)] bg-[#030817]/60 hover:border-[#00F0FF]/50'
+                        : isClay
+                        ? 'border-2 border-white/80 bg-white/60 hover:bg-white/80 shadow-2xs'
                         : 'border border-slate-200 bg-white hover:bg-slate-50/90 hover:border-slate-300 shadow-2xs'
                     }`}
                   >

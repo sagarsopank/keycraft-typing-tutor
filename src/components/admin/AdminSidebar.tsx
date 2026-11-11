@@ -26,7 +26,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   activeSection,
   onSelectSection
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
 
   return (
     <aside className="w-full lg:w-64 shrink-0">
@@ -43,20 +43,26 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 active
                   ? isDarkNeon
                     ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white shadow-[0_6px_18px_rgba(0,184,255,0.38)]'
+                    : isClay
+                    ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-2px_-2px_5px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.1)]'
                     : 'bg-gradient-to-r from-[#168bff] to-[#087bee] text-white shadow-[0_6px_16px_rgba(22,139,255,0.3)]'
                   : isDarkNeon
                   ? 'kc-text hover:bg-[#00B8FF]/12'
+                  : isClay
+                  ? 'kc-text hover:bg-[#ADD8E6]/50'
                   : 'kc-text hover:bg-blue-50/70'
               }`}
             >
               <Icon
-                className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'kc-accent-text'}`}
+                className={`w-4 h-4 shrink-0 ${
+                  active ? (isClay ? 'text-[#1F2937]' : 'text-white') : 'kc-accent-text'
+                }`}
               />
               <div>
                 <div className="text-xs font-bold leading-tight">{item.label}</div>
                 <div
                   className={`text-[10px] hidden lg:block mt-0.5 ${
-                    active ? 'text-sky-100' : 'kc-muted'
+                    active ? (isClay ? 'text-[#374151]' : 'text-sky-100') : 'kc-muted'
                   }`}
                 >
                   {item.desc}

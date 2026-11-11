@@ -31,7 +31,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
   onSelectWeakKeysDrill,
   onNavigateToPractice
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
   // Track completed lesson+level combinations from history
   const completedLevelKeys = new Set(
     practiceHistory
@@ -148,9 +148,13 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                                 isCurrentLesson
                                   ? isDarkNeon
                                     ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white'
+                                    : isClay
+                                    ? 'bg-[#FDBCB4] text-[#1F2937] border-2 border-white/75'
                                     : 'bg-[#087bee] text-white'
                                   : isDarkNeon
                                   ? 'bg-[#00B8FF]/18 text-[#00F0FF]'
+                                  : isClay
+                                  ? 'bg-[#ADD8E6] text-[#1F2937] border-2 border-white/75'
                                   : 'bg-[#eef4fb] text-[#087bee]'
                               }`}
                             >
@@ -160,6 +164,8 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                               className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                 isDarkNeon
                                   ? 'text-[#9FB2D0] bg-[#07132B] border border-[rgba(0,190,255,0.2)]'
+                                  : isClay
+                                  ? 'text-[#374151] bg-white/70 border-2 border-white/80'
                                   : 'text-[#476082] bg-slate-100'
                               }`}
                             >
@@ -171,6 +177,8 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                                 className={`w-5 h-5 rounded-full flex items-center justify-center border ${
                                   isDarkNeon
                                     ? 'bg-[#00E59B]/20 text-[#00E59B] border-[#00E59B]/45'
+                                    : isClay
+                                    ? 'bg-[#98FF98] text-[#065F46] border-2 border-white/80'
                                     : 'bg-emerald-100 text-emerald-600 border-emerald-200'
                                 }`}
                               >
@@ -192,10 +200,12 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectScreen(idx, isCurrentLesson ? currentLevelIdx : 0)}
-                          className={`px-3.5 py-2 rounded-2xl text-white text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition ${
+                          className={`px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition ${
                             isDarkNeon
-                              ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_16px_rgba(0,184,255,0.4)]'
-                              : 'bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8]'
+                              ? 'text-white bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_16px_rgba(0,184,255,0.4)]'
+                              : isClay
+                              ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_10px_rgba(0,0,0,0.12)]'
+                              : 'text-white bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8]'
                           }`}
                         >
                           <Play className="w-3 h-3 fill-current" />
@@ -228,13 +238,19 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                                   isActiveLevel
                                     ? isDarkNeon
                                       ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white border-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.5)]'
+                                      : isClay
+                                      ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/85 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_8px_rgba(0,0,0,0.12)]'
                                       : 'bg-[#087bee] text-white border-[#087bee] shadow-xs ring-2 ring-[#168bff]/30'
                                     : isDone
                                     ? isDarkNeon
                                       ? 'bg-[#00E59B]/20 text-[#00E59B] border-[#00E59B]/45 hover:bg-[#00E59B]/30'
+                                      : isClay
+                                      ? 'clay-pill-press bg-[#98FF98] text-[#065F46] border-2 border-white/80 hover:bg-[#B5EAD7]'
                                       : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                                     : isDarkNeon
                                     ? 'bg-[#07132B] text-[#9FB2D0] border-[rgba(0,190,255,0.22)] hover:border-[#00F0FF]/60 hover:text-white'
+                                    : isClay
+                                    ? 'clay-pill-press bg-[#FFFDFD] text-[#374151] border-2 border-white/80 hover:bg-[#ADD8E6]/75'
                                     : 'bg-slate-50 text-[#15345C] border-slate-200 hover:bg-[#dceeff] hover:border-[#93c5fd] hover:text-[#087bee]'
                                 }`}
                               >

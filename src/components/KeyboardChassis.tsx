@@ -5,7 +5,8 @@ import {
   KEYBOARD_ROWS,
   FINGER_ZONE_COLORS,
   FINGER_ZONE_COLORS_HIGH_CONTRAST,
-  FINGER_ZONE_COLORS_DARK_NEON
+  FINGER_ZONE_COLORS_DARK_NEON,
+  FINGER_ZONE_COLORS_CLAY
 } from '../data/keyboard';
 import { useTheme } from '../context/ThemeContext';
 import { HandsOverlay } from './HandsOverlay';
@@ -47,6 +48,7 @@ const KeyCap: React.FC<{
   highContrast: boolean;
   keyboardStyle: KeyboardStyle;
   isDarkNeon: boolean;
+  isClay: boolean;
   onKeyClick: (char: string, code: string) => void;
   onToggleVirtualShift: () => void;
   onConsumeVirtualShift: () => void;
@@ -61,6 +63,7 @@ const KeyCap: React.FC<{
   highContrast,
   keyboardStyle,
   isDarkNeon,
+  isClay,
   onKeyClick,
   onToggleVirtualShift,
   onConsumeVirtualShift,
@@ -101,7 +104,7 @@ const KeyCap: React.FC<{
     isVirtualShiftActive && (keyObj.id === 'ShiftLeft' || keyObj.id === 'ShiftRight');
 
   let styleClasses = '';
-  const roundedClass = keyboardStyle === 'classic' ? 'rounded-lg' : 'rounded-xl';
+  const roundedClass = isClay ? 'rounded-2xl' : keyboardStyle === 'classic' ? 'rounded-lg' : 'rounded-xl';
 
   if (isHighlighted || isShiftLatched) {
     if (highContrast) {
@@ -109,6 +112,9 @@ const KeyCap: React.FC<{
     } else if (isDarkNeon) {
       styleClasses =
         'bg-gradient-to-b from-[#00F0FF] via-[#00B8FF] to-[#087BFF] text-white border-t border-t-white/70 border-x border-x-[#00F0FF] border-b-2 border-b-[#0284c7] neon-key-active font-extrabold scale-[1.04] z-10';
+    } else if (isClay) {
+      styleClasses =
+        'bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/85 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.1),6px_6px_12px_rgba(0,0,0,0.16)] font-extrabold scale-[1.05] z-10';
     } else if (keyboardStyle === 'marble') {
       styleClasses = 'bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#1e40af] text-white border-b-2 border-b-[#1e3a8a] shadow-[0_2px_0_#172554,0_0_18px_rgba(37,99,235,0.6)] font-extrabold scale-[1.03] z-10';
     } else if (keyboardStyle === 'classic') {
@@ -120,6 +126,8 @@ const KeyCap: React.FC<{
   } else if (isPhysicallyPressed) {
     if (isDarkNeon && !highContrast) {
       styleClasses = `${fingerBgColor ? '' : 'bg-gradient-to-b from-[#173673] to-[#0B1E49]'} text-[#00F0FF] border border-[#00F0FF]/70 translate-y-[2px] shadow-[0_0_12px_rgba(0,240,255,0.45),inset_0_2px_4px_rgba(0,0,0,0.4)] font-bold`;
+    } else if (isClay && !highContrast) {
+      styleClasses = `${fingerBgColor ? '' : 'bg-[#FFD1DC]'} text-[#1F2937] border-[3px] border-white/80 scale-[0.96] shadow-[inset_3px_3px_6px_rgba(0,0,0,0.12),1px_1px_3px_rgba(0,0,0,0.08)] font-bold`;
     } else if (keyboardStyle === 'marble') {
       styleClasses = `${fingerBgColor ? '' : 'bg-[#cbd5e1]'} text-[#0f172a] border-[#94a3b8] translate-y-[1px] shadow-inner font-bold`;
     } else if (keyboardStyle === 'classic') {
@@ -144,6 +152,10 @@ const KeyCap: React.FC<{
           fingerBgColor ? '' : 'bg-gradient-to-b from-[#132B60]/95 via-[#0B1D46]/95 to-[#071333]/95 hover:from-[#183779] hover:to-[#0d2457]'
         } text-white border-t border-t-[#38bdf8]/35 border-x border-x-[rgba(0,190,255,0.25)] border-b-[2px] border-b-[#03091B] shadow-[0_3px_0_#030817,0_6px_12px_rgba(2,6,23,0.55),inset_0_1px_1px_rgba(186,230,253,0.16)]`;
       }
+    } else if (isClay && !highContrast) {
+      styleClasses = `${
+        fingerBgColor ? '' : 'bg-[#FFFDFD] hover:bg-[#F5EFFF]'
+      } text-[#374151] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.1)] clay-pill-press`;
     } else if (keyboardStyle === 'marble') {
       styleClasses = `${
         fingerBgColor ? '' : 'bg-gradient-to-b from-[#ffffff] via-[#f8fafc] to-[#e2e8f0]'
@@ -168,13 +180,19 @@ const KeyCap: React.FC<{
       aria-label={keyObj.ariaLabel || keyObj.label || keyObj.bottom || keyObj.id}
       aria-pressed={isHighlighted || isShiftLatched ? 'true' : undefined}
       style={fingerBgColor ? { backgroundColor: fingerBgColor } : undefined}
-      className={`relative shrink-0 h-[44px] ${keyObj.width} ${roundedClass} font-sans select-none transition-all duration-75 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#00F0FF] ${styleClasses}`}
+      className={`relative shrink-0 h-[44px] ${keyObj.width} ${roundedClass} font-sans select-none transition-all duration-150 flex items-center justify-center focus:outline-none focus-visible:ring-2 ${
+        isClay ? 'focus-visible:ring-[#6D28D9]' : 'focus-visible:ring-[#00F0FF]'
+      } ${styleClasses}`}
     >
       {/* Home row resting guide glow */}
       {isHomeRow && !isHighlighted && (
         <span
           className={`absolute -top-0.5 w-2 h-1 rounded-full blur-[1px] ${
-            isDarkNeon && !highContrast ? 'bg-[#FFD43B]/55' : 'bg-amber-400/40'
+            isDarkNeon && !highContrast
+              ? 'bg-[#FFD43B]/55'
+              : isClay && !highContrast
+              ? 'bg-[#EC4899]/55'
+              : 'bg-amber-400/40'
           }`}
           title="Home row resting anchor"
         />
@@ -189,6 +207,8 @@ const KeyCap: React.FC<{
                 ? isHighlighted
                   ? 'text-cyan-100'
                   : 'text-[#9FB2D0]'
+                : isClay && !highContrast
+                ? 'text-[#4B5563]'
                 : isHighlighted
                 ? 'text-blue-100'
                 : 'text-[#71839d]'
@@ -200,6 +220,8 @@ const KeyCap: React.FC<{
             className={
               isDarkNeon && !highContrast
                 ? 'text-white'
+                : isClay && !highContrast
+                ? 'text-[#1F2937]'
                 : isHighlighted
                 ? 'text-white'
                 : 'text-[#15345C]'
@@ -216,13 +238,23 @@ const KeyCap: React.FC<{
               capsLockOn
                 ? isDarkNeon
                   ? 'bg-[#00F0FF] shadow-[0_0_8px_rgba(0,240,255,0.95)]'
+                  : isClay
+                  ? 'bg-[#EC4899] shadow-[0_0_6px_rgba(236,72,153,0.75)]'
                   : 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.9)]'
                 : isDarkNeon && !highContrast
                 ? 'bg-[#00B8FF]/35 shadow-[0_0_6px_rgba(0,184,255,0.35)]'
                 : 'bg-slate-300'
             }`}
           />
-          <span className={isDarkNeon && !highContrast ? 'text-white' : 'text-[#15345C]'}>
+          <span
+            className={
+              isDarkNeon && !highContrast
+                ? 'text-white'
+                : isClay && !highContrast
+                ? 'text-[#374151]'
+                : 'text-[#15345C]'
+            }
+          >
             Caps Lock
           </span>
         </div>
@@ -245,9 +277,13 @@ const KeyCap: React.FC<{
         <span
           className={`absolute bottom-[5px] left-1/2 -translate-x-1/2 w-[12px] h-[2px] rounded-full ${
             isHighlighted
-              ? 'bg-white'
+              ? isClay
+                ? 'bg-[#1F2937]'
+                : 'bg-white'
               : isDarkNeon && !highContrast
               ? 'bg-[#00B8FF]/75'
+              : isClay && !highContrast
+              ? 'bg-[#6D28D9]/55'
               : 'bg-[#98a8bc]'
           }`}
         />
@@ -266,7 +302,7 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
   onKeyClick,
   onOpenSettings
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
   const [scale, setScale] = React.useState(1);
   const [isVirtualShiftActive, setIsVirtualShiftActive] = React.useState(false);
 
@@ -316,13 +352,19 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
           }}
           className="relative origin-top-left"
         >
-          {/* Chassis Outer Shell: Dark Neon, Glass, Marble, or Classic */}
+          {/* Chassis Outer Shell: Dark Neon, Clay, Glass, Marble, or Classic */}
           <div
-            className={`w-[744px] rounded-[36px] px-[16px] pt-[24px] pb-[18px] relative transition-all duration-200 ${
+            className={`w-[744px] rounded-[36px] ${
+              isClay && !settings.highContrast
+                ? 'px-[14px] pt-[24px] pb-[18px] bg-[#ADD8E6] border-[4px] border-white/60 shadow-[inset_-4px_-4px_8px_rgba(0,0,0,0.1),8px_8px_16px_rgba(0,0,0,0.15)]'
+                : 'px-[16px] pt-[24px] pb-[18px]'
+            } relative transition-all duration-200 ${
               settings.highContrast
                 ? 'bg-[#cbd5e1] border-2 border-[#64748b]'
                 : isDarkNeon
                 ? 'neon-keyboard-chassis'
+                : isClay
+                ? ''
                 : settings.keyboardStyle === 'marble'
                 ? 'bg-gradient-to-br from-[#f8fafc] via-[#edf2f7] to-[#e2e8f0] border-2 border-white/95 shadow-[0_20px_50px_rgba(15,23,42,0.14),inset_0_2px_4px_rgba(255,255,255,0.95)]'
                 : settings.keyboardStyle === 'classic'
@@ -335,10 +377,12 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className={`absolute top-[5px] right-[18px] inline-flex items-center gap-1 text-[11px] font-semibold underline underline-offset-2 transition z-30 focus:outline-none focus:ring-2 rounded px-1 ${
+                className={`absolute top-[5px] right-[18px] inline-flex items-center gap-1 text-[11px] font-semibold underline underline-offset-2 transition z-30 focus:outline-none focus-visible:ring-2 rounded px-1 ${
                   isDarkNeon
-                    ? 'text-[#9FB2D0] hover:text-[#00F0FF] focus:ring-[#00F0FF]'
-                    : 'text-[#475569] hover:text-[#087bee] focus:ring-[#168bff]'
+                    ? 'text-[#9FB2D0] hover:text-[#00F0FF] focus-visible:ring-[#00F0FF]'
+                    : isClay
+                    ? 'text-[#374151] hover:text-[#6D28D9] focus-visible:ring-[#6D28D9]'
+                    : 'text-[#475569] hover:text-[#087bee] focus-visible:ring-[#168bff]'
                 }`}
               >
                 <Settings className="w-3 h-3" />
@@ -362,6 +406,8 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
                           ? FINGER_ZONE_COLORS_HIGH_CONTRAST[keyObj.finger]
                           : isDarkNeon
                           ? FINGER_ZONE_COLORS_DARK_NEON[keyObj.finger]
+                          : isClay
+                          ? FINGER_ZONE_COLORS_CLAY[keyObj.finger]
                           : FINGER_ZONE_COLORS[keyObj.finger]
                         : undefined;
 
@@ -377,6 +423,7 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
                         highContrast={settings.highContrast}
                         keyboardStyle={settings.keyboardStyle}
                         isDarkNeon={isDarkNeon}
+                        isClay={isClay}
                         onKeyClick={onKeyClick}
                         onToggleVirtualShift={handleToggleVirtualShift}
                         onConsumeVirtualShift={handleConsumeVirtualShift}

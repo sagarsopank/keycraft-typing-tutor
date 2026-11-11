@@ -9,16 +9,18 @@ import {
   saveThemeToStorage
 } from './themeStorage';
 
-test('THEME_OPTIONS registers Dark Neon first followed by Glass Sky', () => {
-  assert.equal(THEME_OPTIONS.length, 2);
+test('THEME_OPTIONS registers Dark Neon first, Glass Sky second, and Soft Clay third', () => {
+  assert.equal(THEME_OPTIONS.length, 3);
   assert.equal(THEME_OPTIONS[0].id, 'dark-neon');
   assert.equal(THEME_OPTIONS[1].id, 'glass-light');
+  assert.equal(THEME_OPTIONS[2].id, 'claymorphism');
   assert.equal(DEFAULT_APP_THEME, 'dark-neon');
 });
 
 test('normalizeAppTheme validates known themes and falls back safely', () => {
   assert.equal(normalizeAppTheme('dark-neon'), 'dark-neon');
   assert.equal(normalizeAppTheme('glass-light'), 'glass-light');
+  assert.equal(normalizeAppTheme('claymorphism'), 'claymorphism');
   assert.equal(normalizeAppTheme('unknown-theme'), DEFAULT_APP_THEME);
   assert.equal(normalizeAppTheme(null), DEFAULT_APP_THEME);
   assert.equal(normalizeAppTheme(123), DEFAULT_APP_THEME);
@@ -37,6 +39,10 @@ test('getStoredTheme and saveThemeToStorage persist cleanly when localStorage ex
     saveThemeToStorage('glass-light');
     assert.equal(store.get(THEME_STORAGE_KEY), 'glass-light');
     assert.equal(getStoredTheme(), 'glass-light');
+
+    saveThemeToStorage('claymorphism');
+    assert.equal(store.get(THEME_STORAGE_KEY), 'claymorphism');
+    assert.equal(getStoredTheme(), 'claymorphism');
 
     store.set(THEME_STORAGE_KEY, 'corrupt-value');
     assert.equal(getStoredTheme(), 'dark-neon');

@@ -16,13 +16,21 @@ export const THEME_OPTIONS: ReadonlyArray<ThemeOption> = [
     id: 'glass-light',
     name: 'Glass Sky',
     subtitle: 'Bright frosted ice glass workspace',
-    badge: 'Classic',
+    badge: 'Theme 2',
     previewBg: '#EAF4FF',
     previewAccent: 'linear-gradient(135deg, #38bdf8 0%, #168bff 60%, #087bee 100%)'
+  },
+  {
+    id: 'claymorphism',
+    name: 'Soft Clay',
+    subtitle: 'Playful 3D pastel clay & puffy pills',
+    badge: 'Theme 3',
+    previewBg: '#F0E6FA',
+    previewAccent: 'linear-gradient(135deg, #FDBCB4 0%, #FFD1DC 55%, #EC4899 100%)'
   }
 ];
 
-const VALID_THEMES = new Set<AppTheme>(['dark-neon', 'glass-light']);
+const VALID_THEMES = new Set<AppTheme>(['dark-neon', 'glass-light', 'claymorphism']);
 
 export function normalizeAppTheme(value: unknown): AppTheme {
   if (typeof value === 'string' && VALID_THEMES.has(value as AppTheme)) {

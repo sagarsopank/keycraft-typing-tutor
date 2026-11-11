@@ -191,6 +191,20 @@ export const FINGER_ZONE_COLORS_DARK_NEON: Record<FingerId, string> = {
   R_PINKY: 'rgba(244, 63, 94, 0.24)'
 };
 
+// Soft pastel clay finger zone colors with high readability for dark legends
+export const FINGER_ZONE_COLORS_CLAY: Record<FingerId, string> = {
+  L_PINKY: '#FFD1DC',
+  L_RING: '#FDBCB4',
+  L_MIDDLE: '#FEF08A',
+  L_INDEX: '#98FF98',
+  L_THUMB: '#E6E6FA',
+  R_THUMB: '#E6E6FA',
+  R_INDEX: '#ADD8E6',
+  R_MIDDLE: '#DDD6FE',
+  R_RING: '#B5EAD7',
+  R_PINKY: '#FFD1DC'
+};
+
 // Skin tones palettes for diverse, realistic rendering
 export const SKIN_TONE_PALETTES: Record<
   HandSkinTone,

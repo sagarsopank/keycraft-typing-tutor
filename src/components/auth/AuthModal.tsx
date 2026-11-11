@@ -39,7 +39,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onAuthSuccess
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -182,25 +182,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       aria-modal="true"
       aria-labelledby="auth-modal-title"
       className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn select-text ${
-        isDarkNeon ? 'bg-[#030817]/80' : 'bg-slate-950/60'
+        isDarkNeon ? 'bg-[#030817]/80' : isClay ? 'bg-[#E6E6FA]/60' : 'bg-slate-950/60'
       }`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div className="w-full max-w-md rounded-[28px] kc-card-elevated backdrop-blur-xl border overflow-hidden">
-        {/* Top Navy Accent Banner */}
+        {/* Top Banner */}
         <div
-          className={`px-6 py-5 text-white flex items-start justify-between ${
+          className={`px-6 py-5 flex items-start justify-between ${
             isDarkNeon
-              ? 'bg-gradient-to-r from-[#07132B] via-[#0d224f] to-[#1a1850] border-b border-[rgba(0,190,255,0.22)]'
-              : 'bg-gradient-to-r from-[#071f3f] via-[#0c2d57] to-[#103b70]'
+              ? 'text-white bg-gradient-to-r from-[#07132B] via-[#0d224f] to-[#1a1850] border-b border-[rgba(0,190,255,0.22)]'
+              : isClay
+              ? 'text-[#1F2937] bg-[#FDBCB4] border-b-[4px] border-white/60'
+              : 'text-white bg-gradient-to-r from-[#071f3f] via-[#0c2d57] to-[#103b70]'
           }`}
         >
           <div>
             <div
               className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider mb-1 ${
-                isDarkNeon ? 'text-[#00F0FF]' : 'text-sky-300'
+                isDarkNeon ? 'text-[#00F0FF]' : isClay ? 'text-[#6D28D9]' : 'text-sky-300'
               }`}
             >
               <Cloud className="w-3.5 h-3.5" />
@@ -217,7 +219,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       ? 'Create Free Account'
                       : 'Reset Password'}
             </h2>
-            <p className="text-xs text-sky-100/80 mt-0.5">
+            <p className={`text-xs mt-0.5 ${isClay ? 'text-[#374151]' : 'text-sky-100/80'}`}>
               {mode === 'signup'
                 ? 'Save lessons, WPM history, and preferences across devices.'
                 : mode === 'forgot'
@@ -229,7 +231,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close authentication modal"
-            className="p-1.5 rounded-full text-sky-200 hover:text-white hover:bg-white/10 transition"
+            className={`p-1.5 rounded-full transition ${
+              isClay ? 'text-[#374151] hover:text-[#1F2937] hover:bg-white/50' : 'text-sky-200 hover:text-white hover:bg-white/10'
+            }`}
           >
             <X className="w-5 h-5" />
           </button>
@@ -494,7 +498,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-2.5 mt-1 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-[0_6px_18px_rgba(0,184,255,0.38)] hover:brightness-110 disabled:opacity-60 transition flex items-center justify-center gap-2"
+                  className={`w-full py-2.5 mt-1 rounded-xl text-xs font-bold disabled:opacity-60 transition flex items-center justify-center gap-2 ${
+                    isClay
+                      ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)]'
+                      : 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white shadow-[0_6px_18px_rgba(0,184,255,0.38)] hover:brightness-110'
+                  }`}
                 >
                   {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>

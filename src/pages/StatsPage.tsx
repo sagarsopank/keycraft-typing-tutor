@@ -35,7 +35,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
   onNavigateToPractice,
   onClearHistory
 }) => {
-  const { isDarkNeon } = useTheme();
+  const { isDarkNeon, isClay } = useTheme();
   const rating = getPerformanceRating(stats.wpm, stats.accuracy);
   const troubledKeysList = Object.entries(stats.troubledKeys).sort((a, b) => b[1] - a[1]);
 
@@ -188,33 +188,49 @@ export const StatsPage: React.FC<StatsPageProps> = ({
 
           {/* Gamified Level Card */}
           <div
-            className={`w-full lg:w-72 p-5 rounded-2xl text-white shadow-lg border shrink-0 ${
+            className={`w-full lg:w-72 p-5 rounded-2xl shadow-lg border shrink-0 ${
               isDarkNeon
-                ? 'bg-gradient-to-br from-[#07132B] via-[#0d2252] to-[#231954] border-[rgba(0,190,255,0.32)] shadow-[0_0_26px_rgba(0,184,255,0.18)]'
-                : 'bg-gradient-to-br from-[#0b2447] to-[#123b70] border-white/10'
+                ? 'text-white bg-gradient-to-br from-[#07132B] via-[#0d2252] to-[#231954] border-[rgba(0,190,255,0.32)] shadow-[0_0_26px_rgba(0,184,255,0.18)]'
+                : isClay
+                ? 'text-[#1F2937] bg-[#FDBCB4] border-[4px] border-white/75 shadow-[inset_-4px_-4px_8px_rgba(0,0,0,0.1),8px_8px_16px_rgba(0,0,0,0.14)]'
+                : 'text-white bg-gradient-to-br from-[#0b2447] to-[#123b70] border-white/10'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-amber-400" />
+                <Award className={`w-5 h-5 ${isClay ? 'text-[#B45309]' : 'text-amber-400'}`} />
                 <span className="font-extrabold text-base">Level {userLevel} Typist</span>
               </div>
-              <span className="text-amber-300 font-extrabold text-xs px-2 py-0.5 rounded-full bg-white/10">
+              <span
+                className={`font-extrabold text-xs px-2 py-0.5 rounded-full ${
+                  isClay ? 'bg-[#FFD1DC] text-[#831843] border border-white/70' : 'text-amber-300 bg-white/10'
+                }`}
+              >
                 {stats.xp} XP
               </span>
             </div>
-            <div className="text-xs text-sky-200 mb-2.5">
+            <div className={`text-xs mb-2.5 ${isClay ? 'text-[#374151] font-semibold' : 'text-sky-200'}`}>
               {100 - xpIntoCurrentLevel} XP until Level {userLevel + 1}
             </div>
-            <div className="w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-white/10">
-              <div
-                className="h-full bg-gradient-to-r from-amber-400 to-yellow-300 rounded-full transition-all duration-300"
-                style={{ width: `${currentLevelProgress}%` }}
-              />
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+            {isClay ? (
+              <div className="progress">
+                <span className="transition-all duration-300" style={{ width: `${currentLevelProgress}%` }} />
+              </div>
+            ) : (
+              <div className="w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-white/10">
+                <div
+                  className="h-full bg-gradient-to-r from-amber-400 to-yellow-300 rounded-full transition-all duration-300"
+                  style={{ width: `${currentLevelProgress}%` }}
+                />
+              </div>
+            )}
+            <div
+              className={`mt-3 pt-2.5 border-t flex items-center justify-between text-[11px] ${
+                isClay ? 'border-[#6D28D9]/15 text-[#374151]' : 'border-white/10 text-slate-300'
+              }`}
+            >
               <span>Rating:</span>
-              <span className="font-bold text-amber-300">{rating.title}</span>
+              <span className={`font-bold ${isClay ? 'text-[#6D28D9]' : 'text-amber-300'}`}>{rating.title}</span>
             </div>
           </div>
         </div>
@@ -225,10 +241,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         {/* Net Speed */}
         <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
-            <Zap className={`w-4 h-4 ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`} />
+            <Zap className={`w-4 h-4 ${isDarkNeon ? 'text-[#00F0FF]' : isClay ? 'text-[#6D28D9]' : 'text-[#087bee]'}`} />
             <span>Net Speed</span>
           </div>
-          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#087bee]'}`}>
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#00F0FF]' : isClay ? 'text-[#6D28D9]' : 'text-[#087bee]'}`}>
             {stats.wpm}
           </div>
           <div className="text-[11px] kc-muted mt-1 font-medium">
@@ -239,10 +255,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         {/* Accuracy */}
         <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
-            <Target className={`w-4 h-4 ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'}`} />
+            <Target className={`w-4 h-4 ${isDarkNeon ? 'text-[#00E59B]' : isClay ? 'text-[#047857]' : 'text-emerald-600'}`} />
             <span>Accuracy</span>
           </div>
-          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'}`}>
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#00E59B]' : isClay ? 'text-[#047857]' : 'text-emerald-600'}`}>
             {stats.accuracy}%
           </div>
           <div className="text-[11px] kc-muted mt-1 font-medium">
@@ -253,10 +269,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         {/* Best WPM */}
         <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
-            <TrendingUp className={`w-4 h-4 ${isDarkNeon ? 'text-[#c084fc]' : 'text-purple-600'}`} />
+            <TrendingUp className={`w-4 h-4 ${isDarkNeon ? 'text-[#c084fc]' : isClay ? 'text-[#BE185D]' : 'text-purple-600'}`} />
             <span>Best Speed</span>
           </div>
-          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#c084fc]' : 'text-purple-600'}`}>
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#c084fc]' : isClay ? 'text-[#BE185D]' : 'text-purple-600'}`}>
             {historyStats.bestWpm}
           </div>
           <div className="text-[11px] kc-muted mt-1 font-medium">Peak session WPM</div>
@@ -265,20 +281,22 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         {/* Max Streak */}
         <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
-            <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
+            <Flame className={`w-4 h-4 ${isClay ? 'text-[#B45309] fill-[#F59E0B]' : 'text-amber-400 fill-amber-400'}`} />
             <span>Max Streak</span>
           </div>
-          <div className="text-3xl font-extrabold text-amber-400 tracking-tight">{stats.maxStreak}</div>
+          <div className={`text-3xl font-extrabold tracking-tight ${isClay ? 'text-[#B45309]' : 'text-amber-400'}`}>
+            {stats.maxStreak}
+          </div>
           <div className="text-[11px] kc-muted mt-1 font-medium">Flawless keystrokes</div>
         </div>
 
         {/* Practice Time */}
         <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
-            <Clock className={`w-4 h-4 ${isDarkNeon ? 'text-[#60a5fa]' : 'text-indigo-500'}`} />
+            <Clock className={`w-4 h-4 ${isDarkNeon ? 'text-[#60a5fa]' : isClay ? 'text-[#1D4ED8]' : 'text-indigo-500'}`} />
             <span>Time Typed</span>
           </div>
-          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#60a5fa]' : 'text-indigo-600'}`}>
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#60a5fa]' : isClay ? 'text-[#1D4ED8]' : 'text-indigo-600'}`}>
             {stats.elapsedSeconds > 0 ? Math.max(1, Math.round(stats.elapsedSeconds)) : 0}s
           </div>
           <div className="text-[11px] kc-muted mt-1 font-medium">
@@ -289,10 +307,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         {/* Tests Taken */}
         <div className="p-4 rounded-2xl glass-card border flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold kc-muted mb-1">
-            <CheckCircle2 className={`w-4 h-4 ${isDarkNeon ? 'text-[#2dd4bf]' : 'text-teal-600'}`} />
+            <CheckCircle2 className={`w-4 h-4 ${isDarkNeon ? 'text-[#2dd4bf]' : isClay ? 'text-[#0F766E]' : 'text-teal-600'}`} />
             <span>Tests Taken</span>
           </div>
-          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#2dd4bf]' : 'text-teal-600'}`}>
+          <div className={`text-3xl font-extrabold tracking-tight ${isDarkNeon ? 'text-[#2dd4bf]' : isClay ? 'text-[#0F766E]' : 'text-teal-600'}`}>
             {historyStats.totalTests}
           </div>
           <div className="text-[11px] kc-muted mt-1 font-medium">Drills recorded</div>
@@ -313,6 +331,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                 className={`text-xs font-semibold px-3 py-1 rounded-full ${
                   isDarkNeon
                     ? 'text-[#00F0FF] bg-[#07132B] border border-[rgba(0,190,255,0.28)]'
+                    : isClay
+                    ? 'text-[#831843] bg-[#FFD1DC] border-2 border-white/75'
                     : 'text-[#71839d] bg-slate-100'
                 }`}
               >
@@ -329,6 +349,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
             className={`w-full rounded-2xl p-4 border relative overflow-hidden ${
               isDarkNeon
                 ? 'bg-[#07132B]/90 border-[rgba(0,190,255,0.22)]'
+                : isClay
+                ? 'kc-subpanel'
                 : 'bg-[#f8fbfe] border-blue-100/60'
             }`}
           >
@@ -340,8 +362,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                 >
                   <defs>
                     <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={isDarkNeon ? '#00F0FF' : '#168bff'} stopOpacity="0.35" />
-                      <stop offset="100%" stopColor={isDarkNeon ? '#00B8FF' : '#168bff'} stopOpacity="0.0" />
+                      <stop offset="0%" stopColor={isDarkNeon ? '#00F0FF' : isClay ? '#EC4899' : '#168bff'} stopOpacity="0.35" />
+                      <stop offset="100%" stopColor={isDarkNeon ? '#00B8FF' : isClay ? '#FFD1DC' : '#168bff'} stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
 
@@ -351,7 +373,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     y1={svgChartData.padding}
                     x2={svgChartData.width - svgChartData.padding}
                     y2={svgChartData.padding}
-                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.2)' : '#e2e8f0'}
+                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.2)' : isClay ? 'rgba(109, 40, 217, 0.16)' : '#e2e8f0'}
                     strokeDasharray="4 4"
                   />
                   <line
@@ -359,7 +381,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     y1={svgChartData.height / 2}
                     x2={svgChartData.width - svgChartData.padding}
                     y2={svgChartData.height / 2}
-                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.2)' : '#e2e8f0'}
+                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.2)' : isClay ? 'rgba(109, 40, 217, 0.16)' : '#e2e8f0'}
                     strokeDasharray="4 4"
                   />
                   <line
@@ -367,7 +389,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     y1={svgChartData.height - svgChartData.padding}
                     x2={svgChartData.width - svgChartData.padding}
                     y2={svgChartData.height - svgChartData.padding}
-                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.35)' : '#cbd5e1'}
+                    stroke={isDarkNeon ? 'rgba(0, 190, 255, 0.35)' : isClay ? 'rgba(109, 40, 217, 0.25)' : '#cbd5e1'}
                   />
 
                   {/* Gradient Area Fill */}
@@ -377,7 +399,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   <path
                     d={svgChartData.pathD}
                     fill="none"
-                    stroke={isDarkNeon ? '#00F0FF' : '#087bee'}
+                    stroke={isDarkNeon ? '#00F0FF' : isClay ? '#EC4899' : '#087bee'}
                     strokeWidth="3.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -391,7 +413,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                         cy={pt.y}
                         r="5"
                         fill={isDarkNeon ? '#07132B' : '#ffffff'}
-                        stroke={isDarkNeon ? '#00F0FF' : '#087bee'}
+                        stroke={isDarkNeon ? '#00F0FF' : isClay ? '#EC4899' : '#087bee'}
                         strokeWidth="3"
                         className="transition-all hover:scale-125"
                       />
@@ -401,7 +423,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                         y={pt.y - 9}
                         textAnchor="middle"
                         className={`text-[10px] font-extrabold ${
-                          isDarkNeon ? 'fill-white' : 'fill-[#08254B]'
+                          isDarkNeon ? 'fill-white' : isClay ? 'fill-[#1F2937]' : 'fill-[#08254B]'
                         }`}
                       >
                         {pt.wpm}
@@ -545,17 +567,25 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     day.isToday && day.hasActivity
                       ? isDarkNeon
                         ? 'bg-gradient-to-br from-[#00F0FF] to-[#087BFF] text-white shadow-[0_0_16px_rgba(0,240,255,0.45)]'
+                        : isClay
+                        ? 'bg-[#FDBCB4] text-[#1F2937] border-2 border-white/80 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08)]'
                         : 'bg-[#087bee] text-white shadow-md ring-2 ring-blue-300'
                       : day.hasActivity
                       ? isDarkNeon
                         ? 'bg-[#00B8FF]/20 text-[#00F0FF] border border-[#00F0FF]/40'
+                        : isClay
+                        ? 'bg-[#98FF98] text-[#065F46] border-2 border-white/80'
                         : 'bg-blue-50 text-[#087bee] border border-blue-200'
                       : day.isToday
                       ? isDarkNeon
                         ? 'bg-[#07132B] text-[#00F0FF] border border-[#00B8FF]/45'
+                        : isClay
+                        ? 'bg-[#ADD8E6] text-[#1F2937] border-2 border-white/80'
                         : 'bg-slate-100 text-[#087bee] border border-blue-200'
                       : isDarkNeon
                       ? 'bg-[#07132B]/80 text-[#64748b] border border-[rgba(0,190,255,0.14)]'
+                      : isClay
+                      ? 'bg-white/60 text-[#4B5563] border-2 border-white/75'
                       : 'bg-slate-100 text-slate-400'
                   }`}
                 >
