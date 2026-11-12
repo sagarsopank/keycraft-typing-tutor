@@ -11,7 +11,6 @@ import {
   Activity
 } from 'lucide-react';
 import { AdminOverviewData, DateRangePreset } from '../../services/adminService';
-import { useTheme } from '../../context/ThemeContext';
 
 interface AdminOverviewProps {
   data: AdminOverviewData | null;
@@ -52,7 +51,7 @@ export const AdminDateRangeControls: React.FC<{
   onRefresh,
   isLoading
 }) => {
-  const { isDarkNeon } = useTheme();
+  
   const presets: Array<{ id: DateRangePreset; label: string }> = [
     { id: 'today', label: 'Today' },
     { id: '7d', label: '7 Days' },
@@ -72,9 +71,7 @@ export const AdminDateRangeControls: React.FC<{
             onClick={() => onChangePreset(p.id)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
               preset === p.id
-                ? isDarkNeon
-                  ? 'bg-[#00B8FF] text-slate-950 shadow-[0_0_12px_rgba(0,184,255,0.45)]'
-                  : 'bg-[#087bee] text-white shadow-xs'
+                ? 'kc-action-accent bg-[#087bee] text-white shadow-xs'
                 : 'kc-subpanel border kc-text hover:opacity-85'
             }`}
           >
@@ -125,7 +122,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
   onChangeCustomRange,
   onRefresh
 }) => {
-  const { isDarkNeon } = useTheme();
+  
   const trends = data?.dailyTrends ?? [];
   const maxVisitors = Math.max(1, ...trends.map((d) => Math.max(d.uniqueVisitors, d.visitSessions)));
   const maxActivity = Math.max(
@@ -148,9 +145,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       {error && (
         <div
           className={`p-4 rounded-2xl border text-xs font-semibold ${
-            isDarkNeon
-              ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
-              : 'bg-rose-50 border-rose-200 text-rose-700'
+            'kc-status-danger kc-color-danger bg-rose-50 border-rose-200 text-rose-700'
           }`}
         >
           {error}
@@ -187,7 +182,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
             <div className="p-5 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center justify-between text-xs font-bold kc-muted mb-2">
                 <span>Site Visits (Range)</span>
-                <Eye className="w-4 h-4 text-sky-400" />
+                <Eye className="kc-color-accent w-4 h-4 text-sky-400" />
               </div>
               <div className="text-3xl font-extrabold kc-accent-text">
                 {data.websiteAnalytics.totalVisits}
@@ -201,17 +196,17 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
             <div className="p-5 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center justify-between text-xs font-bold kc-muted mb-2">
                 <span>Active Time & Live</span>
-                <Clock className="w-4 h-4 text-indigo-400" />
+                <Clock className="kc-color-play w-4 h-4 text-indigo-400" />
               </div>
               <div
                 className={`text-3xl font-extrabold ${
-                  isDarkNeon ? 'text-indigo-300' : 'text-indigo-600'
+                  'kc-color-play text-indigo-600'
                 }`}
               >
                 {formatAdminDuration(data.websiteAnalytics.avgActiveSeconds)}
               </div>
               <div className="text-[11px] kc-muted mt-2 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-emerald-400" />
+                <Activity className="kc-color-success w-3.5 h-3.5 text-emerald-400" />
                 <span>{data.websiteAnalytics.activeSessions} active sessions now</span>
               </div>
             </div>
@@ -219,11 +214,11 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
             <div className="p-5 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center justify-between text-xs font-bold kc-muted mb-2">
                 <span>Cloud Practice</span>
-                <Keyboard className="w-4 h-4 text-emerald-400" />
+                <Keyboard className="kc-color-success w-4 h-4 text-emerald-400" />
               </div>
               <div
                 className={`text-3xl font-extrabold ${
-                  isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                  'kc-color-success text-emerald-600'
                 }`}
               >
                 {data.practiceAnalytics.totalPracticeSessions}
@@ -258,11 +253,12 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 <div className="kc-subpanel rounded-2xl p-3 border">
                   <svg viewBox="0 0 600 180" className="w-full h-44">
                     <line
+                      className="kc-admin-chart-grid"
                       x1="0"
                       y1="155"
                       x2="600"
                       y2="155"
-                      stroke={isDarkNeon ? 'rgba(0,190,255,0.28)' : '#cbd5e1'}
+                      stroke={'#cbd5e1'}
                       strokeWidth="1"
                     />
                     {trends.map((d, i) => {
@@ -277,20 +273,22 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                             {`${d.date}: ${d.visitSessions} visits, ${d.uniqueVisitors} unique visitors, ${d.pageViews} page views`}
                           </title>
                           <rect
+                            className="kc-admin-chart-visits"
                             x={x}
                             y={155 - hVisits}
                             width={barW}
                             height={Math.max(1, hVisits)}
                             rx="3"
-                            fill={isDarkNeon ? 'rgba(0, 184, 255, 0.35)' : '#93c5fd'}
+                            fill={'#93c5fd'}
                           />
                           <rect
+                            className="kc-admin-chart-unique"
                             x={x}
                             y={155 - hUnique}
                             width={barW}
                             height={Math.max(1, hUnique)}
                             rx="3"
-                            fill={isDarkNeon ? '#00F0FF' : '#087bee'}
+                            fill={'#087bee'}
                           />
                         </g>
                       );
@@ -313,10 +311,10 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                     Daily Practice Sessions & Signups
                   </h3>
                   <p className="text-[11px] kc-muted">
-                    Teal = practice sessions, Purple/Indigo = new signups
+                    Practice sessions and new signups for each day
                   </p>
                 </div>
-                <Award className="w-4 h-4 text-emerald-400" />
+                <Award className="kc-color-success w-4 h-4 text-emerald-400" />
               </div>
 
               {trends.length === 0 ? (
@@ -327,11 +325,12 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 <div className="kc-subpanel rounded-2xl p-3 border">
                   <svg viewBox="0 0 600 180" className="w-full h-44">
                     <line
+                      className="kc-admin-chart-grid"
                       x1="0"
                       y1="155"
                       x2="600"
                       y2="155"
-                      stroke={isDarkNeon ? 'rgba(0,190,255,0.28)' : '#cbd5e1'}
+                      stroke={'#cbd5e1'}
                       strokeWidth="1"
                     />
                     {trends.map((d, i) => {
@@ -346,20 +345,22 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                             {`${d.date}: ${d.practiceSessions} practice sessions, ${d.newRegistrations} signups`}
                           </title>
                           <rect
+                            className="kc-admin-chart-practice"
                             x={x}
                             y={155 - hPractice}
                             width={halfW}
                             height={Math.max(1, hPractice)}
                             rx="2"
-                            fill={isDarkNeon ? '#00E59B' : '#10b981'}
+                            fill={'#10b981'}
                           />
                           <rect
+                            className="kc-admin-chart-registration"
                             x={x + halfW + 1}
                             y={155 - hReg}
                             width={halfW}
                             height={Math.max(1, hReg)}
                             rx="2"
-                            fill={isDarkNeon ? '#8B35FF' : '#6366f1'}
+                            fill={'#6366f1'}
                           />
                         </g>
                       );

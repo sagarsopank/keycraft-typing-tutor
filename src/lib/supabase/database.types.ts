@@ -148,6 +148,7 @@ export type Database = {
           analytics_opt_out: boolean;
           color_coded_keys: boolean;
           dyslexic_font: boolean;
+          font_family: string;
           font_size: string;
           hand_opacity: number;
           high_contrast: boolean;
@@ -167,6 +168,7 @@ export type Database = {
           analytics_opt_out?: boolean;
           color_coded_keys?: boolean;
           dyslexic_font?: boolean;
+          font_family?: string;
           font_size?: string;
           hand_opacity?: number;
           high_contrast?: boolean;
@@ -186,6 +188,7 @@ export type Database = {
           analytics_opt_out?: boolean;
           color_coded_keys?: boolean;
           dyslexic_font?: boolean;
+          font_family?: string;
           font_size?: string;
           hand_opacity?: number;
           high_contrast?: boolean;

@@ -6,6 +6,7 @@ import {
   mergeSessions,
   recordAndSyncSessionForUser,
   resolveSettingsConflict,
+  saveAndSyncSettingsForUser,
   syncOnAuthenticatedSession,
   toDbSettingsRow,
   SyncTransport
@@ -13,11 +14,14 @@ import {
 import {
   GUEST_SESSIONS_KEY,
   getUserSessionsCache,
-  getPendingSyncQueue
+  getPendingSyncQueue,
+  getPendingSettingsSync,
+  getUserSettingsCache
 } from '../utils/cloudStorageCache';
 import { DEFAULT_SETTINGS } from '../utils/settingsStorage';
 import { PracticeSession } from '../types';
 import type { Database } from '../lib/supabase/database.types';
+import { setAnalyticsOptOut } from './analyticsService';
 
 type DbPracticeRow = Database['public']['Tables']['practice_sessions']['Row'];
 type DbSettingsRow = Database['public']['Tables']['user_settings']['Row'];
@@ -76,10 +80,11 @@ function createMockTransport(options?: { failNextUpload?: boolean }) {
       }
       return { error: null };
     },
-    async fetchPracticeSessions(userId, limit) {
+    async fetchPracticeSessions(userId, limit, offset = 0) {
       const rows = Array.from(cloudSessions.values())
         .filter((r) => r.user_id === userId)
-        .slice(0, limit);
+        .sort((a, b) => Date.parse(b.completed_at) - Date.parse(a.completed_at))
+        .slice(offset, offset + limit);
       return { rows, error: null };
     },
     async upsertUserSettings(row) {
@@ -95,6 +100,7 @@ function createMockTransport(options?: { failNextUpload?: boolean }) {
         stop_on_error: row.stop_on_error ?? true,
         show_live_hud: row.show_live_hud ?? false,
         font_size: row.font_size ?? 'extralarge',
+        font_family: row.font_family ?? 'default',
         high_contrast: row.high_contrast ?? false,
         dyslexic_font: row.dyslexic_font ?? false,
         show_finger_guide_line: row.show_finger_guide_line ?? false,
@@ -177,6 +183,137 @@ test('syncOnAuthenticatedSession uploads genuine guest sessions, strictly exclud
   });
   assert.equal(res2.sessions.length, 0);
   assert.equal(mock.cloudSessions.size, 2);
+});
+
+test('offline settings keep their account privacy preference when another user changes the device preference', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  setAnalyticsOptOut(true);
+  await saveAndSyncSettingsForUser({ transport: mock.transport, userId: 'private-user', settings: DEFAULT_SETTINGS, isOnline: false });
+  setAnalyticsOptOut(false);
+  await flushPendingSyncForUser({ transport: mock.transport, userId: 'private-user', isOnline: true });
+  assert.equal(mock.cloudSettings.get('private-user')?.analytics_opt_out, true);
+});
+
+test('501 offline completions survive reload, upload in full, and retain lifetime XP on a fresh device', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  for (let i = 0; i < 501; i++) {
+    await recordAndSyncSessionForUser({ transport: mock.transport, userId: 'bulk-user',
+      session: makeSession({ id: `bulk-${i}`, xpEarned: 10, timestamp: 1700000000000 + i }), isOnline: false });
+  }
+  assert.equal(getPendingSyncQueue('bulk-user').length, 501);
+  const flushed = await flushPendingSyncForUser({ transport: mock.transport, userId: 'bulk-user', isOnline: true });
+  assert.equal(flushed.flushedSessions, 501);
+  assert.equal(flushed.pendingCount, 0);
+  // New browser storage must reconstruct the entire total, not just 500 rows.
+  installMemoryStorages();
+  const restored = await syncOnAuthenticatedSession({ transport: mock.transport, userId: 'bulk-user', isOnline: true });
+  assert.equal(restored.sessions.length, 501);
+  assert.equal(calculateCumulativeXp(restored.sessions), 5260);
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => { resolve = done; });
+  return { promise, resolve };
+}
+
+test('a stale cloud snapshot does not hide a practice session completed during fetch', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  const started = deferred<void>();
+  const release = deferred<void>();
+  const transport: SyncTransport = { ...mock.transport, async fetchPracticeSessions(userId, limit, offset) {
+    const snapshot = await mock.transport.fetchPracticeSessions(userId, limit, offset);
+    started.resolve();
+    await release.promise;
+    return snapshot;
+  }};
+  const inFlight = syncOnAuthenticatedSession({ transport, userId: 'racing-user', isOnline: true });
+  await started.promise;
+  await recordAndSyncSessionForUser({ transport, userId: 'racing-user', session: makeSession(), isOnline: true });
+  release.resolve();
+  const result = await inFlight;
+  assert.equal(result.sessions.length, 1);
+  assert.equal(getUserSessionsCache('racing-user').length, 1);
+});
+
+test('acknowledging an old settings upload retains the newer offline revision for retry', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  const started = deferred<void>();
+  const release = deferred<void>();
+  const transport: SyncTransport = { ...mock.transport, async upsertUserSettings(row) {
+    started.resolve(); await release.promise;
+    return mock.transport.upsertUserSettings(row);
+  }};
+  await saveAndSyncSettingsForUser({ transport, userId: 'settings-user', settings: { ...DEFAULT_SETTINGS, soundVolume: 0.2 }, isOnline: false, updatedAt: 1000 });
+  const flushing = flushPendingSyncForUser({ transport, userId: 'settings-user', isOnline: true });
+  await started.promise;
+  await saveAndSyncSettingsForUser({ transport, userId: 'settings-user', settings: { ...DEFAULT_SETTINGS, soundVolume: 0.8 }, isOnline: false, updatedAt: 2000 });
+  release.resolve();
+  await flushing;
+  assert.equal(getPendingSettingsSync('settings-user')?.settings.soundVolume, 0.8);
+  assert.equal(getUserSettingsCache('settings-user')?.settings.soundVolume, 0.8);
+  await flushPendingSyncForUser({ transport, userId: 'settings-user', isOnline: true });
+  assert.equal(getPendingSettingsSync('settings-user'), null);
+  assert.equal(mock.cloudSettings.get('settings-user')?.sound_volume, 0.8);
+});
+
+test('online settings uploads run in account order and finish with the newest edit', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  const started = deferred<void>();
+  const release = deferred<void>();
+  const writes: number[] = [];
+  const transport: SyncTransport = { ...mock.transport, async upsertUserSettings(row) {
+    writes.push(row.sound_volume!);
+    if (writes.length === 1) { started.resolve(); await release.promise; }
+    return mock.transport.upsertUserSettings(row);
+  }};
+  const first = saveAndSyncSettingsForUser({ transport, userId: 'ordered-user', settings: { ...DEFAULT_SETTINGS, soundVolume: 0.2 }, isOnline: true, updatedAt: 1000 });
+  await started.promise;
+  const second = saveAndSyncSettingsForUser({ transport, userId: 'ordered-user', settings: { ...DEFAULT_SETTINGS, soundVolume: 0.8 }, isOnline: true, updatedAt: 2000 });
+  assert.deepEqual(writes, [0.2]);
+  release.resolve();
+  await Promise.all([first, second]);
+  assert.deepEqual(writes, [0.2, 0.8]);
+  assert.equal(mock.cloudSettings.get('ordered-user')?.sound_volume, 0.8);
+  assert.equal(getPendingSettingsSync('ordered-user'), null);
+});
+
+test('settings edited during a cloud read are not replaced by the older response', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  await mock.transport.upsertUserSettings(toDbSettingsRow('settings-race', { ...DEFAULT_SETTINGS, soundVolume: 0.2 }, 9000));
+  const started = deferred<void>();
+  const release = deferred<void>();
+  const transport: SyncTransport = { ...mock.transport, async fetchUserSettings(uid) {
+    const snapshot = await mock.transport.fetchUserSettings(uid);
+    started.resolve(); await release.promise;
+    return snapshot;
+  }};
+  const syncing = syncOnAuthenticatedSession({ transport, userId: 'settings-race', isOnline: true });
+  await started.promise;
+  // Even with clock skew, this unacknowledged edit happened after sync started.
+  await saveAndSyncSettingsForUser({ transport, userId: 'settings-race', settings: { ...DEFAULT_SETTINGS, soundVolume: 0.8 }, isOnline: false, updatedAt: 2000 });
+  release.resolve();
+  const result = await syncing;
+  assert.equal(result.settings?.soundVolume, 0.8);
+  assert.equal(mock.cloudSettings.get('settings-race')?.sound_volume, 0.8);
+});
+
+test('a failed durable queue write is reported instead of uploading and silently discarding the result', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  const originalSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = (key, value) => {
+    if (key.startsWith('keycraft_pending_sync_')) throw new Error('Storage quota exceeded');
+    originalSet(key, value);
+  };
+  await assert.rejects(recordAndSyncSessionForUser({ transport: mock.transport, userId: 'quota-user', session: makeSession(), isOnline: true }), /quota/);
+  assert.equal(mock.cloudSessions.size, 0);
 });
 
 test('multi-account localStorage cache isolation keeps Account A and Account B completely separate', async () => {
@@ -264,9 +401,14 @@ test('settings conflict resolution picks newest updatedAt and clamps hand_opacit
   assert.equal(localWins.winner, 'local');
   assert.equal(localWins.settings?.keyboardStyle, 'classic');
 
-  // Verify DB constraint compliance (hand_opacity >= 0.20)
-  const dbRow = toDbSettingsRow('user-1', { ...DEFAULT_SETTINGS, handOpacity: 0.15 });
+  // Verify DB constraint compliance (hand_opacity >= 0.20 & font_family round-trip)
+  const dbRow = toDbSettingsRow('user-1', {
+    ...DEFAULT_SETTINGS,
+    handOpacity: 0.15,
+    fontFamily: 'ubuntu-mono'
+  });
   assert.equal(dbRow.hand_opacity, 0.2);
+  assert.equal(dbRow.font_family, 'ubuntu-mono');
 
   // Verify mergeSessions removes duplicates and filters seed-*
   const merged = mergeSessions(
@@ -275,4 +417,52 @@ test('settings conflict resolution picks newest updatedAt and clamps hand_opacit
   );
   assert.equal(merged.length, 1);
   assert.equal(merged[0].id, 'sess-dup');
+});
+
+test('syncOnAuthenticatedSession propagates cloud analyticsOptOut and preserves char/keystroke counts', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+
+  await mock.transport.upsertUserSettings({
+    user_id: 'user-optout',
+    show_hands: true,
+    hand_opacity: 0.72,
+    skin_tone: 'medium-light',
+    sound_enabled: true,
+    sound_volume: 0.6,
+    sound_profile: 'tactile',
+    color_coded_keys: false,
+    stop_on_error: true,
+    show_live_hud: false,
+    font_size: 'extralarge',
+    font_family: 'comfortaa',
+    high_contrast: false,
+    dyslexic_font: false,
+    keyboard_style: 'glass',
+    analytics_opt_out: true,
+    updated_at: new Date(Date.now() + 60000).toISOString()
+  });
+
+  await recordAndSyncSessionForUser({
+    transport: mock.transport,
+    userId: 'user-optout',
+    session: makeSession({
+      id: 'sess-chars-1',
+      correctChars: 185,
+      totalKeystrokes: 190
+    }),
+    isOnline: true
+  });
+
+  const synced = await syncOnAuthenticatedSession({
+    transport: mock.transport,
+    userId: 'user-optout',
+    isOnline: true
+  });
+
+  assert.equal(synced.analyticsOptOut, true);
+  assert.equal(synced.settings?.fontFamily, 'comfortaa');
+  assert.equal(synced.sessions.length, 1);
+  assert.equal(synced.sessions[0].correctChars, 185);
+  assert.equal(synced.sessions[0].totalKeystrokes, 190);
 });

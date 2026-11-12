@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 function readSupabaseUrl(): string {
@@ -52,16 +52,85 @@ export const isSupabaseConfigured = Boolean(
     !SUPABASE_URL.includes('your-project')
 );
 
-export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
-  ? createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: {
-        flowType: 'pkce',
-        detectSessionInUrl: true,
-        persistSession: true,
-        autoRefreshToken: true
+let loadedClient: SupabaseClient<Database> | null = null;
+let clientPromise: Promise<SupabaseClient<Database> | null> | null = null;
+const loadedListeners = new Set<(client: SupabaseClient<Database>) => void>();
+
+/**
+ * Check if browser storage already holds a persisted Supabase auth session key
+ * so returning users boot cloud auth automatically without penalizing guest loads.
+ */
+export function hasStoredSupabaseSessionHint(): boolean {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^sb-.*-auth-token$/i.test(k)) {
+        const val = localStorage.getItem(k);
+        if (val && val.length > 20) {
+          return true;
+        }
       }
-    })
-  : null;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return false;
+}
+
+export function getLoadedSupabaseClient(): SupabaseClient<Database> | null {
+  return loadedClient;
+}
+
+export function onSupabaseClientLoaded(
+  listener: (client: SupabaseClient<Database>) => void
+): () => void {
+  if (loadedClient) {
+    listener(loadedClient);
+  }
+  loadedListeners.add(listener);
+  return () => {
+    loadedListeners.delete(listener);
+  };
+}
+
+/**
+ * Lazily import and initialize the Supabase JS client only when needed
+ * (returning signed-in sessions, auth callbacks, or explicit sign-in actions).
+ */
+export async function getSupabaseClient(): Promise<SupabaseClient<Database> | null> {
+  if (!isSupabaseConfigured) return null;
+  if (loadedClient) return loadedClient;
+
+  if (!clientPromise) {
+    clientPromise = import('@supabase/supabase-js')
+      .then(({ createClient }) => {
+        const client = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: {
+            flowType: 'pkce',
+            detectSessionInUrl: true,
+            persistSession: true,
+            autoRefreshToken: true
+          }
+        });
+        loadedClient = client;
+        for (const listener of loadedListeners) {
+          try {
+            listener(client);
+          } catch {
+            // Ignore listener failure
+          }
+        }
+        return client;
+      })
+      .catch(() => {
+        clientPromise = null;
+        return null;
+      });
+  }
+
+  return clientPromise;
+}
 
 export function getAuthRedirectUrl(hash?: string): string | undefined {
   if (typeof window === 'undefined') return undefined;

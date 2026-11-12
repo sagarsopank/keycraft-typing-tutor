@@ -5,6 +5,7 @@ import {
   KeyboardStyle,
   SoundProfile
 } from '../types';
+import { normalizeFontFamily } from './fontRegistry';
 
 const SETTINGS_STORAGE_KEY = 'typing_tutor_settings_v1';
 
@@ -19,9 +20,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   stopOnError: true,
   showLiveHud: false,
   fontSize: 'extralarge',
+  fontFamily: 'raleway',
   highContrast: false,
   dyslexicFont: false,
-  showFingerGuideLine: false,
   keyboardStyle: 'glass'
 };
 
@@ -74,7 +75,7 @@ export function getStoredSettings(): AppSettings {
         ? (obj.skinTone as HandSkinTone)
         : DEFAULT_SETTINGS.skinTone,
       soundEnabled: typeof obj.soundEnabled === 'boolean' ? obj.soundEnabled : DEFAULT_SETTINGS.soundEnabled,
-      soundVolume: clampNumber(obj.soundVolume, 0.1, 1.0, DEFAULT_SETTINGS.soundVolume),
+      soundVolume: clampNumber(obj.soundVolume, 0, 1.0, DEFAULT_SETTINGS.soundVolume),
       soundProfile: VALID_SOUND_PROFILES.has(obj.soundProfile as SoundProfile)
         ? (obj.soundProfile as SoundProfile)
         : DEFAULT_SETTINGS.soundProfile,
@@ -85,14 +86,11 @@ export function getStoredSettings(): AppSettings {
       fontSize: VALID_FONT_SIZES.has(obj.fontSize as FontSizePreference)
         ? (obj.fontSize as FontSizePreference)
         : DEFAULT_SETTINGS.fontSize,
+      fontFamily: normalizeFontFamily(obj.fontFamily),
       highContrast:
         typeof obj.highContrast === 'boolean' ? obj.highContrast : DEFAULT_SETTINGS.highContrast,
       dyslexicFont:
         typeof obj.dyslexicFont === 'boolean' ? obj.dyslexicFont : DEFAULT_SETTINGS.dyslexicFont,
-      showFingerGuideLine:
-        typeof obj.showFingerGuideLine === 'boolean'
-          ? obj.showFingerGuideLine
-          : DEFAULT_SETTINGS.showFingerGuideLine,
       keyboardStyle: VALID_KEYBOARD_STYLES.has(obj.keyboardStyle as KeyboardStyle)
         ? (obj.keyboardStyle as KeyboardStyle)
         : DEFAULT_SETTINGS.keyboardStyle

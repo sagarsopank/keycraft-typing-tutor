@@ -6,9 +6,10 @@ import {
   Play,
   Sparkles
 } from 'lucide-react';
-import { CurriculumSection, Lesson, PracticeSession } from '../types';
+import { CompletedLevelRecord, CurriculumSection, Lesson, PracticeSession } from '../types';
 import { CURRICULUM_SECTIONS } from '../data/lessons';
 import { useTheme } from '../context/ThemeContext';
+import { getLevelProgressKey, PASSING_ACCURACY_THRESHOLD } from '../utils/progressStorage';
 
 interface LessonsPageProps {
   lessons: Lesson[];
@@ -16,6 +17,7 @@ interface LessonsPageProps {
   currentLevelIdx: number;
   troubledKeys?: Record<string, number>;
   practiceHistory?: PracticeSession[];
+  completedLevels?: Record<string, CompletedLevelRecord>;
   onSelectScreen: (lessonIdx: number, levelIdx?: number) => void;
   onSelectWeakKeysDrill?: () => void;
   onNavigateToPractice: () => void;
@@ -27,18 +29,24 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
   currentLevelIdx,
   troubledKeys = {},
   practiceHistory = [],
+  completedLevels = {},
   onSelectScreen,
   onSelectWeakKeysDrill,
   onNavigateToPractice
 }) => {
-  const { isDarkNeon, isClay } = useTheme();
-  // Track completed lesson+level combinations from history
-  const completedLevelKeys = new Set(
+  const { isClay } = useTheme();
+  // Persistent level pass tracking (>= 80% accuracy), combined with legacy history entries
+  const completedLevelKeys = new Set<string>(Object.keys(completedLevels));
+  for (const s of practiceHistory) {
+    if (typeof s.levelNumber === 'number' && s.accuracy >= PASSING_ACCURACY_THRESHOLD) {
+      completedLevelKeys.add(getLevelProgressKey(s.lessonId, s.levelNumber));
+    }
+  }
+  const completedLessonIds = new Set(
     practiceHistory
-      .filter((s) => typeof s.levelNumber === 'number')
-      .map((s) => `${s.lessonId}-${s.levelNumber}`)
+      .filter((s) => s.accuracy >= PASSING_ACCURACY_THRESHOLD)
+      .map((s) => s.lessonId)
   );
-  const completedLessonIds = new Set(practiceHistory.map((s) => s.lessonId));
 
   const sectionsToRender: CurriculumSection[] = lessons.some(
     (l) => l.section === 'Custom Drills'
@@ -49,7 +57,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
   const hasTroubledKeys = Object.keys(troubledKeys).length > 0;
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 py-6 pb-24 select-none animate-fadeIn">
+    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 py-6 pb-24 animate-fadeIn">
       {/* Top Navigation & Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <button
@@ -66,7 +74,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
             <button
               type="button"
               onClick={onSelectWeakKeysDrill}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs font-bold shadow-sm transition"
+              className="kc-lesson-weak-drill inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-sm transition"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Practice Weak Keys</span>
@@ -82,11 +90,30 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                 Learn the Keys 1
               </h1>
               <p className="text-xs kc-muted font-medium">
-                {lessons.filter((l) => l.id !== 999).length} Lessons • 10 Levels Each • 90s+ Per Level
+                {lessons.filter((l) => l.id !== 999).length} Lessons • 10 Levels Each • 5-Step Loop
               </p>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* 5-Step Pedagogical Loop Strip */}
+      <div
+        aria-label="5-step lesson mastery system"
+        className="mb-7 p-3 rounded-2xl glass-card border grid grid-cols-2 sm:grid-cols-5 gap-2"
+      >
+        {[
+          { step: '1. Learn', desc: 'Finger guide & bumps' },
+          { step: '2. Review', desc: 'Repeat new keys only' },
+          { step: '3. Practice', desc: 'Mix with earlier keys' },
+          { step: '4. Play', desc: 'Falling letters game' },
+          { step: '5. Section Review', desc: 'Random covered check' }
+        ].map((item) => (
+          <div key={item.step} className="px-2.5 py-1.5 rounded-xl kc-subpanel border">
+            <div className="text-[11px] font-extrabold kc-accent-text">{item.step}</div>
+            <div className="text-[10.5px] font-medium kc-muted truncate">{item.desc}</div>
+          </div>
+        ))}
       </div>
 
       {/* Grouped Sections: Starting Out, Reaching Out, The Home Stretch */}
@@ -102,10 +129,10 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
             <section key={sectionName} aria-label={sectionName}>
               <div className="flex items-center gap-3 mb-4">
                 <span
-                  className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${
-                    isDarkNeon
-                      ? 'bg-gradient-to-r from-[#00B8FF] to-[#8B35FF] text-white shadow-[0_0_12px_rgba(0,184,255,0.35)]'
-                      : 'bg-[#08254B] text-white'
+                  className={`kc-lesson-unit text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                    (isClay
+                      ? 'bg-[#FDBCB4] text-[#5B21B6] border-2 border-white/80 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.06)]'
+                      : 'bg-[#08254B] text-white')
                   }`}
                 >
                   {sectionName === 'Custom Drills' ? 'Custom' : `Unit ${sIdx + 1}`}
@@ -114,11 +141,13 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                   {sectionName}
                 </h2>
                 <div
-                  className={`flex-1 h-px ${isDarkNeon ? 'bg-[#00B8FF]/25' : 'bg-blue-200/60'}`}
+                  className={`kc-lesson-rule flex-1 h-px ${
+                    (isClay ? 'bg-[#6D28D9]/20' : 'bg-blue-200/60')
+                  }`}
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-5">
                 {sectionLessons.map(({ lesson, idx }) => {
                   const isCurrentLesson = idx === currentLessonIdx;
                   const levelsCompletedCount = lesson.levels.filter((lvl) =>
@@ -131,42 +160,37 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                   return (
                     <div
                       key={lesson.id}
-                      className={`p-5 rounded-3xl transition-all duration-200 border flex flex-col justify-between gap-4 ${
+                      data-current={isCurrentLesson}
+                      className={`kc-lesson-card p-5 rounded-3xl transition-all duration-200 border flex flex-col justify-between gap-4 ${
                         isCurrentLesson
-                          ? isDarkNeon
-                            ? 'bg-gradient-to-br from-[#0B1835] via-[#0e224d] to-[#112a63] border-[#00F0FF]/70 shadow-[0_12px_32px_rgba(0,184,255,0.22)] ring-1 ring-[#00F0FF]/35'
-                            : 'bg-gradient-to-br from-white via-[#eff6ff] to-[#dceeff]/50 border-[#087bee] shadow-[0_10px_28px_rgba(8,123,238,0.16)] ring-2 ring-[#087bee]/25'
+                          ? (isClay
+                            ? 'bg-[#F4EEFC] border-[4px] border-white/85 shadow-[inset_-4px_-4px_8px_rgba(0,0,0,0.08),10px_10px_20px_rgba(109,40,217,0.16)] ring-2 ring-[#6D28D9]/35'
+                            : 'bg-gradient-to-br from-white via-[#eff6ff] to-[#dceeff]/50 border-[#0369A1] shadow-[0_10px_28px_rgba(8,123,238,0.16)] ring-2 ring-[#0369A1]/25')
                           : 'glass-card'
                       }`}
                     >
                       {/* Top Header */}
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div>
-                          <div className="flex items-center gap-2 mb-1.5">
+                          <div className="flex flex-wrap items-center gap-2 mb-1.5">
                             <span
-                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                              className={`kc-lesson-number text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                 isCurrentLesson
-                                  ? isDarkNeon
-                                    ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white'
-                                    : isClay
+                                  ? (isClay
                                     ? 'bg-[#FDBCB4] text-[#1F2937] border-2 border-white/75'
-                                    : 'bg-[#087bee] text-white'
-                                  : isDarkNeon
-                                  ? 'bg-[#00B8FF]/18 text-[#00F0FF]'
-                                  : isClay
+                                    : 'bg-[#0369A1] text-white')
+                                  : (isClay
                                   ? 'bg-[#ADD8E6] text-[#1F2937] border-2 border-white/75'
-                                  : 'bg-[#eef4fb] text-[#087bee]'
+                                  : 'bg-[#dceeff] text-[#0369A1]')
                               }`}
                             >
                               {lesson.id === 999 ? 'Custom Drill' : `Lesson ${lesson.id}`}
                             </span>
                             <span
-                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                                isDarkNeon
-                                  ? 'text-[#9FB2D0] bg-[#07132B] border border-[rgba(0,190,255,0.2)]'
-                                  : isClay
+                              className={`kc-lesson-key-label text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                (isClay
                                   ? 'text-[#374151] bg-white/70 border-2 border-white/80'
-                                  : 'text-[#476082] bg-slate-100'
+                                  : 'text-[#475569] bg-slate-100')
                               }`}
                             >
                               {lesson.keysLabel}
@@ -174,12 +198,10 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                             {isFullyOrLegacyCompleted && (
                               <span
                                 title="Completed"
-                                className={`w-5 h-5 rounded-full flex items-center justify-center border ${
-                                  isDarkNeon
-                                    ? 'bg-[#00E59B]/20 text-[#00E59B] border-[#00E59B]/45'
-                                    : isClay
+                                className={`kc-lesson-complete w-5 h-5 rounded-full flex items-center justify-center border ${
+                                  (isClay
                                     ? 'bg-[#98FF98] text-[#065F46] border-2 border-white/80'
-                                    : 'bg-emerald-100 text-emerald-600 border-emerald-200'
+                                    : 'bg-emerald-100 text-emerald-700 border-emerald-200')
                                 }`}
                               >
                                 <Check className="w-3 h-3 stroke-[3]" />
@@ -200,12 +222,11 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectScreen(idx, isCurrentLesson ? currentLevelIdx : 0)}
-                          className={`px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition ${
-                            isDarkNeon
-                              ? 'text-white bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_16px_rgba(0,184,255,0.4)]'
-                              : isClay
+                          aria-label={`${isCurrentLesson ? 'Continue' : 'Start'} ${lesson.title}`}
+                          className={`kc-lesson-start w-full sm:w-auto justify-center px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition ${
+                            (isClay
                               ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_10px_rgba(0,0,0,0.12)]'
-                              : 'text-white bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8]'
+                              : 'kc-btn-primary')
                           }`}
                         >
                           <Play className="w-3 h-3 fill-current" />
@@ -230,28 +251,29 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({
                               <button
                                 key={lvl.levelNumber}
                                 type="button"
-                                title={`Level ${lvl.levelNumber}: ${lvl.title} (${
-                                  lvl.style === 'column-drop' ? 'Column Drop' : 'Key Tiles'
-                                })`}
+                                title={`Level ${lvl.levelNumber} (${lvl.stepLabel}): ${lvl.title} — ${
+                                  lvl.style === 'falling-game' ? 'Falling Letters Game' : 'Key Tiles'
+                                }`}
                                 onClick={() => onSelectScreen(idx, lvlIdx)}
-                                className={`h-8 rounded-xl text-xs font-extrabold transition flex items-center justify-center border ${
+                                data-active={isActiveLevel}
+                                data-completed={isDone}
+                                data-step={lvl.step}
+                                className={`kc-lesson-level h-8 rounded-xl text-xs font-extrabold transition flex items-center justify-center border ${
                                   isActiveLevel
-                                    ? isDarkNeon
-                                      ? 'bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white border-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.5)]'
-                                      : isClay
+                                    ? (isClay
                                       ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/85 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_8px_rgba(0,0,0,0.12)]'
-                                      : 'bg-[#087bee] text-white border-[#087bee] shadow-xs ring-2 ring-[#168bff]/30'
+                                      : 'bg-[#0369A1] text-white border-[#0369A1] shadow-xs ring-2 ring-[#0369A1]/30')
                                     : isDone
-                                    ? isDarkNeon
-                                      ? 'bg-[#00E59B]/20 text-[#00E59B] border-[#00E59B]/45 hover:bg-[#00E59B]/30'
-                                      : isClay
+                                    ? (isClay
                                       ? 'clay-pill-press bg-[#98FF98] text-[#065F46] border-2 border-white/80 hover:bg-[#B5EAD7]'
-                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                    : isDarkNeon
-                                    ? 'bg-[#07132B] text-[#9FB2D0] border-[rgba(0,190,255,0.22)] hover:border-[#00F0FF]/60 hover:text-white'
-                                    : isClay
-                                    ? 'clay-pill-press bg-[#FFFDFD] text-[#374151] border-2 border-white/80 hover:bg-[#ADD8E6]/75'
-                                    : 'bg-slate-50 text-[#15345C] border-slate-200 hover:bg-[#dceeff] hover:border-[#93c5fd] hover:text-[#087bee]'
+                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100')
+                                    : (isClay
+                                    ? lvl.step === 'play'
+                                      ? 'clay-pill-press bg-[#E6E6FA] text-[#5B21B6] border-2 border-white/85 hover:bg-[#FFD1DC]/75'
+                                      : 'clay-pill-press bg-[#FFFDFD] text-[#374151] border-2 border-white/80 hover:bg-[#ADD8E6]/75'
+                                    : lvl.step === 'play'
+                                    ? 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100'
+                                    : 'bg-slate-50 text-[#15345C] border-slate-200 hover:bg-[#dceeff] hover:border-[#93c5fd] hover:text-[#0369A1]')
                                 }`}
                               >
                                 {lvl.levelNumber}

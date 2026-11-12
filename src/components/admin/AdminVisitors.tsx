@@ -2,7 +2,6 @@ import React from 'react';
 import { Globe, UserCheck, Users, Eye, Clock, Info } from 'lucide-react';
 import { AdminVisitorAnalyticsResponse, DateRangePreset } from '../../services/adminService';
 import { AdminDateRangeControls, formatAdminDuration } from './AdminOverview';
-import { useTheme } from '../../context/ThemeContext';
 
 interface AdminVisitorsProps {
   data: AdminVisitorAnalyticsResponse | null;
@@ -27,7 +26,7 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
   onChangeCustomRange,
   onRefresh
 }) => {
-  const { isDarkNeon } = useTheme();
+  
   const maxPageViews = Math.max(1, ...(data?.pageTraffic.map((p) => p.views) ?? [1]));
 
   return (
@@ -56,9 +55,7 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
       {error && (
         <div
           className={`p-4 rounded-2xl border text-xs font-semibold ${
-            isDarkNeon
-              ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
-              : 'bg-rose-50 border-rose-200 text-rose-700'
+            'kc-status-danger kc-color-danger bg-rose-50 border-rose-200 text-rose-700'
           }`}
         >
           {error}
@@ -80,12 +77,12 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
 
             <div className="p-4 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-bold kc-muted mb-1">
-                <Users className="w-4 h-4 text-indigo-400" />
+                <Users className="kc-color-play w-4 h-4 text-indigo-400" />
                 <span>Unique Visitors</span>
               </div>
               <div
                 className={`text-2xl font-extrabold ${
-                  isDarkNeon ? 'text-indigo-300' : 'text-indigo-600'
+                  'kc-color-play text-indigo-600'
                 }`}
               >
                 {data.summary.uniqueVisitors}
@@ -94,12 +91,12 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
 
             <div className="p-4 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-bold kc-muted mb-1">
-                <UserCheck className="w-4 h-4 text-emerald-400" />
+                <UserCheck className="kc-color-success w-4 h-4 text-emerald-400" />
                 <span>Guest / Signed-In</span>
               </div>
               <div
                 className={`text-2xl font-extrabold ${
-                  isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                  'kc-color-success text-emerald-600'
                 }`}
               >
                 {data.summary.guestVisitors} / {data.summary.registeredVisitors}
@@ -108,7 +105,7 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
 
             <div className="p-4 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-bold kc-muted mb-1">
-                <Eye className="w-4 h-4 text-sky-400" />
+                <Eye className="kc-color-accent w-4 h-4 text-sky-400" />
                 <span>Page Views</span>
               </div>
               <div className="text-2xl font-extrabold kc-accent-text">
@@ -118,12 +115,12 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
 
             <div className="p-4 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-bold kc-muted mb-1">
-                <Clock className="w-4 h-4 text-amber-400" />
+                <Clock className="kc-color-warning w-4 h-4 text-amber-400" />
                 <span>Avg Active Time</span>
               </div>
               <div
                 className={`text-2xl font-extrabold ${
-                  isDarkNeon ? 'text-[#FFD43B]' : 'text-amber-600'
+                  'kc-color-warning text-amber-600'
                 }`}
               >
                 {formatAdminDuration(data.summary.avgActiveSeconds)}
@@ -154,14 +151,12 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
                         </div>
                         <div
                           className={`w-full h-2.5 rounded-full overflow-hidden ${
-                            isDarkNeon ? 'bg-[#07132B]' : 'bg-slate-100'
+                            'kc-fill-secondary bg-slate-100'
                           }`}
                         >
                           <div
                             className={`h-full rounded-full ${
-                              isDarkNeon
-                                ? 'bg-gradient-to-r from-[#00F0FF] to-[#087BFF]'
-                                : 'bg-gradient-to-r from-[#168bff] to-[#087bee]'
+                              'kc-action-accent bg-gradient-to-r from-[#168bff] to-[#087bee]'
                             }`}
                             style={{ width: `${Math.max(4, pct)}%` }}
                           />

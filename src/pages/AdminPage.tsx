@@ -194,7 +194,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <button
               type="button"
               onClick={onOpenSignIn}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
+              className="kc-action-accent px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
             >
               Sign In
             </button>
@@ -226,7 +226,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <button
             type="button"
             onClick={onNavigateToPractice}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
+            className="kc-action-accent inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Practice</span>

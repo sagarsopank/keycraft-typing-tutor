@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase/client';
+import { getSupabaseClient } from '../lib/supabase/client';
 
 export type DateRangePreset = 'today' | '7d' | '30d' | '90d' | 'custom';
 
@@ -202,6 +202,7 @@ export function buildDateRangeBounds(
 }
 
 async function callAdminApi<T>(payload: Record<string, unknown>): Promise<T> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     throw new Error('Supabase is not configured.');
   }

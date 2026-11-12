@@ -113,9 +113,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
         )}
 
         {submitted ? (
-          <div className="p-6 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 space-y-3">
+          <div className="kc-status-success p-6 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 space-y-3">
             <div className="flex items-center gap-2 font-bold text-sm kc-title">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <CheckCircle2 className="kc-color-success w-5 h-5 text-emerald-400" />
               <span>
                 {PUBLIC_CONTACT_EMAIL ? 'Email Draft Opened' : 'Formatted Inquiry Ready'}
               </span>
@@ -157,7 +157,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   setCopied(false);
                   setMessage('');
                 }}
-                className="mt-1 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:brightness-105"
+                className="kc-action-accent mt-1 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:brightness-105"
               >
                 Send Another Message
               </button>
@@ -168,7 +168,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-400 text-xs flex items-center gap-2"
+                className="kc-status-danger p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-400 text-xs flex items-center gap-2"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
@@ -240,10 +240,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105 transition"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl kc-btn-primary text-xs font-bold shadow-md transition"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Send Message</span>
+              <span>{PUBLIC_CONTACT_EMAIL ? 'Send Message' : 'Format Support Message'}</span>
             </button>
           </form>
         )}

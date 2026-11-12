@@ -1,3 +1,6 @@
+import type { FontFamilyPreference } from './utils/fontRegistry';
+export type { FontFamilyPreference } from './utils/fontRegistry';
+
 export type FingerId =
   | 'L_PINKY'
   | 'L_RING'
@@ -37,11 +40,23 @@ export type CurriculumSection =
   | 'The Home Stretch'
   | 'Custom Drills';
 
-export type LevelDisplayStyle = 'tiles' | 'column-drop';
+export type LessonStepType =
+  | 'learn'
+  | 'review'
+  | 'practice'
+  | 'play'
+  | 'section-review';
+
+export type LevelDisplayStyle = 'tiles' | 'falling-game';
 
 export interface LessonLevel {
   levelNumber: number;
   title: string;
+  step: LessonStepType;
+  stepNumber: 1 | 2 | 3 | 4 | 5;
+  stepLabel: string;
+  focusKeys: string[];
+  guideHint: string;
   style: LevelDisplayStyle;
   targetKeys: string[];
   minDurationSeconds: number;
@@ -72,7 +87,7 @@ export type SoundProfile = 'tactile' | 'clicky' | 'thock' | 'gentle' | 'soft';
 export type HandSkinTone = 'medium-light' | 'fair' | 'golden' | 'deep' | 'cyber';
 export type FontSizePreference = 'small' | 'standard' | 'large' | 'extralarge';
 export type KeyboardStyle = 'glass' | 'marble' | 'classic';
-export type AppTheme = 'dark-neon' | 'glass-light' | 'claymorphism';
+export type AppTheme = 'obsidian-gold' | 'claymorphism' | 'porcelain-violet';
 
 export interface ThemeOption {
   id: AppTheme;
@@ -81,6 +96,8 @@ export interface ThemeOption {
   badge: string;
   previewBg: string;
   previewAccent: string;
+  colorScheme: 'light' | 'dark';
+  browserColor: string;
 }
 
 export interface AppSettings {
@@ -94,13 +111,14 @@ export interface AppSettings {
   stopOnError: boolean;
   showLiveHud: boolean;
   fontSize: FontSizePreference;
+  fontFamily: FontFamilyPreference;
   highContrast: boolean;
   dyslexicFont: boolean;
-  showFingerGuideLine: boolean;
   keyboardStyle: KeyboardStyle;
 }
 
 export type NavTab =
+  | 'home'
   | 'practice'
   | 'lessons'
   | 'stats'
@@ -153,6 +171,14 @@ export interface UserProfile {
   role: UserRole;
   emailVerified: boolean;
   createdAt?: string;
+}
+
+export interface CompletedLevelRecord {
+  lessonId: number;
+  levelNumber: number;
+  bestWpm: number;
+  bestAccuracy: number;
+  completedAt: number;
 }
 
 export type SyncStatusState = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';

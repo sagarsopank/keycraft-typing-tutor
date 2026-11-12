@@ -10,8 +10,10 @@ import { isAdSenseConfigured, initAdSense } from '../services/adsService';
 import { NavTab } from '../types';
 
 test('resolveTabFromLocation maps clean URL paths, trailing slashes, and case variants', () => {
-  assert.equal(resolveTabFromLocation('/'), 'practice');
-  assert.equal(resolveTabFromLocation('/index.html'), 'practice');
+  assert.equal(resolveTabFromLocation('/'), 'home');
+  assert.equal(resolveTabFromLocation('/index.html'), 'home');
+  assert.equal(resolveTabFromLocation('/practice'), 'practice');
+  assert.equal(resolveTabFromLocation('/PRACTICE/'), 'practice');
   assert.equal(resolveTabFromLocation('/lessons'), 'lessons');
   assert.equal(resolveTabFromLocation('/lessons/'), 'lessons');
   assert.equal(resolveTabFromLocation('/LESSONS'), 'lessons');
@@ -27,12 +29,16 @@ test('resolveTabFromLocation maps clean URL paths, trailing slashes, and case va
 
 test('resolveTabFromLocation preserves legacy hash navigation and recovery auth callbacks', () => {
   assert.equal(resolveTabFromLocation('/', '#lessons'), 'lessons');
+  assert.equal(resolveTabFromLocation('/', '#practice'), 'practice');
+  assert.equal(resolveTabFromLocation('/', '#features'), 'home');
+  assert.equal(resolveTabFromLocation('/', '#faq'), 'home');
   assert.equal(resolveTabFromLocation('/', '#admin'), 'admin');
   assert.equal(resolveTabFromLocation('/', '#reset-password'), 'reset-password');
   assert.equal(resolveTabFromLocation('/', '', '?type=recovery&token=xyz'), 'reset-password');
   assert.equal(resolveTabFromLocation('/', '#access_token=abc&type=recovery'), 'reset-password');
-  // Normal signup confirmation hash should still load Practice Workspace cleanly
-  assert.equal(resolveTabFromLocation('/', '#access_token=abc&type=signup'), 'practice');
+  // Signup callbacks land on Home; recovery always takes priority over page state.
+  assert.equal(resolveTabFromLocation('/', '#access_token=abc&type=signup'), 'home');
+  assert.equal(resolveTabFromLocation('/practice', '#home', '?type=recovery'), 'reset-password');
 });
 
 test('resolveTabFromLocation routes unknown paths to not-found', () => {
@@ -41,7 +47,8 @@ test('resolveTabFromLocation routes unknown paths to not-found', () => {
 });
 
 test('getPathForTab returns clean canonical paths for every route', () => {
-  assert.equal(getPathForTab('practice'), '/');
+  assert.equal(getPathForTab('home'), '/');
+  assert.equal(getPathForTab('practice'), '/practice');
   assert.equal(getPathForTab('lessons'), '/lessons');
   assert.equal(getPathForTab('about'), '/about');
   assert.equal(getPathForTab('privacy'), '/privacy');
@@ -51,6 +58,7 @@ test('getPathForTab returns clean canonical paths for every route', () => {
 
 test('ROUTE_SEO_META defines unique titles/descriptions for public pages and noindex for private/404 pages', () => {
   const indexableTabs: NavTab[] = [
+    'home',
     'practice',
     'lessons',
     'stats',

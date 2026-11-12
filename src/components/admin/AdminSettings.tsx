@@ -1,7 +1,6 @@
 import React from 'react';
 import { Shield, Database, Activity, CheckCircle2, RefreshCw, Terminal } from 'lucide-react';
 import { AdminSystemStatusResponse } from '../../services/adminService';
-import { useTheme } from '../../context/ThemeContext';
 
 interface AdminSettingsProps {
   data: AdminSystemStatusResponse | null;
@@ -16,7 +15,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
   error,
   onRefresh
 }) => {
-  const { isDarkNeon } = useTheme();
+  
 
   return (
     <div className="space-y-6">
@@ -39,9 +38,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
       {error && (
         <div
           className={`p-4 rounded-2xl border text-xs font-semibold ${
-            isDarkNeon
-              ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
-              : 'bg-rose-50 border-rose-200 text-rose-700'
+            'kc-status-danger kc-color-danger bg-rose-50 border-rose-200 text-rose-700'
           }`}
         >
           {error}
@@ -53,7 +50,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
           {/* Admin Identity & Service Health */}
           <div className="p-5 rounded-[24px] glass-card shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-sm font-extrabold kc-title">
-              <Shield className="w-4 h-4 text-indigo-400" />
+              <Shield className="kc-color-play w-4 h-4 text-indigo-400" />
               <span>Verified Administrator Session</span>
             </div>
             <div className="p-3.5 rounded-xl kc-subpanel border text-xs space-y-1">
@@ -65,9 +62,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
                 <span className="kc-muted">Role:</span>{' '}
                 <span
                   className={`px-1.5 py-0.5 rounded font-bold uppercase text-[10px] ${
-                    isDarkNeon
-                      ? 'bg-indigo-500/20 text-indigo-300'
-                      : 'bg-indigo-100 text-indigo-700'
+                    'kc-fill-accent kc-color-play bg-indigo-100 text-indigo-700'
                   }`}
                 >
                   {data.adminUser.role}
@@ -81,15 +76,13 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
             <div className="space-y-2 text-xs">
               <div
                 className={`flex items-center justify-between p-2.5 rounded-xl border ${
-                  isDarkNeon
-                    ? 'bg-emerald-950/35 border-emerald-500/30'
-                    : 'bg-emerald-50/70 border-emerald-200/70'
+                  'kc-status-success bg-emerald-50/70 border-emerald-200/70'
                 }`}
               >
                 <span className="font-semibold kc-text">PostgreSQL Connection</span>
                 <span
                   className={`inline-flex items-center gap-1 font-bold ${
-                    isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-700'
+                    'kc-color-success text-emerald-700'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
@@ -98,15 +91,13 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
               </div>
               <div
                 className={`flex items-center justify-between p-2.5 rounded-xl border ${
-                  isDarkNeon
-                    ? 'bg-emerald-950/35 border-emerald-500/30'
-                    : 'bg-emerald-50/70 border-emerald-200/70'
+                  'kc-status-success bg-emerald-50/70 border-emerald-200/70'
                 }`}
               >
                 <span className="font-semibold kc-text">Admin Edge Function</span>
                 <span
                   className={`inline-flex items-center gap-1 font-bold ${
-                    isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-700'
+                    'kc-color-success text-emerald-700'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" /> Operational
@@ -149,16 +140,16 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#040D22] border border-[#00BEFF]/25 text-sky-100 text-[11px] space-y-1.5 select-text">
-              <div className="flex items-center gap-1.5 font-bold text-[#00F0FF]">
+            <div className="kc-admin-code-panel kc-color-accent kc-border p-3.5 rounded-2xl bg-[#040D22] border border-[#00BEFF]/25 text-sky-100 text-[11px] space-y-1.5 select-text">
+              <div className="kc-color-accent flex items-center gap-1.5 font-bold text-[#00F0FF]">
                 <Terminal className="w-3.5 h-3.5" />
                 <span>Granting Additional Admin Access (Supabase SQL Editor)</span>
               </div>
-              <p className="text-slate-300">
+              <p className="kc-color-muted text-slate-300">
                 Admin roles are protected server-side and can only be assigned directly in the
                 database:
               </p>
-              <pre className="p-2 rounded-lg bg-slate-950/90 text-emerald-300 overflow-x-auto font-mono text-[10px]">
+              <pre className="kc-fill-secondary kc-color-success p-2 rounded-lg bg-slate-950/90 text-emerald-300 overflow-x-auto font-mono text-[10px]">
 {`INSERT INTO public.user_roles (user_id, role)
 VALUES ('<TARGET-USER-UUID>', 'admin')
 ON CONFLICT (user_id) DO UPDATE SET role = 'admin';`}

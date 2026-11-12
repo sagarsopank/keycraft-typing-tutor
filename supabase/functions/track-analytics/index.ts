@@ -1,11 +1,26 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
+function resolveAllowedOrigin(req: Request): string {
+  const origin = (req.headers.get('Origin') ?? '').trim();
+  if (
+    origin === 'https://keycraft-typing-tutor.pages.dev' ||
+    /^https:\/\/[a-z0-9-]+\.keycraft-typing-tutor\.pages\.dev$/i.test(origin) ||
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+  ) {
+    return origin;
+  }
+  return 'https://keycraft-typing-tutor.pages.dev';
+}
+
+function buildCorsHeaders(req: Request): Record<string, string> {
+  return {
+    'Access-Control-Allow-Origin': resolveAllowedOrigin(req),
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin'
+  };
+}
 
 const ALLOWED_EVENTS = new Set([
   'session_start',
@@ -15,6 +30,7 @@ const ALLOWED_EVENTS = new Set([
 ]);
 
 const ALLOWED_PAGES = new Set([
+  'home',
   'practice',
   'lessons',
   'stats',
@@ -31,26 +47,26 @@ const ALLOWED_PAGES = new Set([
 
 const ID_PATTERN = /^[a-zA-Z0-9_-]{8,120}$/;
 
-function jsonResponse(body: Record<string, unknown>, status = 200) {
+function jsonResponse(req: Request, body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }
   });
 }
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: buildCorsHeaders(req) });
   }
 
   if (req.method !== 'POST') {
-    return jsonResponse({ error: 'Method not allowed' }, 405);
+    return jsonResponse(req, { error: 'Method not allowed' }, 405);
   }
 
   try {
     const rawText = await req.text();
     if (!rawText || rawText.length > 2048) {
-      return jsonResponse({ error: 'Invalid payload size' }, 400);
+      return jsonResponse(req, { error: 'Invalid payload size' }, 400);
     }
 
     const payload = JSON.parse(rawText) as Record<string, unknown>;
@@ -66,19 +82,19 @@ Deno.serve(async (req: Request) => {
     const deltaSeconds = Math.max(0, Math.min(60, rawDelta));
 
     if (!ALLOWED_EVENTS.has(eventType)) {
-      return jsonResponse({ error: 'Invalid eventType' }, 400);
+      return jsonResponse(req, { error: 'Invalid eventType' }, 400);
     }
     if (!ID_PATTERN.test(clientVisitId) || !ID_PATTERN.test(visitorId)) {
-      return jsonResponse({ error: 'Invalid visitor/session identifier' }, 400);
+      return jsonResponse(req, { error: 'Invalid visitor/session identifier' }, 400);
     }
     if (!ALLOWED_PAGES.has(pagePath)) {
-      return jsonResponse({ error: 'Invalid pagePath' }, 400);
+      return jsonResponse(req, { error: 'Invalid pagePath' }, 400);
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     if (!supabaseUrl || !serviceRoleKey) {
-      return jsonResponse({ error: 'Server configuration error' }, 500);
+      return jsonResponse(req, { error: 'Server configuration error' }, 500);
     }
 
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
@@ -103,12 +119,25 @@ Deno.serve(async (req: Request) => {
     // Look up existing session by client_visit_id
     const { data: existingSession, error: lookupError } = await supabaseAdmin
       .from('visitor_sessions')
-      .select('id, active_seconds, last_activity_at, user_id, is_authenticated')
+      .select('id, active_seconds, last_activity_at, last_page, user_id, is_authenticated')
       .eq('client_visit_id', clientVisitId)
       .maybeSingle();
 
     if (lookupError) {
-      return jsonResponse({ error: 'Database lookup failed' }, 500);
+      return jsonResponse(req, { error: 'Database lookup failed' }, 500);
+    }
+
+    // Atomic global minute/day budgets cannot be bypassed by rotating visitor
+    // IDs, starting new sessions, or alternating page names. Fail closed if the
+    // migration has not been applied, rather than allowing unbounded writes.
+    const { data: budgetAllowed, error: budgetError } = await supabaseAdmin.rpc(
+      'consume_analytics_budget', { p_new_session: !existingSession }
+    );
+    if (budgetError) return jsonResponse(req, { error: 'Analytics temporarily unavailable' }, 503);
+    if (budgetAllowed !== true) {
+      const response = jsonResponse(req, { error: 'Analytics request limit reached' }, 429);
+      response.headers.set('Retry-After', '60');
+      return response;
     }
 
     if (!existingSession) {
@@ -139,13 +168,13 @@ Deno.serve(async (req: Request) => {
           .eq('client_visit_id', clientVisitId)
           .maybeSingle();
         if (insertError && (fallbackError || !fallbackRow)) {
-          return jsonResponse({ error: 'Failed to create visitor session' }, 500);
+          return jsonResponse(req, { error: 'Failed to create visitor session' }, 500);
         }
         sessionId = fallbackRow?.id ?? null;
       }
 
       if (!sessionId) {
-        return jsonResponse({ error: 'Failed to create visitor session' }, 500);
+        return jsonResponse(req, { error: 'Failed to create visitor session' }, 500);
       }
 
       if ((eventType === 'session_start' || eventType === 'page_view') && insertedSession?.id) {
@@ -158,7 +187,25 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      return jsonResponse({ ok: true, sessionId });
+      return jsonResponse(req, { ok: true, sessionId });
+    }
+
+    // Per-session rate throttling to mitigate synthetic flooding
+    const lastActivityMs = Date.parse(existingSession.last_activity_at || '');
+    const msSinceLastActivity = Number.isFinite(lastActivityMs)
+      ? Math.max(0, Date.now() - lastActivityMs)
+      : 60000;
+
+    if (eventType === 'heartbeat' && msSinceLastActivity < 5000) {
+      return jsonResponse(req, { ok: true, throttled: true, sessionId: existingSession.id });
+    }
+
+    if (
+      eventType === 'page_view' &&
+      existingSession.last_page === pagePath &&
+      msSinceLastActivity < 1500
+    ) {
+      return jsonResponse(req, { ok: true, throttled: true, sessionId: existingSession.id });
     }
 
     // Existing session update
@@ -173,9 +220,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if ((eventType === 'heartbeat' || eventType === 'session_end') && deltaSeconds > 0) {
-      const lastActivityMs = new Date(existingSession.last_activity_at).getTime();
       const wallGapSec = Number.isFinite(lastActivityMs)
-        ? Math.max(1, Math.ceil((Date.now() - lastActivityMs) / 1000) + 5)
+        ? Math.max(1, Math.ceil(msSinceLastActivity / 1000) + 5)
         : 60;
       const safeIncrement = Math.min(deltaSeconds, wallGapSec);
       const nextTotal = Math.min(86400, (existingSession.active_seconds || 0) + safeIncrement);
@@ -188,7 +234,7 @@ Deno.serve(async (req: Request) => {
       .eq('id', existingSession.id);
 
     if (updateError) {
-      return jsonResponse({ error: 'Failed to update visitor session' }, 500);
+      return jsonResponse(req, { error: 'Failed to update visitor session' }, 500);
     }
 
     if (eventType === 'page_view') {
@@ -201,8 +247,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    return jsonResponse({ ok: true, sessionId: existingSession.id });
+    return jsonResponse(req, { ok: true, sessionId: existingSession.id });
   } catch {
-    return jsonResponse({ error: 'Invalid request' }, 400);
+    return jsonResponse(req, { error: 'Invalid request' }, 400);
   }
 });

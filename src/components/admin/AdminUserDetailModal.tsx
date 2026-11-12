@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
   User,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { adminService, AdminUserDetailResponse } from '../../services/adminService';
 import { formatAdminDuration } from './AdminOverview';
-import { useTheme } from '../../context/ThemeContext';
+import { useDialogFocusTrap } from '../../hooks/useDialogFocusTrap';
 
 interface AdminUserDetailModalProps {
   userId: string | null;
@@ -24,10 +24,17 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
   userId,
   onClose
 }) => {
-  const { isDarkNeon } = useTheme();
+  
   const [data, setData] = useState<AdminUserDetailResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogFocusTrap({
+    isOpen: Boolean(userId),
+    containerRef: dialogRef,
+    onClose
+  });
 
   useEffect(() => {
     if (!userId) return;
@@ -50,46 +57,40 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
     };
   }, [userId]);
 
-  useEffect(() => {
-    if (!userId) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [userId, onClose]);
-
   if (!userId) return null;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm select-text"
+      aria-labelledby="admin-user-detail-title"
+      className="kc-admin-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm select-text"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-[28px] kc-card-elevated border shadow-2xl">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-[28px] kc-card-elevated border shadow-2xl outline-none"
+      >
         <div
-          className={`sticky top-0 z-10 px-6 py-4 text-white flex items-center justify-between border-b ${
-            isDarkNeon
-              ? 'bg-gradient-to-r from-[#07132B] via-[#0B1835] to-[#07132B] border-[#00BEFF]/25'
-              : 'bg-gradient-to-r from-[#071f3f] to-[#0e3566] border-transparent'
+          className={`kc-admin-detail-header sticky top-0 z-10 px-6 py-4 text-white flex items-center justify-between border-b ${
+            'kc-action-accent bg-gradient-to-r from-[#071f3f] to-[#0e3566] border-transparent'
           }`}
         >
           <div className="flex items-center gap-2.5">
-            <User className="w-5 h-5 text-[#00F0FF]" />
+            <User className="kc-color-accent w-5 h-5 text-[#00F0FF]" />
             <div>
-              <h3 className="text-base font-extrabold">User Progress Detail</h3>
-              <p className="text-[11px] text-sky-200/80 font-mono">{userId}</p>
+              <h3 id="admin-user-detail-title" className="text-base font-extrabold">User Progress Detail</h3>
+              <p className="kc-color-accent text-[11px] text-sky-200/80 font-mono">{userId}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close user detail"
-            className="p-1.5 rounded-full text-sky-200 hover:text-white hover:bg-white/10 transition"
+            className="kc-fill-card kc-color-accent kc-color-primary p-1.5 rounded-full text-sky-200 hover:text-white hover:bg-white/10 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -104,9 +105,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
           ) : error ? (
             <div
               className={`p-4 rounded-xl border text-xs flex items-center gap-2 ${
-                isDarkNeon
-                  ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
-                  : 'bg-rose-50 border-rose-200 text-rose-700'
+                'kc-status-danger kc-color-danger bg-rose-50 border-rose-200 text-rose-700'
               }`}
             >
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -127,9 +126,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
                     {data.user.emailConfirmedAt ? (
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                          isDarkNeon
-                            ? 'bg-emerald-500/20 text-[#00E59B]'
-                            : 'bg-emerald-100 text-emerald-700'
+                          'kc-status-success kc-color-success bg-emerald-100 text-emerald-700'
                         }`}
                       >
                         <CheckCircle2 className="w-3 h-3" /> Verified
@@ -137,9 +134,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
                     ) : (
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                          isDarkNeon
-                            ? 'bg-amber-500/20 text-[#FFD43B]'
-                            : 'bg-amber-100 text-amber-800'
+                          'kc-status-warning kc-color-warning bg-amber-100 text-amber-800'
                         }`}
                       >
                         Unverified
@@ -176,7 +171,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
                   <div className="text-[11px] font-semibold kc-muted">Practice Time</div>
                   <div
                     className={`text-xl font-extrabold ${
-                      isDarkNeon ? 'text-indigo-300' : 'text-indigo-700'
+                      'kc-color-play text-indigo-700'
                     }`}
                   >
                     {formatAdminDuration(data.summary.totalPracticeSeconds)}
@@ -186,7 +181,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
                   <div className="text-[11px] font-semibold kc-muted">Best Speed</div>
                   <div
                     className={`text-xl font-extrabold ${
-                      isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-700'
+                      'kc-color-success text-emerald-700'
                     }`}
                   >
                     {data.summary.bestWpm} WPM
@@ -202,7 +197,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
                   <div className="text-[11px] font-semibold kc-muted">Levels Done</div>
                   <div
                     className={`text-xl font-extrabold ${
-                      isDarkNeon ? 'text-[#FFD43B]' : 'text-amber-700'
+                      'kc-color-warning text-amber-700'
                     }`}
                   >
                     {data.summary.completedLevels.length}/110
@@ -262,7 +257,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
                             </td>
                             <td
                               className={`py-2 px-3 text-center font-semibold ${
-                                isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                                'kc-color-success text-emerald-600'
                               }`}
                             >
                               {Number(s.accuracy).toFixed(1)}%

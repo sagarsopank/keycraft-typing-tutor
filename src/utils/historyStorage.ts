@@ -1,48 +1,7 @@
 import { PracticeSession } from '../types';
+import { deduplicateAndSortSessions } from './cloudStorageCache';
 
 const STORAGE_KEY = 'typing_tutor_sessions_v2';
-
-const SEED_SESSIONS: PracticeSession[] = [
-  {
-    id: 'seed-1',
-    lessonId: 1,
-    levelNumber: 1,
-    lessonTitle: 'J, F, and Space',
-    wpm: 34,
-    rawWpm: 36,
-    accuracy: 96,
-    errorCount: 3,
-    elapsedSeconds: 92,
-    timestamp: Date.now() - 86400000 * 2 - 3600000 * 4,
-    xpEarned: 68
-  },
-  {
-    id: 'seed-2',
-    lessonId: 1,
-    levelNumber: 2,
-    lessonTitle: 'J, F, and Space',
-    wpm: 38,
-    rawWpm: 40,
-    accuracy: 97,
-    errorCount: 2,
-    elapsedSeconds: 90,
-    timestamp: Date.now() - 86400000 - 3600000 * 5,
-    xpEarned: 74
-  },
-  {
-    id: 'seed-3',
-    lessonId: 2,
-    levelNumber: 1,
-    lessonTitle: 'U, R, and K Keys',
-    wpm: 41,
-    rawWpm: 43,
-    accuracy: 98,
-    errorCount: 1,
-    elapsedSeconds: 94,
-    timestamp: Date.now() - 3600000 * 3,
-    xpEarned: 80
-  }
-];
 
 function isValidPracticeSession(item: unknown): item is PracticeSession {
   if (!item || typeof item !== 'object') return false;
@@ -84,13 +43,10 @@ function isValidPracticeSession(item: unknown): item is PracticeSession {
 export function getStoredSessions(): PracticeSession[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === null) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_SESSIONS));
-      return SEED_SESSIONS;
-    }
+    if (raw === null) return [];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.filter(isValidPracticeSession);
+      return deduplicateAndSortSessions(parsed.filter(isValidPracticeSession));
     }
     return [];
   } catch {
@@ -99,14 +55,10 @@ export function getStoredSessions(): PracticeSession[] {
 }
 
 export function saveSessionToStorage(session: PracticeSession): PracticeSession[] {
-  try {
-    const current = getStoredSessions();
-    const updated = [session, ...current].slice(0, 100); // keep latest 100
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    return updated;
-  } catch {
-    return [session];
-  }
+  const updated = deduplicateAndSortSessions([session, ...getStoredSessions()]);
+  // History is also the source of lifetime XP. Only the visible log is bounded.
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  return updated;
 }
 
 export function clearStoredSessions(): void {

@@ -2,23 +2,28 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { AppTheme } from '../types';
 import {
   applyDocumentTheme,
+  getNextTheme,
+  getThemeOption,
   getStoredTheme,
+  isProfessionalTheme,
   normalizeAppTheme,
   saveThemeToStorage
 } from '../utils/themeStorage';
 
 interface ThemeContextValue {
   theme: AppTheme;
-  isDarkNeon: boolean;
   isClay: boolean;
+  isProfessional: boolean;
+  isDark: boolean;
   setTheme: (nextTheme: AppTheme) => void;
   toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark-neon',
-  isDarkNeon: true,
+  theme: 'obsidian-gold',
   isClay: false,
+  isProfessional: true,
+  isDark: true,
   setTheme: () => {},
   toggleTheme: () => {}
 });
@@ -40,12 +45,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
-      const next: AppTheme =
-        prev === 'dark-neon'
-          ? 'glass-light'
-          : prev === 'glass-light'
-          ? 'claymorphism'
-          : 'dark-neon';
+      const next = getNextTheme(prev);
       applyDocumentTheme(next);
       saveThemeToStorage(next);
       return next;
@@ -55,8 +55,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const value = useMemo(
     () => ({
       theme,
-      isDarkNeon: theme === 'dark-neon',
       isClay: theme === 'claymorphism',
+      isProfessional: isProfessionalTheme(theme),
+      isDark: getThemeOption(theme).colorScheme === 'dark',
       setTheme,
       toggleTheme
     }),

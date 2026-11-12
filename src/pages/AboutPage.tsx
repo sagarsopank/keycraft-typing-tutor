@@ -76,7 +76,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             <p className="text-xs kc-muted leading-relaxed">
               KeyCraft includes 5 synthesized mechanical sound profiles built with Web Audio,
               customizable display font scaling, WCAG High Contrast mode, dyslexia-friendly letter
-              spacing, and 3 keyboard themes (Glass, Marble, Classic).
+              spacing, 3 interface themes (Obsidian Gold, Soft Clay, and Porcelain Violet), and 3 keyboard chassis styles (Glass, Marble, Classic).
             </p>
           </div>
 

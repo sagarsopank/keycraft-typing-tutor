@@ -1,6 +1,5 @@
 {
   "name": "KeyCraft - Interactive Touch Typing Tutor",
-  "description": "Master touch typing with an interactive 19-screen curriculum, real-time translucent hand guides, synthesized mechanical key audio, and accessible performance tracking.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "description": "Master touch typing with an interactive 11-lesson, 110-level curriculum, real-time translucent hand guides, synthesized mechanical key audio, and accessible performance tracking.",
+  "requestFramePermissions": []
 }

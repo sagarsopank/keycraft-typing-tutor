@@ -1,11 +1,11 @@
 {
-  "name": "KeyCraft — Interactive Touch Typing Tutor",
-  "short_name": "KeyCraft",
-  "description": "Free interactive browser touch typing tutor with 11 guided lessons, 110 levels, animated hand guides, and live Net WPM analytics.",
+  "name": "Keycraft Typing — Interactive Touch Typing Practice",
+  "short_name": "Keycraft Typing",
+  "description": "Free interactive browser typing platform with 11 guided lessons, 110 levels, animated hand guides, and live Net WPM analytics.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#071e3d",
-  "theme_color": "#08254B",
+  "background_color": "#EAF4FF",
+  "theme_color": "#EAF4FF",
   "icons": [
     {
       "src": "/favicon.svg",

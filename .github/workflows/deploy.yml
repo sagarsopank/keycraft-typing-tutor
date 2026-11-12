@@ -36,7 +36,7 @@ jobs:
         run: npm run lint
 
       - name: Run unit tests
-        run: npx tsx --test src/utils/typingLogic.test.ts src/utils/storage.test.ts src/utils/themeStorage.test.ts src/services/syncService.test.ts src/services/analyticsService.test.ts src/services/authAndAdmin.test.ts src/utils/seo.test.ts
+        run: npm test
 
       - name: Build production bundle
         env:

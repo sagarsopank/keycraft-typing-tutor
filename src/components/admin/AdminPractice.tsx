@@ -2,7 +2,6 @@ import React from 'react';
 import { Keyboard, Clock, Zap, Target, Trophy, BookOpen } from 'lucide-react';
 import { AdminPracticeAnalyticsResponse, DateRangePreset } from '../../services/adminService';
 import { AdminDateRangeControls } from './AdminOverview';
-import { useTheme } from '../../context/ThemeContext';
 
 interface AdminPracticeProps {
   data: AdminPracticeAnalyticsResponse | null;
@@ -27,7 +26,7 @@ export const AdminPractice: React.FC<AdminPracticeProps> = ({
   onChangeCustomRange,
   onRefresh
 }) => {
-  const { isDarkNeon } = useTheme();
+  
 
   return (
     <div className="space-y-6">
@@ -44,9 +43,7 @@ export const AdminPractice: React.FC<AdminPracticeProps> = ({
       {error && (
         <div
           className={`p-4 rounded-2xl border text-xs font-semibold ${
-            isDarkNeon
-              ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
-              : 'bg-rose-50 border-rose-200 text-rose-700'
+            'kc-status-danger kc-color-danger bg-rose-50 border-rose-200 text-rose-700'
           }`}
         >
           {error}
@@ -68,12 +65,12 @@ export const AdminPractice: React.FC<AdminPracticeProps> = ({
 
             <div className="p-4 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-bold kc-muted mb-1">
-                <Clock className="w-4 h-4 text-indigo-400" />
+                <Clock className="kc-color-play w-4 h-4 text-indigo-400" />
                 <span>Total Practice Hours</span>
               </div>
               <div
                 className={`text-2xl font-extrabold ${
-                  isDarkNeon ? 'text-indigo-300' : 'text-indigo-600'
+                  'kc-color-play text-indigo-600'
                 }`}
               >
                 {data.summary.totalPracticeHours}h
@@ -82,7 +79,7 @@ export const AdminPractice: React.FC<AdminPracticeProps> = ({
 
             <div className="p-4 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-bold kc-muted mb-1">
-                <Zap className="w-4 h-4 text-sky-400" />
+                <Zap className="kc-color-accent w-4 h-4 text-sky-400" />
                 <span>Global Avg Speed</span>
               </div>
               <div className="text-2xl font-extrabold kc-accent-text">
@@ -92,12 +89,12 @@ export const AdminPractice: React.FC<AdminPracticeProps> = ({
 
             <div className="p-4 rounded-2xl glass-card shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-bold kc-muted mb-1">
-                <Target className="w-4 h-4 text-emerald-400" />
+                <Target className="kc-color-success w-4 h-4 text-emerald-400" />
                 <span>Global Accuracy</span>
               </div>
               <div
                 className={`text-2xl font-extrabold ${
-                  isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                  'kc-color-success text-emerald-600'
                 }`}
               >
                 {data.summary.avgAccuracy}%
@@ -135,7 +132,7 @@ export const AdminPractice: React.FC<AdminPracticeProps> = ({
                           </td>
                           <td
                             className={`py-2 px-3 text-right font-semibold ${
-                              isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'
+                              'kc-color-success text-emerald-600'
                             }`}
                           >
                             {l.avgAccuracy}%
@@ -151,7 +148,7 @@ export const AdminPractice: React.FC<AdminPracticeProps> = ({
             {/* Most Active Users */}
             <div className="p-5 rounded-[24px] glass-card shadow-sm">
               <div className="flex items-center gap-2 mb-3">
-                <Trophy className="w-4 h-4 text-amber-400" />
+                <Trophy className="kc-color-warning w-4 h-4 text-amber-400" />
                 <h3 className="text-sm font-extrabold kc-title">Most Active Learners</h3>
               </div>
               {data.topActiveUsers.length === 0 ? (

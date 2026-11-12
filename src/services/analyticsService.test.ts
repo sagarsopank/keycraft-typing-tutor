@@ -58,7 +58,7 @@ test('analytics honors opt-out preference and Do Not Track header without callin
   assert.equal(isAnalyticsOptedOut(), true);
   const sentOptOut = await sendAnalyticsEvent({
     eventType: 'page_view',
-    pagePath: 'practice'
+    pagePath: 'home'
   });
   assert.equal(sentOptOut, false);
   assert.equal(fetchCalled, false);

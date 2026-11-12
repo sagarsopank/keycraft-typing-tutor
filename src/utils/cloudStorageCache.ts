@@ -1,9 +1,16 @@
 import { AppSettings, PracticeSession } from '../types';
 import { DEFAULT_SETTINGS } from './settingsStorage';
+import { normalizeFontFamily } from './fontRegistry';
 
 export const GUEST_SESSIONS_KEY = 'typing_tutor_sessions_v2';
 export const GUEST_SETTINGS_KEY = 'typing_tutor_settings_v1';
 export const GUEST_SETTINGS_UPDATED_AT_KEY = 'typing_tutor_settings_updated_at_v1';
+
+export interface StoredSettingsEntry {
+  settings: AppSettings;
+  updatedAt: number;
+  analyticsOptOut?: boolean;
+}
 
 const VALID_SKIN_TONES = new Set(['medium-light', 'fair', 'golden', 'deep', 'cyber']);
 const VALID_SOUND_PROFILES = new Set(['tactile', 'clicky', 'thock', 'gentle', 'soft']);
@@ -93,7 +100,7 @@ export function isGenuinePracticeSession(raw: unknown): raw is PracticeSession {
 
 export function deduplicateAndSortSessions(
   sessions: PracticeSession[],
-  maxCount = 500
+  maxCount = Number.POSITIVE_INFINITY
 ): PracticeSession[] {
   const map = new Map<string, PracticeSession>();
   for (const s of sessions) {
@@ -200,7 +207,7 @@ export function getPendingSyncQueue(userId: string): PracticeSession[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return deduplicateAndSortSessions(parsed.filter(isGenuinePracticeSession), 500);
+    return deduplicateAndSortSessions(parsed.filter(isGenuinePracticeSession));
   } catch {
     return [];
   }
@@ -208,13 +215,10 @@ export function getPendingSyncQueue(userId: string): PracticeSession[] {
 
 export function setPendingSyncQueue(userId: string, sessions: PracticeSession[]): void {
   const storage = getStorage();
-  if (!storage || !userId) return;
-  try {
-    const clean = deduplicateAndSortSessions(sessions, 500);
-    storage.setItem(getPendingSyncQueueKey(userId), JSON.stringify(clean));
-  } catch {
-    // Ignore
-  }
+  if (!storage || !userId) throw new Error('Practice cannot be saved on this device. Browser storage is unavailable.');
+  const clean = deduplicateAndSortSessions(sessions);
+  // Pending records are durable work, not a disposable display cache. Never trim them.
+  storage.setItem(getPendingSyncQueueKey(userId), JSON.stringify(clean));
 }
 
 export function enqueuePendingSyncSession(
@@ -223,7 +227,7 @@ export function enqueuePendingSyncSession(
 ): PracticeSession[] {
   if (!isGenuinePracticeSession(session)) return getPendingSyncQueue(userId);
   const existing = getPendingSyncQueue(userId);
-  const next = deduplicateAndSortSessions([session, ...existing], 500);
+  const next = deduplicateAndSortSessions([session, ...existing]);
   setPendingSyncQueue(userId, next);
   return next;
 }
@@ -255,7 +259,7 @@ export function sanitizeAppSettings(raw: unknown): AppSettings {
       : DEFAULT_SETTINGS.skinTone,
     soundEnabled:
       typeof s.soundEnabled === 'boolean' ? s.soundEnabled : DEFAULT_SETTINGS.soundEnabled,
-    soundVolume: clamp(s.soundVolume, 0.1, 1.0, DEFAULT_SETTINGS.soundVolume),
+    soundVolume: clamp(s.soundVolume, 0, 1.0, DEFAULT_SETTINGS.soundVolume),
     soundProfile: VALID_SOUND_PROFILES.has(s.soundProfile as string)
       ? (s.soundProfile as AppSettings['soundProfile'])
       : DEFAULT_SETTINGS.soundProfile,
@@ -270,14 +274,11 @@ export function sanitizeAppSettings(raw: unknown): AppSettings {
     fontSize: VALID_FONT_SIZES.has(s.fontSize as string)
       ? (s.fontSize as AppSettings['fontSize'])
       : DEFAULT_SETTINGS.fontSize,
+    fontFamily: normalizeFontFamily(s.fontFamily),
     highContrast:
       typeof s.highContrast === 'boolean' ? s.highContrast : DEFAULT_SETTINGS.highContrast,
     dyslexicFont:
       typeof s.dyslexicFont === 'boolean' ? s.dyslexicFont : DEFAULT_SETTINGS.dyslexicFont,
-    showFingerGuideLine:
-      typeof s.showFingerGuideLine === 'boolean'
-        ? s.showFingerGuideLine
-        : DEFAULT_SETTINGS.showFingerGuideLine,
     keyboardStyle: VALID_KEYBOARD_STYLES.has(s.keyboardStyle as string)
       ? (s.keyboardStyle as AppSettings['keyboardStyle'])
       : DEFAULT_SETTINGS.keyboardStyle
@@ -321,13 +322,13 @@ export function getGuestSettingsRawIfStored(): AppSettings | null {
 
 export function getUserSettingsCache(
   userId: string
-): { settings: AppSettings; updatedAt: number } | null {
+): StoredSettingsEntry | null {
   const storage = getStorage();
   if (!storage || !userId) return null;
   try {
     const raw = storage.getItem(getUserSettingsCacheKey(userId));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { settings?: unknown; updatedAt?: unknown };
+    const parsed = JSON.parse(raw) as { settings?: unknown; updatedAt?: unknown; analyticsOptOut?: unknown };
     if (!parsed || typeof parsed !== 'object' || !parsed.settings) return null;
     const updatedAt =
       typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt)
@@ -335,6 +336,7 @@ export function getUserSettingsCache(
         : 0;
     return {
       settings: sanitizeAppSettings(parsed.settings),
+      analyticsOptOut: typeof parsed.analyticsOptOut === 'boolean' ? parsed.analyticsOptOut : undefined,
       updatedAt
     };
   } catch {
@@ -345,32 +347,25 @@ export function getUserSettingsCache(
 export function saveUserSettingsCache(
   userId: string,
   settings: AppSettings,
-  updatedAt = Date.now()
+  updatedAt = Date.now(),
+  analyticsOptOut?: boolean
 ): void {
   const storage = getStorage();
-  if (!storage || !userId) return;
-  try {
-    storage.setItem(
-      getUserSettingsCacheKey(userId),
-      JSON.stringify({
-        settings: sanitizeAppSettings(settings),
-        updatedAt
-      })
-    );
-  } catch {
-    // Ignore
-  }
+  if (!storage || !userId) throw new Error('Settings cannot be saved on this device.');
+  storage.setItem(getUserSettingsCacheKey(userId), JSON.stringify({
+    settings: sanitizeAppSettings(settings), analyticsOptOut, updatedAt
+  }));
 }
 
 export function getPendingSettingsSync(
   userId: string
-): { settings: AppSettings; updatedAt: number } | null {
+): StoredSettingsEntry | null {
   const storage = getStorage();
   if (!storage || !userId) return null;
   try {
     const raw = storage.getItem(getPendingSettingsKey(userId));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { settings?: unknown; updatedAt?: unknown };
+    const parsed = JSON.parse(raw) as { settings?: unknown; updatedAt?: unknown; analyticsOptOut?: unknown };
     if (!parsed || !parsed.settings) return null;
     const updatedAt =
       typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt)
@@ -378,6 +373,7 @@ export function getPendingSettingsSync(
         : Date.now();
     return {
       settings: sanitizeAppSettings(parsed.settings),
+      analyticsOptOut: typeof parsed.analyticsOptOut === 'boolean' ? parsed.analyticsOptOut : undefined,
       updatedAt
     };
   } catch {
@@ -387,23 +383,29 @@ export function getPendingSettingsSync(
 
 export function setPendingSettingsSync(
   userId: string,
-  value: { settings: AppSettings; updatedAt: number } | null
+  value: StoredSettingsEntry | null
 ): void {
   const storage = getStorage();
-  if (!storage || !userId) return;
-  try {
-    if (!value) {
-      storage.removeItem(getPendingSettingsKey(userId));
-    } else {
-      storage.setItem(
-        getPendingSettingsKey(userId),
-        JSON.stringify({
-          settings: sanitizeAppSettings(value.settings),
-          updatedAt: value.updatedAt
-        })
-      );
-    }
-  } catch {
-    // Ignore
+  if (!storage || !userId) throw new Error('Settings cannot be queued on this device.');
+  if (!value) {
+    storage.removeItem(getPendingSettingsKey(userId));
+  } else {
+    storage.setItem(getPendingSettingsKey(userId), JSON.stringify({
+      settings: sanitizeAppSettings(value.settings),
+      analyticsOptOut: value.analyticsOptOut,
+      updatedAt: value.updatedAt
+    }));
   }
+}
+
+/** A successful upload may only acknowledge the exact revision it sent. */
+export function clearPendingSettingsIfMatches(
+  userId: string,
+  entry: StoredSettingsEntry
+): boolean {
+  const current = getPendingSettingsSync(userId);
+  if (!current || current.updatedAt !== entry.updatedAt || current.analyticsOptOut !== entry.analyticsOptOut ||
+      JSON.stringify(current.settings) !== JSON.stringify(sanitizeAppSettings(entry.settings))) return false;
+  setPendingSettingsSync(userId, null);
+  return true;
 }

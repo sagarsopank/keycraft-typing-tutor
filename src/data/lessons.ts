@@ -1,4 +1,15 @@
-import { CurriculumSection, Lesson, LessonLevel } from '../types';
+import {
+  CurriculumSection,
+  Lesson,
+  LessonLevel,
+  LessonStepType
+} from '../types';
+import {
+  formatKeyBadgeLabel,
+  getFingerAccessibleName,
+  getKeyInfoForChar,
+  hasTactileBump
+} from './keyboard';
 
 interface LessonBlueprint {
   id: number;
@@ -29,231 +40,386 @@ function buildChunksFromList(patterns: string[], count: number): string[] {
   return result;
 }
 
-function buildLessonLevels(bp: LessonBlueprint): LessonLevel[] {
+/** Deterministic PRNG (Mulberry32) so randomized Section Review drills stay testable & reproducible */
+function createSeededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Builds clean human-readable Finger Guide hint highlighting tactile F/J bumps + assigned fingers */
+function buildFingerGuideHint(focusKeys: string[]): string {
+  const unique = Array.from(new Set(focusKeys));
+  const parts = unique.map((k) => {
+    const info = getKeyInfoForChar(k);
+    const fingerName = getFingerAccessibleName(info.finger) || 'Assigned finger';
+    const label = formatKeyBadgeLabel(k);
+    const bumpNote = hasTactileBump(k) ? ' (tactile bump)' : '';
+    return `${fingerName} presses ${label}${bumpNote}`;
+  });
+
+  const bothBumpsIncluded = unique.includes('f') && unique.includes('j');
+  if (bothBumpsIncluded) {
+    return `${parts.join(' • ')}. Locate the raised home-row bumps under F and J without looking down.`;
+  }
+  return `Anchor hands on the F & J tactile bumps: ${parts.join(' • ')}.`;
+}
+
+/**
+ * Step 1 (Learn): Clear single-key & alternating discovery patterns introducing the focus key pair
+ */
+function buildLearnPatterns(focusA: string, focusB: string): string[] {
+  if (focusB === '\n') {
+    return [
+      `${focusA.repeat(4)}${focusB}${focusA}${focusA}${focusB}`,
+      `${focusA}${focusA} ${focusA}${focusA} ${focusA}${focusB}`,
+      `${focusA} ${focusA} ${focusA} ${focusA}${focusB}`,
+      `${focusA}${focusA}${focusA} ${focusA}${focusA}${focusB}`
+    ];
+  }
+  if (focusB === ' ') {
+    return [
+      `${focusA.repeat(4)} ${focusA.repeat(3)}`,
+      `${focusA}${focusA} ${focusA}${focusA} ${focusA}${focusA}`,
+      `${focusA} ${focusA} ${focusA} ${focusA} `,
+      `${focusA}${focusA}${focusA} ${focusA}${focusA}${focusA} `
+    ];
+  }
+  return [
+    `${focusA.repeat(4)}${focusB.repeat(4)}`,
+    `${focusB.repeat(4)}${focusA.repeat(4)}`,
+    `${focusA}${focusA} ${focusB}${focusB} ${focusA}${focusB}`,
+    `${focusA}${focusB}${focusA}${focusB} ${focusB}${focusA} `,
+    `${focusB}${focusA}${focusB}${focusA} ${focusA}${focusB} `
+  ];
+}
+
+/**
+ * Step 2 (Review): Repeat ONLY the focus keys (e.g. "fff jjj fjf jfj ffjj jjff")
+ */
+function buildReviewPatterns(focusKeys: string[]): string[] {
+  const letters = focusKeys.filter((k) => k !== ' ' && k !== '\n');
+  const includesEnter = focusKeys.includes('\n');
+
+  if (letters.length === 0) {
+    return ['   f   j', ' f  j  f', 'ff jj ff', 'f j f j '];
+  }
+  if (letters.length === 1) {
+    const k = letters[0];
+    if (includesEnter) {
+      return [
+        `${k}${k}${k}\n${k}${k}${k}\n`,
+        `${k}${k} ${k}${k}${k}\n`,
+        `${k}${k}${k}${k} ${k}${k}\n`
+      ];
+    }
+    return [
+      `${k}${k}${k} ${k}${k}${k} `,
+      `${k}${k} ${k}${k} ${k}${k}`,
+      `${k} ${k}${k} ${k}${k}${k} `,
+      `${k}${k}${k}${k} ${k}${k}${k}`
+    ];
+  }
+
+  const [a, b] = letters;
+  if (includesEnter) {
+    return [
+      `${a}${a}${a}\n${b}${b}${b}\n`,
+      `${a}${b}${a}\n${b}${a}${b}\n`,
+      `${a}${a}${b}${b}\n${b}${b}${a}\n`,
+      `${a}${a} ${b}${b} ${a}\n`
+    ];
+  }
+  return [
+    `${a}${a}${a} ${b}${b}${b} `,
+    `${a}${b}${a} ${b}${a}${b} `,
+    `${a}${a}${b}${b} ${b}${b}${a}${a}`,
+    `${b}${b}${a}${a} ${a}${a}${b}${b}`,
+    `${a}${b}${b} ${b}${a}${a} `
+  ];
+}
+
+/**
+ * Step 3 (Practice): Mix new focus keys systematically with earlier cumulative keys
+ */
+function buildPracticePatterns(
+  focusKeys: string[],
+  earlierKeys: string[],
+  wordChunks: string[],
+  preferWords: boolean
+): string[] {
+  const newChars = focusKeys.filter((k) => k !== ' ' && k !== '\n');
+  const [n1, n2 = n1] = newChars.length > 0 ? newChars : ['f', 'j'];
+  const priorLetters = earlierKeys.filter((k) => k !== ' ' && k !== '\n');
+  const [e1 = 'f', e2 = e1, e3 = 'j', e4 = e2] = priorLetters;
+  const hasEnter = focusKeys.includes('\n');
+
+  const mixChunks = hasEnter
+    ? [
+        `${n1}${e1} ${e2}${n1}\n${e3}`,
+        `${e1}${n1}${e2}\n${n1}${e3}\n`,
+        `${e3}${e1} ${n1}${e2} ${e4}\n`
+      ]
+    : [
+        `${n1}${n2} ${n2}${n1} ${n1}${e1}`,
+        `${n1}${e1}${n2} ${n2}${e2}${n1}`,
+        `${e1}${n1} ${e2}${n2} ${e3}${n1}`,
+        `${n1}${n1}${e1} ${n2}${n2}${e2}`,
+        `${e4}${n2} ${e1}${n1} ${n2}${e3}`
+      ];
+
+  if (preferWords && wordChunks.length > 0) {
+    return [...wordChunks.map(makeChunk), ...mixChunks];
+  }
+  return mixChunks;
+}
+
+/**
+ * Step 5 (Section Review): Short randomized sequences checking every key covered so far
+ */
+function buildSectionReviewPatterns(
+  coveredKeys: string[],
+  seed: number,
+  chunkCount = 24
+): string[] {
+  const nonSpace = coveredKeys.filter((k) => k !== ' ' && k !== '\n');
+  const allowEnter = coveredKeys.includes('\n');
+  const pool = nonSpace.length > 0 ? nonSpace : ['f', 'j'];
+  const rng = createSeededRng(seed);
+  const chunks: string[] = [];
+
+  for (let i = 0; i < chunkCount; i++) {
+    let chunk = '';
+    for (let pos = 0; pos < 8; pos++) {
+      // Insert natural word spaces after 3-char groups (never at start of chunk)
+      if (pos === 3 || pos === 6) {
+        chunk += allowEnter && pos === 6 && i % 3 === 2 ? '\n' : ' ';
+        continue;
+      }
+      const pickIdx = Math.floor(rng() * pool.length);
+      chunk += pool[pickIdx] ?? pool[0];
+    }
+    chunks.push(chunk);
+  }
+  return chunks;
+}
+
+function makeLevel(params: {
+  levelNumber: number;
+  title: string;
+  step: LessonStepType;
+  stepNumber: 1 | 2 | 3 | 4 | 5;
+  focusKeys: string[];
+  guideHint: string;
+  style: LessonLevel['style'];
+  targetKeys: string[];
+  patterns: string[];
+  totalChunks?: number;
+}): LessonLevel {
+  const stepLabels: Record<LessonStepType, string> = {
+    learn: '1. Learn',
+    review: '2. Review',
+    practice: '3. Practice',
+    play: '4. Play',
+    'section-review': '5. Section Review'
+  };
+  const count = params.totalChunks ?? 24;
+  return {
+    levelNumber: params.levelNumber,
+    title: params.title,
+    step: params.step,
+    stepNumber: params.stepNumber,
+    stepLabel: stepLabels[params.step],
+    focusKeys: params.focusKeys,
+    guideHint: params.guideHint,
+    style: params.style,
+    targetKeys: params.targetKeys,
+    minDurationSeconds: 90,
+    lines: buildChunksFromList(params.patterns, count),
+    repeatBlocks: buildChunksFromList(params.patterns, 10)
+  };
+}
+
+function buildLessonLevels(bp: LessonBlueprint, priorUnlocked: string[]): LessonLevel[] {
   const [k1, k2, k3] = bp.primaryKeys;
-  const thirdKey = k3 ?? bp.anchorKeys[0] ?? ' ';
-  const a1 = bp.anchorKeys[0] ?? k1;
-  const a2 = bp.anchorKeys[1] ?? k2;
-  const isSpaceThird = thirdKey === ' ';
-  const isEnterSecond = k2 === '\n';
+  const pairA = [k1, k2];
+  const labelA1 = formatKeyBadgeLabel(k1);
+  const labelA2 = formatKeyBadgeLabel(k2);
 
-  // Level 1 (Tiles): First key focus — opens with 8 identical tiles (Screenshot 1 style)
-  const l1Base = [
-    k1.repeat(8),
-    k1.repeat(8),
-    `${k1.repeat(7)}${k2}`,
-    `${k1.repeat(4)}${k2}${k1.repeat(3)}`,
-    `${k1.repeat(3)}${k2}${k1.repeat(3)}${k2}`,
-    `${k1}${k1}${k2}${k1}${k1}${k2}${k1}${k1}`
-  ];
-  const l1Lines = buildChunksFromList(l1Base, 24);
-  const l1Repeat = buildChunksFromList(l1Base.slice(2), 10);
+  // Cycle 2 focuses on the 3rd lesson key (paired with an anchor) or advanced pair mastery for 2-key lessons
+  const hasThirdKey = Boolean(k3);
+  const focusCycle2 = hasThirdKey
+    ? k3 === ' '
+      ? [' ', k1, k2]
+      : [k3, bp.anchorKeys[0] ?? k1]
+    : [k1, k2];
+  const labelC2 = hasThirdKey ? formatKeyBadgeLabel(k3) : `${labelA1} & ${labelA2}`;
 
-  // Level 2 (Tiles): Second key focus & alternation (Screenshot 2 style)
-  const l2Base = isEnterSecond
-    ? [
-        `${k1}${k1}${k1}\n${k1}${k1}${k1}\n`,
-        `${k1}${k1}\n${k1}${k1}\n${k1}\n`,
-        `${k1}\n${k1}\n${k1}\n${k1}\n`,
-        `${a1}${k1}\n${a2}${k1}\n${k1}\n`
-      ]
-    : [
-        `${k2}${k2}${k2}${k1}${k2}${k2}${k2}${k1}`,
-        `${k2.repeat(4)}${k1.repeat(4)}`,
-        `${k2}${k2}${k1}${k2}${k2}${k1}${k2}${k1}`,
-        `${k1}${k2}${k1}${k2}${k1}${k2}${k1}${k2}`,
-        `${k2}${k1}${k2}${k2}${k1}${k2}${k1}${k1}`
-      ];
-  const l2Lines = buildChunksFromList(l2Base, 24);
-  const l2Repeat = buildChunksFromList(l2Base, 10);
+  const coveredAfterCycle1 = Array.from(new Set([' ', ...priorUnlocked, k1, k2]));
+  const coveredAfterCycle2 = Array.from(new Set([...coveredAfterCycle1, ...(k3 ? [k3] : [])]));
 
-  // Level 3 (Column Drop): Screenshot 3 style — starts with k1, k2, k2, k1 in the 4 lanes
-  const l3Base = [
-    `${k1}${k2}${k2}${k1}${k2}${k1}${k2}${k1}`,
-    `${k2}${k1}${k1}${k2}${k1}${k2}${k1}${k2}`,
-    `${k1}${k1}${k2}${k2}${k1}${k2}${k1}${k2}`,
-    `${k2}${k2}${k1}${k1}${k2}${k1}${k2}${k1}`
-  ];
-  const l3Lines = buildChunksFromList(l3Base, 24);
-  const l3Repeat = buildChunksFromList(l3Base, 10);
+  // Cycle 1: Steps 1 -> 5 for primary key pair (k1 & k2)
+  const l1Patterns = buildLearnPatterns(k1, k2);
+  const l2Patterns =
+    bp.id === 1
+      ? ['fff jjj ', 'fjf jfj ', 'ffjjjjff', 'jjffffjj', 'fffjjjfj']
+      : buildReviewPatterns(pairA);
+  const l3Patterns =
+    bp.id === 1
+      ? ['fj fj jf', 'jf fjj  ', 'jff fjf ', 'fjj jff ', 'jf fj jj']
+      : buildPracticePatterns(pairA, priorUnlocked.length > 0 ? priorUnlocked : bp.anchorKeys, bp.wordChunks, false);
+  const l4Patterns = buildPracticePatterns(
+    pairA,
+    priorUnlocked.length > 0 ? priorUnlocked : bp.anchorKeys,
+    [],
+    false
+  );
+  const l5Patterns = buildSectionReviewPatterns(coveredAfterCycle1, bp.id * 101 + 5, 24);
 
-  // Level 4 (Tiles): Introduce 3rd key (or Space/anchor blend for 2-key lessons)
-  const l4Base = isSpaceThird
-    ? [
-        `${k1}${k2} ${k1}${k2} ${k1}${k2}`,
-        `${k1}${k1} ${k2}${k2} ${k1}${k2}`,
-        `${k1} ${k2} ${k1} ${k2} `,
-        `${k2}${k1} ${k1}${k2} ${k2}${k1}`
-      ]
-    : [
-        `${thirdKey.repeat(4)}${k1}${k2}${thirdKey}${thirdKey}`,
-        `${thirdKey}${thirdKey} ${thirdKey}${thirdKey} ${k1}${k2}`,
-        `${k1}${thirdKey} ${k2}${thirdKey} ${k1}${k2}`,
-        `${thirdKey}${k1}${k2} ${thirdKey}${k2}${k1}`
-      ];
-  const l4Lines = buildChunksFromList(l4Base, 24);
-  const l4Repeat = buildChunksFromList(l4Base, 10);
-
-  // Level 5 (Column Drop): All target keys of the lesson
-  const l5Base = isSpaceThird
-    ? [
-        `${k1}${k2} ${k2}${k1} ${k1}${k2}`,
-        `${k1} ${k1}${k2} ${k2} ${k1}`,
-        `${k2}${k1} ${k1} ${k2}${k1}`,
-        `${k1}${k2}${k1} ${k2}${k1}${k2} `
-      ]
-    : [
-        `${k1}${k2}${thirdKey}${k1}${k2}${thirdKey}${k1}${k2}`,
-        `${thirdKey}${k2}${k1}${thirdKey}${k1}${k2}${thirdKey}${k1}`,
-        `${k1}${thirdKey}${k2} ${k2}${thirdKey}${k1} `,
-        `${k2}${k1}${thirdKey}${a1}${k1}${k2}${thirdKey}${a2}`
-      ];
-  const l5Lines = buildChunksFromList(l5Base, 24);
-  const l5Repeat = buildChunksFromList(l5Base, 10);
-
-  // Level 6 (Tiles): Double-tap & mirror rhythm drills
-  const l6Base = isSpaceThird
-    ? [
-        `${k1}${k1} ${k2}${k2} ${k1}${k1}`,
-        `${k2}${k2} ${k1}${k1} ${k2}${k2}`,
-        `${k1}${k2}${k2} ${k2}${k1}${k1} `,
-        `${k1}${k1}${k2} ${k2}${k2}${k1} `
-      ]
-    : [
-        `${k1}${k1}${k2}${k2}${thirdKey}${thirdKey} ${k1}`,
-        `${thirdKey}${thirdKey}${k2}${k2}${k1}${k1} ${k2}`,
-        `${k1}${k2} ${k2}${thirdKey} ${thirdKey}${k1}`,
-        `${a1}${k1} ${a2}${k2} ${a1}${thirdKey}`
-      ];
-  const l6Lines = buildChunksFromList(l6Base, 24);
-  const l6Repeat = buildChunksFromList(l6Base, 10);
-
-  // Level 7 (Column Drop): Cumulative review drop with anchor keys
-  const l7Base = [
-    `${k1}${a1}${k2}${a2}${thirdKey}${k1}${a1}${k2}`,
-    `${a1}${k1}${a2}${k2}${k1}${thirdKey}${a2}${k2}`,
-    `${k2}${k1}${thirdKey}${a1}${a2}${k2}${k1}${thirdKey}`,
-    `${thirdKey}${a1}${k1}${a2}${k2}${k1}${thirdKey}${a1}`
-  ];
-  const l7Lines = buildChunksFromList(l7Base, 24);
-  const l7Repeat = buildChunksFromList(l7Base, 10);
-
-  // Level 8 (Tiles): Real words & natural syllable flows using unlocked keys
-  const wordPatterns = bp.wordChunks.map(makeChunk);
-  const l8Lines = buildChunksFromList(wordPatterns, 24);
-  const l8Repeat = buildChunksFromList(wordPatterns, 10);
-
-  // Level 9 (Column Drop): Fast reach & speed column drops
-  const l9Base = [
-    ...wordPatterns.slice(0, 3),
-    `${k1}${thirdKey}${k2}${a1}${k2}${k1}${a2}${thirdKey}`,
-    `${a2}${k2}${thirdKey}${k1}${a1}${thirdKey}${k1}${k2}`
-  ];
-  const l9Lines = buildChunksFromList(l9Base, 24);
-  const l9Repeat = buildChunksFromList(l9Base, 10);
-
-  // Level 10 (Tiles): Lesson mastery benchmark
-  const l10Base = [
-    ...wordPatterns,
-    `${k1}${k2}${thirdKey} ${k2}${k1}${thirdKey} `,
-    `${a1}${k1}${k2} ${a2}${thirdKey}${k1} `
-  ];
-  const l10Lines = buildChunksFromList(l10Base, 26);
-  const l10Repeat = buildChunksFromList(l10Base, 10);
+  // Cycle 2: Steps 1 -> 5 for 3rd key / cumulative pair mastery + Section Review
+  const l6Patterns =
+    k3 === ' '
+      ? buildLearnPatterns(k1, ' ')
+      : k3
+      ? buildLearnPatterns(k3, bp.anchorKeys[0] ?? k1)
+      : buildLearnPatterns(k2, bp.anchorKeys[0] ?? k1);
+  const l7Patterns =
+    k3 === ' '
+      ? ['f j f j ', 'ff jj f ', 'jj ff j ', 'fj f jf ', 'fjj jff ']
+      : k3
+      ? buildReviewPatterns([k3])
+      : buildReviewPatterns([k1, k2]);
+  const l8Patterns = buildPracticePatterns(
+    focusCycle2,
+    coveredAfterCycle1,
+    bp.wordChunks,
+    true
+  );
+  const l9Patterns = buildPracticePatterns(
+    hasThirdKey ? [k1, k2, k3] : [k1, k2],
+    coveredAfterCycle2,
+    bp.wordChunks,
+    true
+  );
+  const l10Patterns = buildSectionReviewPatterns(coveredAfterCycle2, bp.id * 211 + 10, 26);
 
   return [
-    {
+    makeLevel({
       levelNumber: 1,
-      title: `Learn ${k1.toUpperCase()} Key`,
+      title: `Learn ${labelA1} & ${labelA2} Keys`,
+      step: 'learn',
+      stepNumber: 1,
+      focusKeys: pairA,
+      guideHint: buildFingerGuideHint(pairA),
       style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l1Lines,
-      repeatBlocks: l1Repeat
-    },
-    {
+      patterns: l1Patterns
+    }),
+    makeLevel({
       levelNumber: 2,
-      title: isEnterSecond
-        ? 'Z & Enter Key Pairing'
-        : `Learn ${k2 === ' ' ? 'Space' : k2.toUpperCase()} & ${k1.toUpperCase()}`,
+      title: `Review ${labelA1} & ${labelA2} Only`,
+      step: 'review',
+      stepNumber: 2,
+      focusKeys: pairA,
+      guideHint: `Repeat only ${labelA1} & ${labelA2} cleanly to lock in finger muscle memory.`,
       style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l2Lines,
-      repeatBlocks: l2Repeat
-    },
-    {
+      patterns: l2Patterns
+    }),
+    makeLevel({
       levelNumber: 3,
-      title: 'Column Key Drop Drill',
-      style: 'column-drop',
+      title: `Practice ${labelA1}, ${labelA2} & Earlier`,
+      step: 'practice',
+      stepNumber: 3,
+      focusKeys: pairA,
+      guideHint: `Blend ${labelA1} & ${labelA2} with keys you mastered earlier.`,
+      style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l3Lines,
-      repeatBlocks: l3Repeat
-    },
-    {
+      patterns: l3Patterns
+    }),
+    makeLevel({
       levelNumber: 4,
-      title: isSpaceThird ? 'Add Space Bar Rhythm' : `Add ${thirdKey.toUpperCase()} Key`,
-      style: 'tiles',
+      title: `Play: Catch ${labelA1} & ${labelA2}`,
+      step: 'play',
+      stepNumber: 4,
+      focusKeys: pairA,
+      guideHint: `Catch falling ${labelA1} & ${labelA2} letters before they hit the ground.`,
+      style: 'falling-game',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l4Lines,
-      repeatBlocks: l4Repeat
-    },
-    {
+      patterns: l4Patterns
+    }),
+    makeLevel({
       levelNumber: 5,
-      title: 'Full Key Column Drop',
-      style: 'column-drop',
+      title: `${bp.section} Checkpoint`,
+      step: 'section-review',
+      stepNumber: 5,
+      focusKeys: coveredAfterCycle1,
+      guideHint: `Random sequences checking everything covered up to ${labelA1} & ${labelA2}.`,
+      style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l5Lines,
-      repeatBlocks: l5Repeat
-    },
-    {
+      patterns: l5Patterns
+    }),
+    makeLevel({
       levelNumber: 6,
-      title: 'Double-Tap Cadence',
+      title: hasThirdKey ? `Learn ${labelC2} Key` : `Learn ${labelC2} Reach`,
+      step: 'learn',
+      stepNumber: 1,
+      focusKeys: focusCycle2,
+      guideHint: buildFingerGuideHint(focusCycle2),
       style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l6Lines,
-      repeatBlocks: l6Repeat
-    },
-    {
+      patterns: l6Patterns
+    }),
+    makeLevel({
       levelNumber: 7,
-      title: 'Cumulative Reach Drop',
-      style: 'column-drop',
+      title: hasThirdKey ? `Review ${labelC2} Isolation` : `Review ${labelC2} Patterns`,
+      step: 'review',
+      stepNumber: 2,
+      focusKeys: k3 === ' ' ? [' ', k1, k2] : hasThirdKey ? [k3] : [k1, k2],
+      guideHint: `Repeat ${labelC2} drills without looking down at your keyboard.`,
+      style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l7Lines,
-      repeatBlocks: l7Repeat
-    },
-    {
+      patterns: l7Patterns
+    }),
+    makeLevel({
       levelNumber: 8,
-      title: 'Pattern & Word Flows',
+      title: 'Practice Mixed Words',
+      step: 'practice',
+      stepNumber: 3,
+      focusKeys: bp.primaryKeys,
+      guideHint: `Combine ${bp.keysLabel} smoothly with earlier words and phrases.`,
       style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l8Lines,
-      repeatBlocks: l8Repeat
-    },
-    {
+      patterns: l8Patterns
+    }),
+    makeLevel({
       levelNumber: 9,
-      title: 'Speed Column Challenge',
-      style: 'column-drop',
+      title: 'Play: Full Key Drop Game',
+      step: 'play',
+      stepNumber: 4,
+      focusKeys: bp.primaryKeys,
+      guideHint: `Speed round — type all ${bp.keysLabel} & anchor letters before landing.`,
+      style: 'falling-game',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l9Lines,
-      repeatBlocks: l9Repeat
-    },
-    {
+      patterns: l9Patterns
+    }),
+    makeLevel({
       levelNumber: 10,
-      title: 'Lesson Mastery Benchmark',
+      title: `${bp.section} Review`,
+      step: 'section-review',
+      stepNumber: 5,
+      focusKeys: coveredAfterCycle2,
+      guideHint: `Full random check across all keys learned from Lesson 1 through Lesson ${bp.id}.`,
       style: 'tiles',
       targetKeys: bp.primaryKeys,
-      minDurationSeconds: 90,
-      lines: l10Lines,
-      repeatBlocks: l10Repeat
-    }
+      patterns: l10Patterns,
+      totalChunks: 26
+    })
   ];
 }
 
@@ -263,11 +429,11 @@ const LESSON_BLUEPRINTS: LessonBlueprint[] = [
     id: 1,
     title: 'J, F, and Space',
     section: 'Starting Out',
-    keysLabel: 'J • F • Space',
+    keysLabel: 'F • J • Space',
     description: 'Anchor your index fingers on the home row bumps F and J with thumb Space rhythm.',
-    primaryKeys: ['j', 'f', ' '],
-    anchorKeys: ['j', 'f'],
-    wordChunks: ['jf jf jf', 'jj ff jj', 'jff fjj ', 'f j f j ', 'jjf ffj ', 'fj jf fj']
+    primaryKeys: ['f', 'j', ' '],
+    anchorKeys: ['f', 'j'],
+    wordChunks: ['fj fj jf', 'fjj jff ', 'jj ff jj', 'f j f j ', 'jjf ffj ', 'fjf jfj ']
   },
   {
     id: 2,
@@ -375,14 +541,24 @@ const LESSON_BLUEPRINTS: LessonBlueprint[] = [
   }
 ];
 
-export const LESSONS: Lesson[] = LESSON_BLUEPRINTS.map((bp) => ({
-  id: bp.id,
-  title: bp.title,
-  section: bp.section,
-  keysLabel: bp.keysLabel,
-  description: bp.description,
-  levels: buildLessonLevels(bp)
-}));
+export const LESSONS: Lesson[] = (() => {
+  const cumulativeUnlocked = new Set<string>([' ']);
+  return LESSON_BLUEPRINTS.map((bp) => {
+    const prior = Array.from(cumulativeUnlocked);
+    const levels = buildLessonLevels(bp, prior);
+    for (const k of bp.primaryKeys) {
+      cumulativeUnlocked.add(k);
+    }
+    return {
+      id: bp.id,
+      title: bp.title,
+      section: bp.section,
+      keysLabel: bp.keysLabel,
+      description: bp.description,
+      levels
+    };
+  });
+})();
 
 export const CURRICULUM_SECTIONS: CurriculumSection[] = [
   'Starting Out',
@@ -433,15 +609,17 @@ export function generateTroubledKeyDrill(troubledKeys: Record<string, number>): 
     keysLabel: displayFocus,
     description: 'Targeted practice to eliminate errors on keys you struggled with.',
     levels: [
-      {
+      makeLevel({
         levelNumber: 1,
         title: `Focus Drill (${displayFocus})`,
+        step: 'practice',
+        stepNumber: 3,
+        focusKeys,
+        guideHint: `Target weak keys cleanly: ${displayFocus}.`,
         style: 'tiles',
         targetKeys: focusKeys,
-        minDurationSeconds: 90,
-        lines: buildChunksFromList(basePatterns, 24),
-        repeatBlocks: buildChunksFromList(basePatterns, 10)
-      }
+        patterns: basePatterns
+      })
     ]
   };
 }

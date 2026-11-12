@@ -10,7 +10,6 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { updateUserPassword, validatePassword } from '../services/authService';
-import { useTheme } from '../context/ThemeContext';
 
 interface ResetPasswordPageProps {
   isAuthenticated: boolean;
@@ -25,7 +24,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
   onBackToPractice,
   onOpenAuthModal
 }) => {
-  const { isDarkNeon } = useTheme();
+  
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNew, setShowNew] = useState(false);
@@ -83,33 +82,29 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
 
         {isComplete ? (
           <div
-            className={`p-4 rounded-2xl border space-y-3 ${
-              isDarkNeon
-                ? 'bg-[#00E59B]/15 border-[#00E59B]/40 text-emerald-100'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            className={`kc-status-success p-4 rounded-2xl border space-y-3 ${
+              'bg-emerald-50 border-emerald-200 text-emerald-800'
             }`}
           >
             <div className="flex items-center gap-2 font-bold text-sm">
-              <CheckCircle2 className={`w-5 h-5 ${isDarkNeon ? 'text-[#00E59B]' : 'text-emerald-600'}`} />
+              <CheckCircle2 className={`w-5 h-5 ${'text-emerald-600'}`} />
               <span>Password Updated Successfully</span>
             </div>
-            <p className={`text-xs ${isDarkNeon ? 'text-emerald-200/80' : 'text-emerald-700'}`}>
+            <p className={`text-xs ${'text-emerald-700'}`}>
               Your password has been changed and your session is active.
             </p>
             <button
               type="button"
               onClick={onSuccessComplete}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105 transition"
+              className="w-full py-2.5 rounded-xl kc-btn-primary text-xs font-bold shadow-md transition"
             >
               Continue to Practice
             </button>
           </div>
         ) : !isAuthenticated ? (
           <div
-            className={`p-4 rounded-2xl border space-y-3 ${
-              isDarkNeon
-                ? 'bg-amber-500/15 border-amber-400/40 text-amber-100'
-                : 'bg-amber-50 border-amber-200 text-amber-900'
+            className={`kc-status-warning p-4 rounded-2xl border space-y-3 ${
+              'bg-amber-50 border-amber-200 text-amber-900'
             }`}
           >
             <p className="text-xs leading-relaxed">
@@ -119,7 +114,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold hover:brightness-110 transition"
+              className="px-4 py-2 rounded-xl kc-btn-primary text-xs font-bold transition"
             >
               Open Sign In Dialog
             </button>
@@ -129,10 +124,8 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             {errorMsg && (
               <div
                 role="alert"
-                className={`p-3 rounded-xl border text-xs flex items-start gap-2 ${
-                  isDarkNeon
-                    ? 'bg-rose-500/15 border-rose-400/40 text-rose-200'
-                    : 'bg-rose-50 border-rose-200 text-rose-700'
+                className={`kc-status-danger p-3 rounded-xl border text-xs flex items-start gap-2 ${
+                  'bg-rose-50 border-rose-200 text-rose-700'
                 }`}
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -197,7 +190,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105 disabled:opacity-60 transition flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-xl kc-btn-primary text-xs font-bold shadow-md disabled:opacity-60 transition flex items-center justify-center gap-2"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>{isSubmitting ? 'Updating Password...' : 'Update Password'}</span>

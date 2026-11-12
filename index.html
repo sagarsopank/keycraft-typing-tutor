@@ -1,35 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="home">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08254B" />
+    <meta name="theme-color" content="#1746D1" />
+    <style>html[data-page="home"],html[data-page="home"] body{background:#1746D1!important;color-scheme:light;transition:none}</style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <title>KeyCraft - Free Interactive Touch Typing Tutor &amp; Speed Practice</title>
-    <meta name="description" content="Master touch typing free online with KeyCraft's 11-lesson, 110-level guided curriculum, animated finger-by-finger hand guides, real-time WPM &amp; accuracy analytics, and mechanical key audio." />
+    <title>KeyCraft Typing | Free Guided Typing Lessons</title>
+    <meta name="description" content="Build your typing rhythm with KeyCraft: 11 guided lessons, 110 progressive levels, animated finger guides, and free practice. Start without an account." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://keycraft-typing-tutor.pages.dev/" />
 
     <!-- Open Graph / Social Sharing -->
-    <meta property="og:title" content="KeyCraft - Free Interactive Touch Typing Tutor" />
-    <meta property="og:description" content="Learn touch typing step by step across 11 lessons and 110 progressive levels with animated hand guides, net WPM tracking, and custom switch audio." />
+    <meta property="og:title" content="KeyCraft Typing | Free Guided Typing Lessons" />
+    <meta property="og:description" content="Build your typing rhythm. Explore 11 guided lessons and 110 levels, then start practicing free with no account required." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://keycraft-typing-tutor.pages.dev/" />
-    <meta property="og:site_name" content="KeyCraft" />
+    <meta property="og:site_name" content="Keycraft Typing" />
     <meta property="og:image" content="https://keycraft-typing-tutor.pages.dev/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="KeyCraft Interactive Touch Typing Tutor overview banner" />
+    <meta property="og:image:alt" content="Keycraft Typing interactive overview banner" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="KeyCraft - Free Interactive Touch Typing Tutor" />
-    <meta name="twitter:description" content="Practice touch typing online for free with 110 levels, 3D finger positioning guides, and real-time speed analytics." />
+    <meta name="twitter:title" content="KeyCraft Typing | Free Guided Typing Lessons" />
+    <meta name="twitter:description" content="Build your typing rhythm with guided lessons, finger cues, and free practice at your own pace." />
     <meta name="twitter:image" content="https://keycraft-typing-tutor.pages.dev/og-image.png" />
-    <meta name="twitter:image:alt" content="KeyCraft Interactive Touch Typing Tutor overview banner" />
+    <meta name="twitter:image:alt" content="Keycraft Typing interactive overview banner" />
 
     <!-- Schema.org Structured Data -->
     <script type="application/ld+json">
@@ -39,15 +40,15 @@
           {
             "@type": "WebSite",
             "@id": "https://keycraft-typing-tutor.pages.dev/#website",
-            "name": "KeyCraft",
+            "name": "Keycraft Typing",
             "url": "https://keycraft-typing-tutor.pages.dev/",
-            "description": "Interactive touch typing tutor with guided lessons, finger positioning overlays, and typing speed analytics."
+            "description": "Interactive touch typing platform with guided lessons, finger positioning overlays, and typing speed analytics."
           },
           {
             "@type": "WebApplication",
-            "@id": "https://keycraft-typing-tutor.pages.dev/#app",
-            "name": "KeyCraft Touch Typing Tutor",
-            "url": "https://keycraft-typing-tutor.pages.dev/",
+            "@id": "https://keycraft-typing-tutor.pages.dev/practice#app",
+            "name": "Keycraft Typing",
+            "url": "https://keycraft-typing-tutor.pages.dev/practice",
             "image": "https://keycraft-typing-tutor.pages.dev/og-image.png",
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web Browser",
@@ -72,20 +73,8 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Nunito:wght@500;600;700;800;900&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem('keycraft_ui_theme_v1');
-          var resolved =
-            t === 'glass-light' || t === 'claymorphism' || t === 'dark-neon' ? t : 'dark-neon';
-          document.documentElement.setAttribute('data-theme', resolved);
-          document.documentElement.style.colorScheme = resolved === 'dark-neon' ? 'dark' : 'light';
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark-neon');
-        }
-      })();
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@600;700;800&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

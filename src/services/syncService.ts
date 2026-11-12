@@ -4,6 +4,7 @@ import { AppSettings, PracticeSession } from '../types';
 import { isAnalyticsOptedOut } from './analyticsService';
 import {
   addSessionToUserCache,
+  clearPendingSettingsIfMatches,
   deduplicateAndSortSessions,
   enqueuePendingSyncSession,
   getGuestGenuineSessions,
@@ -20,7 +21,8 @@ import {
   saveUserSettingsCache,
   setPendingSettingsSync,
   setPendingSyncQueue,
-  setUserSessionsCache
+  setUserSessionsCache,
+  type StoredSettingsEntry
 } from '../utils/cloudStorageCache';
 
 type DbPracticeRow = Database['public']['Tables']['practice_sessions']['Row'];
@@ -82,7 +84,8 @@ export function fromDbPracticeSessionRow(row: DbPracticeRow): PracticeSession {
 export function toDbSettingsRow(
   userId: string,
   settings: AppSettings,
-  updatedAtMs = Date.now()
+  updatedAtMs = Date.now(),
+  analyticsOptOut = isAnalyticsOptedOut()
 ): DbSettingsInsert {
   const s = sanitizeAppSettings(settings);
   return {
@@ -97,11 +100,11 @@ export function toDbSettingsRow(
     stop_on_error: s.stopOnError,
     show_live_hud: s.showLiveHud,
     font_size: s.fontSize,
+    font_family: s.fontFamily,
     high_contrast: s.highContrast,
     dyslexic_font: s.dyslexicFont,
-    show_finger_guide_line: s.showFingerGuideLine,
     keyboard_style: s.keyboardStyle,
-    analytics_opt_out: isAnalyticsOptedOut(),
+    analytics_opt_out: analyticsOptOut,
     updated_at: new Date(updatedAtMs).toISOString()
   };
 }
@@ -122,9 +125,9 @@ export function fromDbSettingsRow(row: DbSettingsRow): {
     stopOnError: row.stop_on_error,
     showLiveHud: row.show_live_hud,
     fontSize: row.font_size,
+    fontFamily: row.font_family,
     highContrast: row.high_contrast,
     dyslexicFont: row.dyslexic_font,
-    showFingerGuideLine: row.show_finger_guide_line,
     keyboardStyle: row.keyboard_style
   });
   const parsedUpdated = Date.parse(row.updated_at);
@@ -152,27 +155,27 @@ export function mergeSessions(
   cloudSessions: PracticeSession[],
   localSessions: PracticeSession[]
 ): PracticeSession[] {
-  return deduplicateAndSortSessions([...cloudSessions, ...localSessions], 500);
+  return deduplicateAndSortSessions([...cloudSessions, ...localSessions]);
 }
 
 export function resolveSettingsConflict(
-  local: { settings: AppSettings; updatedAt: number } | null,
-  cloud: { settings: AppSettings; updatedAt: number } | null
-): { winner: 'cloud' | 'local' | 'none'; settings: AppSettings | null; updatedAt: number } {
+  local: StoredSettingsEntry | null,
+  cloud: StoredSettingsEntry | null
+): { winner: 'cloud' | 'local' | 'none'; settings: AppSettings | null; updatedAt: number; analyticsOptOut?: boolean } {
   if (!local && !cloud) {
     return { winner: 'none', settings: null, updatedAt: 0 };
   }
   if (cloud && !local) {
-    return { winner: 'cloud', settings: cloud.settings, updatedAt: cloud.updatedAt };
+    return { winner: 'cloud', ...cloud };
   }
   if (local && !cloud) {
-    return { winner: 'local', settings: local.settings, updatedAt: local.updatedAt };
+    return { winner: 'local', ...local };
   }
   // Both exist: pick newer timestamp (cloud wins ties so fresh device sync is deterministic)
   if (cloud!.updatedAt >= local!.updatedAt) {
-    return { winner: 'cloud', settings: cloud!.settings, updatedAt: cloud!.updatedAt };
+    return { winner: 'cloud', ...cloud! };
   }
-  return { winner: 'local', settings: local!.settings, updatedAt: local!.updatedAt };
+  return { winner: 'local', ...local! };
 }
 
 export interface SyncTransport {
@@ -182,7 +185,8 @@ export interface SyncTransport {
   ) => Promise<{ error: string | null }>;
   fetchPracticeSessions: (
     userId: string,
-    limit: number
+    limit: number,
+    offset?: number
   ) => Promise<{ rows: DbPracticeRow[]; error: string | null }>;
   upsertUserSettings: (row: DbSettingsInsert) => Promise<{ error: string | null }>;
   fetchUserSettings: (
@@ -202,13 +206,14 @@ export function createSupabaseSyncTransport(
       return { error: error ? error.message : null };
     },
 
-    async fetchPracticeSessions(userId, limit) {
+    async fetchPracticeSessions(userId, limit, offset = 0) {
       const { data, error } = await client
         .from('practice_sessions')
         .select('*')
         .eq('user_id', userId)
         .order('completed_at', { ascending: false })
-        .limit(limit);
+        .order('client_session_id', { ascending: true })
+        .range(offset, offset + limit - 1);
       return {
         rows: data || [],
         error: error ? error.message : null
@@ -241,7 +246,7 @@ async function uploadSessionsInChunks(
   userId: string,
   sessions: PracticeSession[]
 ): Promise<{ uploadedIds: string[]; failedIds: string[]; error: string | null }> {
-  const genuine = deduplicateAndSortSessions(sessions.filter(isGenuinePracticeSession), 500);
+  const genuine = deduplicateAndSortSessions(sessions.filter(isGenuinePracticeSession));
   if (genuine.length === 0) {
     return { uploadedIds: [], failedIds: [], error: null };
   }
@@ -254,7 +259,9 @@ async function uploadSessionsInChunks(
   for (let i = 0; i < genuine.length; i += CHUNK_SIZE) {
     const chunk = genuine.slice(i, i + CHUNK_SIZE);
     const rows = chunk.map((s) => toDbPracticeSessionRow(userId, s));
-    const res = await transport.upsertPracticeSessions(userId, rows);
+    const res = await transport.upsertPracticeSessions(userId, rows).catch(() => ({
+      error: 'Practice upload failed. Your results remain queued on this device.'
+    }));
     if (res.error) {
       lastError = res.error;
       failedIds.push(...chunk.map((s) => s.id));
@@ -266,6 +273,45 @@ async function uploadSessionsInChunks(
   return { uploadedIds, failedIds, error: lastError };
 }
 
+// Serialize uploads for each account so a slow old request cannot overtake a new
+// request. Local writes remain immediate and pending until their own acknowledgement.
+const settingsUploads = new Map<string, Promise<unknown>>();
+
+async function uploadPendingSettings(
+  transport: SyncTransport,
+  userId: string
+): Promise<{ error: string | null }> {
+  const previous = settingsUploads.get(userId) ?? Promise.resolve();
+  const operation = previous.catch(() => {}).then(async () => {
+    const entry = getPendingSettingsSync(userId);
+    if (!entry) return { error: null };
+    try {
+      const result = await transport.upsertUserSettings(toDbSettingsRow(userId, entry.settings, entry.updatedAt, entry.analyticsOptOut));
+      if (!result.error) clearPendingSettingsIfMatches(userId, entry);
+      return result;
+    } catch {
+      return { error: 'Settings could not be uploaded. Your changes are saved on this device.' };
+    }
+  });
+  settingsUploads.set(userId, operation);
+  try {
+    return await operation;
+  } finally {
+    if (settingsUploads.get(userId) === operation) settingsUploads.delete(userId);
+  }
+}
+
+async function fetchAllPracticeSessions(transport: SyncTransport, userId: string) {
+  const rows: DbPracticeRow[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const page = await transport.fetchPracticeSessions(userId, pageSize, offset);
+    if (page.error) return { rows, error: page.error };
+    rows.push(...page.rows);
+    if (page.rows.length < pageSize) return { rows, error: null };
+  }
+}
+
 export async function syncOnAuthenticatedSession(params: {
   transport: SyncTransport | null;
   userId: string;
@@ -273,6 +319,7 @@ export async function syncOnAuthenticatedSession(params: {
 }): Promise<{
   sessions: PracticeSession[];
   settings: AppSettings | null;
+  analyticsOptOut?: boolean;
   pendingCount: number;
   syncedNowCount: number;
   offline: boolean;
@@ -306,6 +353,7 @@ export async function syncOnAuthenticatedSession(params: {
     localBestSettings = {
       winner: 'local',
       settings: guestSettingsRaw,
+      analyticsOptOut: isAnalyticsOptedOut(),
       updatedAt: guestSettingsTimestamp
     };
   }
@@ -338,51 +386,60 @@ export async function syncOnAuthenticatedSession(params: {
   }
 
   // 2. Fetch cloud sessions and merge cleanly
-  const cloudSessionsRes = await transport.fetchPracticeSessions(userId, 500);
+  const cloudSessionsRes = await fetchAllPracticeSessions(transport, userId);
   let finalSessions = mergedLocal;
   if (cloudSessionsRes.error) {
     syncError = syncError || cloudSessionsRes.error;
   } else {
     const cloudSessions = cloudSessionsRes.rows.map(fromDbPracticeSessionRow);
     const remainingPending = getPendingSyncQueue(userId);
-    finalSessions = mergeSessions(cloudSessions, remainingPending);
+    finalSessions = mergeSessions(cloudSessions, mergeSessions(getUserSessionsCache(userId), remainingPending));
     setUserSessionsCache(userId, finalSessions);
   }
 
   // 3. Reconcile settings by timestamp
   let resolvedSettings = localBestSettings.settings;
+  let resolvedAnalyticsOptOut: boolean | undefined;
   const cloudSettingsRes = await transport.fetchUserSettings(userId);
   if (cloudSettingsRes.error) {
     syncError = syncError || cloudSettingsRes.error;
   } else {
     const cloudEntry = cloudSettingsRes.row ? fromDbSettingsRow(cloudSettingsRes.row) : null;
+    // Settings may have changed while the cloud request was in flight.
+    const currentPending = getPendingSettingsSync(userId);
+    const pendingChangedDuringSync = currentPending && JSON.stringify(currentPending) !== JSON.stringify(pendingUserSettings);
+    const currentLocal = resolveSettingsConflict(currentPending, getUserSettingsCache(userId));
+    if (currentLocal.settings && currentLocal.updatedAt >= localBestSettings.updatedAt) {
+      localBestSettings = currentLocal;
+    }
     const localEntry = localBestSettings.settings
-      ? { settings: localBestSettings.settings, updatedAt: localBestSettings.updatedAt }
+      ? { settings: localBestSettings.settings, updatedAt: localBestSettings.updatedAt, analyticsOptOut: localBestSettings.analyticsOptOut }
       : null;
 
-    const decision = resolveSettingsConflict(localEntry, cloudEntry);
+    const decision = pendingChangedDuringSync && localEntry
+      ? { winner: 'local' as const }
+      : resolveSettingsConflict(localEntry, cloudEntry);
     if (decision.winner === 'cloud' && cloudEntry) {
       resolvedSettings = cloudEntry.settings;
-      saveUserSettingsCache(userId, cloudEntry.settings, cloudEntry.updatedAt);
-      setPendingSettingsSync(userId, null);
+      resolvedAnalyticsOptOut = cloudEntry.analyticsOptOut;
+      saveUserSettingsCache(userId, cloudEntry.settings, cloudEntry.updatedAt, cloudEntry.analyticsOptOut);
+      const pending = getPendingSettingsSync(userId);
+      if (pending && pending.updatedAt <= cloudEntry.updatedAt) clearPendingSettingsIfMatches(userId, pending);
     } else if (decision.winner === 'local' && localEntry) {
       resolvedSettings = localEntry.settings;
-      const pushRes = await transport.upsertUserSettings(
-        toDbSettingsRow(userId, localEntry.settings, localEntry.updatedAt)
-      );
+      saveUserSettingsCache(userId, localEntry.settings, localEntry.updatedAt, localEntry.analyticsOptOut);
+      setPendingSettingsSync(userId, localEntry);
+      const pushRes = await uploadPendingSettings(transport, userId);
       if (pushRes.error) {
-        setPendingSettingsSync(userId, localEntry);
         syncError = syncError || pushRes.error;
-      } else {
-        saveUserSettingsCache(userId, localEntry.settings, localEntry.updatedAt);
-        setPendingSettingsSync(userId, null);
       }
     }
   }
 
   return {
-    sessions: finalSessions,
-    settings: resolvedSettings,
+    sessions: mergeSessions(finalSessions, getUserSessionsCache(userId)),
+    settings: getUserSettingsCache(userId)?.settings ?? resolvedSettings,
+    analyticsOptOut: resolvedAnalyticsOptOut,
     pendingCount: getPendingSyncQueue(userId).length,
     syncedNowCount,
     offline: false,
@@ -411,8 +468,8 @@ export async function recordAndSyncSessionForUser(params: {
     };
   }
 
-  const sessions = addSessionToUserCache(userId, session);
   const pending = enqueuePendingSyncSession(userId, session);
+  const sessions = addSessionToUserCache(userId, session);
 
   if (!isOnline || !transport) {
     return {
@@ -429,7 +486,7 @@ export async function recordAndSyncSessionForUser(params: {
   }
   const remaining = getPendingSyncQueue(userId);
   return {
-    sessions,
+    sessions: mergeSessions(sessions, getUserSessionsCache(userId)),
     status: res.error ? 'error' : 'synced',
     pendingCount: remaining.length,
     error: res.error
@@ -444,22 +501,23 @@ export async function saveAndSyncSettingsForUser(params: {
   updatedAt?: number;
 }): Promise<{ status: 'synced' | 'offline' | 'error'; error: string | null }> {
   const { transport, userId, settings, isOnline } = params;
-  const updatedAt = params.updatedAt ?? Date.now();
-  saveUserSettingsCache(userId, settings, updatedAt);
+  const current = getUserSettingsCache(userId);
+  const updatedAt = params.updatedAt ?? Math.max(Date.now(), (current?.updatedAt ?? 0) + 1);
+  if (current && current.updatedAt > updatedAt) return { status: 'offline', error: null };
+  const analyticsOptOut = isAnalyticsOptedOut();
+  saveUserSettingsCache(userId, settings, updatedAt, analyticsOptOut);
+  setPendingSettingsSync(userId, { settings, updatedAt, analyticsOptOut });
 
   if (!isOnline || !transport) {
-    setPendingSettingsSync(userId, { settings, updatedAt });
     return { status: 'offline', error: null };
   }
 
-  const res = await transport.upsertUserSettings(toDbSettingsRow(userId, settings, updatedAt));
+  const res = await uploadPendingSettings(transport, userId);
   if (res.error) {
-    setPendingSettingsSync(userId, { settings, updatedAt });
     return { status: 'error', error: res.error };
   }
 
-  setPendingSettingsSync(userId, null);
-  return { status: 'synced', error: null };
+  return { status: getPendingSettingsSync(userId) ? 'offline' : 'synced', error: null };
 }
 
 export async function flushPendingSyncForUser(params: {
@@ -492,13 +550,9 @@ export async function flushPendingSyncForUser(params: {
   }
 
   if (pendingSettings) {
-    const res = await transport.upsertUserSettings(
-      toDbSettingsRow(userId, pendingSettings.settings, pendingSettings.updatedAt)
-    );
+    const res = await uploadPendingSettings(transport, userId);
     if (res.error) {
       lastError = lastError || res.error;
-    } else {
-      setPendingSettingsSync(userId, null);
     }
   }
 

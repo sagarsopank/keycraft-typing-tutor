@@ -1,18 +1,33 @@
 import { CharacterStatus, FlatChar } from '../types';
 
+/** Shared by the clock and the falling stage so overlays freeze both together. */
+export function isPracticeSuspended(state: {
+  isFocused: boolean;
+  isHidden: boolean;
+  isPaused: boolean;
+  interactionBlocked: boolean;
+}): boolean {
+  return !state.isFocused || state.isHidden || state.isPaused || state.interactionBlocked;
+}
+
 /**
  * Flatten lesson lines into an array of character descriptors
  */
-export function flattenLessonLines(lines: string[]): FlatChar[] {
+export function flattenLessonLines(
+  lines: string[],
+  lineIdxOffset = 0,
+  globalIdxOffset = 0
+): FlatChar[] {
   const result: FlatChar[] = [];
-  for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-    const line = lines[lineIdx];
+  for (let i = 0; i < lines.length; i++) {
+    const lineIdx = lineIdxOffset + i;
+    const line = lines[i];
     for (let cIdx = 0; cIdx < line.length; cIdx++) {
       result.push({
         char: line[cIdx],
         lineIdx,
         cIdx,
-        globalIdx: result.length,
+        globalIdx: globalIdxOffset + result.length,
         isLastInLine: cIdx === line.length - 1
       });
     }

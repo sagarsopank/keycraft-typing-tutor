@@ -1,12 +1,33 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '../lib/supabase/client';
+import {
+  getSupabaseClient,
+  hasStoredSupabaseSessionHint,
+  isSupabaseConfigured
+} from '../lib/supabase/client';
 import {
   fetchUserProfileAndRole,
   signOutUser,
   updateUserDisplayName
 } from '../services/authService';
 import { UserProfile } from '../types';
+
+function urlIndicatesCallback(): boolean {
+  try {
+    const search = window.location.search.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    return (
+      search.includes('code=') ||
+      search.includes('token_hash=') ||
+      search.includes('type=recovery') ||
+      hash.includes('access_token=') ||
+      hash.includes('type=recovery') ||
+      hash === '#reset-password'
+    );
+  } catch {
+    return false;
+  }
+}
 
 function urlIndicatesRecovery(): boolean {
   try {
@@ -80,14 +101,25 @@ function stripAuthCallbackSearchParams(): void {
 }
 
 export function useAuth() {
+  const [authBootEnabled, setAuthBootEnabled] = useState<boolean>(
+    () =>
+      isSupabaseConfigured &&
+      (hasStoredSupabaseSessionHint() || urlIndicatesCallback() || urlIndicatesRecovery())
+  );
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(isSupabaseConfigured);
+  const [isLoading, setIsLoading] = useState<boolean>(authBootEnabled);
   const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(urlIndicatesRecovery);
   const [authNotice, setAuthNotice] = useState<string | null>(() =>
     extractAuthCallbackErrorNotice()
   );
+
+  const ensureAuthInitialized = useCallback(() => {
+    if (isSupabaseConfigured) {
+      setAuthBootEnabled(true);
+    }
+  }, []);
 
   const loadProfile = useCallback(async (targetUser: User | null) => {
     if (!targetUser) {
@@ -99,12 +131,13 @@ export function useAuth() {
   }, []);
 
   useEffect(() => {
-    if (!supabase) {
+    if (!isSupabaseConfigured || !authBootEnabled) {
       setIsLoading(false);
       return;
     }
 
     let mounted = true;
+    let unsubscribeAuth: (() => void) | null = null;
     const hadRecoveryInUrl = urlIndicatesRecovery();
     const hadAuthCodeInUrl = (() => {
       try {
@@ -115,43 +148,55 @@ export function useAuth() {
       }
     })();
 
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (!mounted) return;
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-
-      if (event === 'PASSWORD_RECOVERY') {
-        setIsRecoveryMode(true);
-      }
-
-      if (event === 'SIGNED_IN' && hadAuthCodeInUrl && !hadRecoveryInUrl) {
-        setAuthNotice('Email verified and signed in.');
-      }
-
-      if (nextSession?.user) {
-        loadProfile(nextSession.user);
-      } else {
-        setProfile(null);
-      }
-      setIsLoading(false);
-    });
-
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (!mounted) return;
-        const currentSession = data.session ?? null;
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
-        if (currentSession?.user) {
-          loadProfile(currentSession.user);
-        } else {
-          setProfile(null);
+    getSupabaseClient()
+      .then((supabase) => {
+        if (!mounted || !supabase) {
+          if (mounted) setIsLoading(false);
+          return;
         }
-        stripAuthCallbackSearchParams();
-        setIsLoading(false);
+
+        const {
+          data: { subscription }
+        } = supabase.auth.onAuthStateChange((event, nextSession) => {
+          if (!mounted) return;
+          setSession(nextSession);
+          setUser(nextSession?.user ?? null);
+
+          if (event === 'PASSWORD_RECOVERY') {
+            setIsRecoveryMode(true);
+          }
+
+          if (event === 'SIGNED_IN' && hadAuthCodeInUrl && !hadRecoveryInUrl) {
+            setAuthNotice('Email verified and signed in.');
+          }
+
+          if (nextSession?.user) {
+            loadProfile(nextSession.user);
+          } else {
+            setProfile(null);
+          }
+          setIsLoading(false);
+        });
+        unsubscribeAuth = () => subscription.unsubscribe();
+
+        supabase.auth
+          .getSession()
+          .then(({ data }) => {
+            if (!mounted) return;
+            const currentSession = data.session ?? null;
+            setSession(currentSession);
+            setUser(currentSession?.user ?? null);
+            if (currentSession?.user) {
+              loadProfile(currentSession.user);
+            } else {
+              setProfile(null);
+            }
+            stripAuthCallbackSearchParams();
+            setIsLoading(false);
+          })
+          .catch(() => {
+            if (mounted) setIsLoading(false);
+          });
       })
       .catch(() => {
         if (mounted) setIsLoading(false);
@@ -159,9 +204,9 @@ export function useAuth() {
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      unsubscribeAuth?.();
     };
-  }, [loadProfile]);
+  }, [authBootEnabled, loadProfile]);
 
   const refreshProfile = useCallback(async () => {
     if (user) {
@@ -204,6 +249,7 @@ export function useAuth() {
     isLoading,
     isRecoveryMode,
     authNotice,
+    ensureAuthInitialized,
     refreshProfile,
     saveDisplayName,
     signOut: handleSignOut,

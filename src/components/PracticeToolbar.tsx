@@ -39,7 +39,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   onOpenLessonsModal,
   onMenuOpenChange
 }) => {
-  const { isDarkNeon, isClay } = useTheme();
+  const { isClay } = useTheme();
   const [isLessonMenuOpen, setIsLessonMenuOpen] = useState(false);
   const [isLevelMenuOpen, setIsLevelMenuOpen] = useState(false);
   const [isTimeMenuOpen, setIsTimeMenuOpen] = useState(false);
@@ -106,67 +106,47 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   const activeLevel = levels[currentLevelIdx] || levels[0];
 
   const getPillClass = (clayBgClass: string) =>
-    isDarkNeon
-      ? 'flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#07132B]/90 backdrop-blur-xl border border-[rgba(0,190,255,0.28)] shadow-[0_6px_18px_rgba(2,8,28,0.5),0_0_14px_rgba(0,184,255,0.12)] hover:border-[#00F0FF]/60 hover:shadow-[0_0_20px_rgba(0,240,255,0.22)] text-white font-semibold text-xs sm:text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]'
-      : isClay
+    'kc-toolbar-control ' + (isClay
       ? `clay-pill-press flex items-center gap-2 px-3.5 py-2 rounded-2xl ${clayBgClass} border-[3px] border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)] text-[#1F2937] font-bold text-xs sm:text-sm`
-      : 'flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#168bff]';
+      : 'flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#168bff]');
 
-  const dropdownCardClass = isDarkNeon
-    ? 'bg-[#0B1835]/95 backdrop-blur-2xl rounded-2xl shadow-[0_20px_48px_rgba(2,6,23,0.85),0_0_24px_rgba(0,184,255,0.18)] border border-[rgba(0,190,255,0.3)] z-40 p-1.5 animate-scaleUp text-white'
-    : isClay
+  const dropdownCardClass = 'kc-toolbar-menu ' + (isClay
     ? 'bg-[#E6E6FA] rounded-3xl border-[4px] border-white/65 shadow-[inset_-4px_-4px_8px_rgba(0,0,0,0.1),8px_8px_18px_rgba(0,0,0,0.16)] z-40 p-2 animate-scaleUp text-[#374151]'
-    : 'bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn text-[#15345C]';
+    : 'bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn text-[#15345C]');
 
-  const dropdownHeaderClass = isDarkNeon
-    ? 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9FB2D0] border-b border-[#00B8FF]/15'
-    : isClay
+  const dropdownHeaderClass = 'kc-toolbar-menu-heading ' + (isClay
     ? 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#4B5563] border-b border-[#6D28D9]/15 mb-1'
-    : 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71839d] border-b border-slate-100';
+    : 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71839d] border-b border-slate-100');
 
   const getOptionClass = (isActive: boolean) =>
-    isDarkNeon
-      ? isActive
-        ? 'bg-[#00B8FF]/20 text-[#00F0FF] border border-[#00F0FF]/35'
-        : 'text-white hover:bg-white/5 border border-transparent'
-      : isClay
+    `kc-toolbar-option ${isActive ? 'is-selected' : ''} ` + (isClay
       ? isActive
         ? 'bg-[#FDBCB4] text-[#1F2937] font-bold border-2 border-white/80 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_8px_rgba(0,0,0,0.1)]'
         : 'text-[#374151] hover:bg-[#ADD8E6]/55 border-2 border-transparent font-semibold'
       : isActive
-      ? 'bg-[#dceeff] text-[#087bee]'
-      : 'text-[#15345c] hover:bg-slate-50';
+      ? 'bg-[#dceeff] text-[#0369A1]'
+      : 'text-[#15345c] hover:bg-slate-50');
 
-  const iconPrimaryClass = isDarkNeon
-    ? 'w-4 h-4 text-[#00F0FF]'
-    : isClay
+  const iconPrimaryClass = 'kc-toolbar-accent ' + (isClay
     ? 'w-4 h-4 text-[#6D28D9]'
-    : 'w-4 h-4 text-[#087bee]';
-  const iconMutedClass = isDarkNeon
-    ? 'w-4 h-4 text-[#00B8FF]'
-    : isClay
+    : 'w-4 h-4 text-[#0369A1]');
+  const iconMutedClass = 'kc-toolbar-muted ' + (isClay
     ? 'w-4 h-4 text-[#374151]'
-    : 'w-4 h-4 text-[#71839d]';
-  const chevronClass = isDarkNeon
-    ? 'w-3.5 h-3.5 text-[#9FB2D0]'
-    : isClay
+    : 'w-4 h-4 text-[#475569]');
+  const chevronClass = 'kc-toolbar-muted ' + (isClay
     ? 'w-3.5 h-3.5 text-[#374151]'
-    : 'w-3.5 h-3.5 text-[#71839d]';
-  const checkClass = isDarkNeon
-    ? 'w-3.5 h-3.5 text-[#00F0FF] shrink-0'
-    : isClay
+    : 'w-3.5 h-3.5 text-[#475569]');
+  const checkClass = 'kc-toolbar-accent ' + (isClay
     ? 'w-3.5 h-3.5 text-[#065F46] shrink-0'
-    : 'w-3.5 h-3.5 text-[#087bee] shrink-0';
-  const subtitleClass = isDarkNeon
-    ? 'text-[#9FB2D0]'
-    : isClay
+    : 'w-3.5 h-3.5 text-[#0369A1] shrink-0');
+  const subtitleClass = 'kc-toolbar-muted ' + (isClay
     ? 'text-[#4B5563]'
-    : 'text-[#71839d]';
+    : 'text-[#475569]');
 
   return (
     <div
       data-toolbar="true"
-      className="w-full max-w-[820px] flex flex-wrap items-center justify-between gap-2.5 px-1 py-2.5 mb-1.5 select-none"
+      className="kc-practice-toolbar w-full max-w-[820px] flex flex-wrap items-center justify-between gap-2 px-1 py-1.5 mb-1 select-none"
     >
       {/* Left: Lesson Selector + 10-Level Selector */}
       <div className="flex items-center gap-2 flex-wrap">
@@ -218,12 +198,10 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                 );
               })}
               <div
-                className={`p-1 border-t mt-1 ${
-                  isDarkNeon
-                    ? 'border-[#00B8FF]/15'
-                    : isClay
+                className={`kc-toolbar-divider p-1 border-t mt-1 ${
+                  (isClay
                     ? 'border-[#6D28D9]/15'
-                    : 'border-slate-100'
+                    : 'border-slate-100')
                 }`}
               >
                 <button
@@ -232,8 +210,8 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                     setIsLessonMenuOpen(false);
                     onOpenLessonsModal();
                   }}
-                  className={`w-full text-center py-1.5 text-xs font-bold hover:underline ${
-                    isDarkNeon ? 'text-[#00F0FF]' : isClay ? 'text-[#6D28D9]' : 'text-[#087bee]'
+                  className={`kc-toolbar-accent w-full text-center py-1.5 text-xs font-bold hover:underline ${
+                    (isClay ? 'text-[#6D28D9]' : 'text-[#087bee]')
                   }`}
                 >
                   View All Sections & Levels →
@@ -275,11 +253,13 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                   )}`}
                 >
                   <div className="truncate pr-2">
-                    <div>
-                      Level {lvl.levelNumber} — {lvl.title}
+                    <div className="flex items-center gap-1.5">
+                      <span>
+                        Level {lvl.levelNumber} — {lvl.title}
+                      </span>
                     </div>
                     <div className={`text-[10px] font-medium ${subtitleClass}`}>
-                      {lvl.style === 'column-drop' ? 'Column Drop Lanes' : 'Key Tile Strip'} • 90s+
+                      {lvl.stepLabel} • {lvl.style === 'falling-game' ? 'Falling Game' : 'Key Tiles'} • 90s+
                     </div>
                   </div>
                   {idx === currentLevelIdx && <Check className={checkClass} />}
@@ -339,11 +319,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           </button>
 
           {isModeMenuOpen && (
-            <div className={`absolute right-0 top-full mt-2 w-44 ${dropdownCardClass}`}>
+            <div className={`absolute right-0 top-full mt-2 w-60 ${dropdownCardClass}`}>
+              <div className={dropdownHeaderClass}>Practice Behavior</div>
               {[
-                { id: 'normal', label: 'Normal' },
-                { id: 'strict', label: 'Strict (Require Key)' },
-                { id: 'speed', label: 'Speed Rush' }
+                { id: 'normal', label: 'Normal', desc: 'Follows your Stop-on-Error setting' },
+                { id: 'strict', label: 'Strict', desc: 'Must fix every error before advancing' },
+                { id: 'speed', label: 'Speed Rush', desc: 'Cursor advances continuously on errors' }
               ].map((m) => (
                 <button
                   key={m.id}
@@ -352,11 +333,14 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                     onSelectMode(m.id as PracticeMode);
                     setIsModeMenuOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition ${getOptionClass(
                     practiceMode === m.id
                   )}`}
                 >
-                  <span>{m.label}</span>
+                  <div>
+                    <div>{m.label}</div>
+                    <div className={`text-[10px] font-medium ${subtitleClass}`}>{m.desc}</div>
+                  </div>
                   {practiceMode === m.id && <Check className={checkClass} />}
                 </button>
               ))}

@@ -6,10 +6,20 @@ import {
   evaluateKeyInput,
   isLineWrapSlackKeystroke,
   getPerformanceRating,
-  countCorrectChars
+  countCorrectChars,
+  isPracticeSuspended
 } from './typingLogic';
 import { LESSONS, generateTroubledKeyDrill } from '../data/lessons';
-import { getKeyInfoForChar } from '../data/keyboard';
+import { getKeyInfoForChar, hasTactileBump } from '../data/keyboard';
+
+test('modal/menu suspension, blur, hidden tabs, and manual pause freeze the same practice policy', () => {
+  const running = { isFocused: true, isHidden: false, isPaused: false, interactionBlocked: false };
+  assert.equal(isPracticeSuspended(running), false);
+  assert.equal(isPracticeSuspended({ ...running, interactionBlocked: true }), true);
+  assert.equal(isPracticeSuspended({ ...running, isFocused: false }), true);
+  assert.equal(isPracticeSuspended({ ...running, isHidden: true }), true);
+  assert.equal(isPracticeSuspended({ ...running, isPaused: true }), true);
+});
 
 test('flattenLessonLines indexes all characters correctly', () => {
   const lines = ['abc', 'def'];
@@ -90,8 +100,21 @@ test('isLineWrapSlackKeystroke absorbs accidental space/enter at line starts', (
   assert.equal(isLineWrapSlackKeystroke(startWithEnter, 'Enter', 200), false);
 });
 
-test('Learn the Keys 1 curriculum has 11 lessons x 10 levels (>=90s) and valid keys', () => {
+test('Learn the Keys 1 curriculum implements the 5-step mastery loop across all 11 lessons x 10 levels', () => {
   assert.equal(LESSONS.length, 11);
+
+  const expectedSteps = [
+    'learn',
+    'review',
+    'practice',
+    'play',
+    'section-review',
+    'learn',
+    'review',
+    'practice',
+    'play',
+    'section-review'
+  ] as const;
 
   const unlocked = new Set<string>([' ']);
   for (const lesson of LESSONS) {
@@ -99,10 +122,23 @@ test('Learn the Keys 1 curriculum has 11 lessons x 10 levels (>=90s) and valid k
     for (const key of lesson.levels[0].targetKeys) {
       unlocked.add(key);
     }
-    for (const lvl of lesson.levels) {
+
+    lesson.levels.forEach((lvl, idx) => {
+      assert.equal(lvl.step, expectedSteps[idx]);
       assert.ok(lvl.minDurationSeconds >= 90);
       assert.ok(lvl.lines.length > 0);
       assert.ok(lvl.repeatBlocks.length > 0);
+      assert.ok(lvl.focusKeys.length > 0);
+      assert.ok(lvl.guideHint.length > 10);
+
+      if (lvl.step === 'play') {
+        assert.equal(lvl.style, 'falling-game');
+      } else {
+        assert.equal(lvl.style, 'tiles');
+      }
+
+      // Step 2 (Review) repeats ONLY the step's focusKeys (plus Space word-group separators)
+      const reviewAllowed = new Set<string>([' ', ...lvl.focusKeys]);
 
       for (const chunk of [...lvl.lines, ...lvl.repeatBlocks]) {
         assert.equal(chunk.length, 8);
@@ -111,20 +147,36 @@ test('Learn the Keys 1 curriculum has 11 lessons x 10 levels (>=90s) and valid k
             unlocked.has(ch),
             `Unexpected key ${JSON.stringify(ch)} in Lesson ${lesson.id} Level ${lvl.levelNumber}`
           );
+          if (lvl.step === 'review') {
+            assert.ok(
+              reviewAllowed.has(ch),
+              `Review Level ${lesson.id}-${lvl.levelNumber} leaked non-focus key ${JSON.stringify(ch)}`
+            );
+          }
           const info = getKeyInfoForChar(ch);
           assert.ok(info.keyId !== null && info.targetKey !== null);
         }
       }
-    }
+    });
   }
 
-  // Verify Lesson 1 Levels 1-3 match the screenshot progression
-  assert.equal(LESSONS[0].levels[0].style, 'tiles');
-  assert.equal(LESSONS[0].levels[0].lines[0], 'jjjjjjjj');
-  assert.equal(LESSONS[0].levels[1].style, 'tiles');
-  assert.equal(LESSONS[0].levels[1].lines[0], 'fffjfffj');
-  assert.equal(LESSONS[0].levels[2].style, 'column-drop');
-  assert.equal(LESSONS[0].levels[2].lines[0].slice(0, 4), 'jffj');
+  // Verify Lesson 1 implements F & J tactile bumps, isolated Review, Practice blend, Falling Play, and Review
+  const l1 = LESSONS[0];
+  assert.equal(hasTactileBump('f'), true);
+  assert.equal(hasTactileBump('j'), true);
+  assert.match(l1.levels[0].guideHint.toLowerCase(), /tactile bump/);
+  assert.equal(l1.levels[1].step, 'review');
+  assert.equal(l1.levels[1].lines[0], 'fff jjj ');
+  assert.equal(l1.levels[2].step, 'practice');
+  assert.equal(l1.levels[2].lines[0], 'fj fj jf');
+  assert.equal(l1.levels[3].step, 'play');
+  assert.equal(l1.levels[3].style, 'falling-game');
+  assert.equal(l1.levels[4].step, 'section-review');
+  assert.notEqual(l1.levels[4].lines[0], l1.levels[4].lines[1]);
+
+  // Verify cumulative Section Review in Lesson 3 checks keys from Lessons 1..3
+  const l3ReviewJoined = LESSONS[2].levels[9].lines.join('');
+  assert.ok(/[fj]/.test(l3ReviewJoined) && /[dei]/.test(l3ReviewJoined));
 });
 
 test('countCorrectChars counts only correct and corrected characters', () => {
@@ -161,4 +213,13 @@ test('getPerformanceRating assigns correct ratings', () => {
 
   const beginner = getPerformanceRating(20, 80);
   assert.equal(beginner.title, 'Focus on Accuracy');
+});
+
+test('flattenLessonLines incremental offsets match full concatenation identically', () => {
+  const initialLines = ['jjjjjjjj', 'ffffffff'];
+  const repeatLines = ['jjffjjff', 'fjfjfjfj'];
+  const full = flattenLessonLines([...initialLines, ...repeatLines]);
+  const initialFlat = flattenLessonLines(initialLines);
+  const appended = flattenLessonLines(repeatLines, initialLines.length, initialFlat.length);
+  assert.deepEqual([...initialFlat, ...appended], full);
 });

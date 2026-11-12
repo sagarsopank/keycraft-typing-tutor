@@ -15,11 +15,19 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (!id.includes('node_modules')) return undefined;
-            if (id.includes('@supabase')) return 'vendor-supabase';
-            if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
-            if (id.includes('lucide-react')) return 'vendor-icons';
-            return 'vendor-react';
+            const normalized = id.replace(/\\/g, '/');
+            if (!normalized.includes('/node_modules/')) return undefined;
+            if (
+              normalized.includes('/node_modules/react/') ||
+              normalized.includes('/node_modules/react-dom/') ||
+              normalized.includes('/node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (normalized.includes('/node_modules/@supabase/')) return 'vendor-supabase';
+            if (normalized.includes('/node_modules/three/')) return 'vendor-three';
+            if (normalized.includes('/node_modules/lucide-react/')) return 'vendor-icons';
+            return undefined;
           },
         },
       },

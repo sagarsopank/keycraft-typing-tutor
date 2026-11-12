@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js';
-import { getAuthRedirectUrl, supabase } from '../lib/supabase/client';
+import { getAuthRedirectUrl, getSupabaseClient } from '../lib/supabase/client';
 import { UserProfile, UserRole } from '../types';
 
 export function isValidEmail(email: string): boolean {
@@ -63,6 +63,7 @@ export async function signUpWithEmail(params: {
   requiresEmailVerification: boolean;
   error: string | null;
 }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return {
       user: null,
@@ -103,6 +104,7 @@ export async function signInWithEmail(params: {
   email: string;
   password: string;
 }): Promise<{ user: User | null; error: string | null }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { user: null, error: 'Cloud authentication is not configured yet.' };
   }
@@ -120,6 +122,7 @@ export async function signInWithEmail(params: {
 }
 
 export async function signOutUser(): Promise<{ error: string | null }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) return { error: null };
   try {
     const { error } = await supabase.auth.signOut({ scope: 'local' });
@@ -130,6 +133,7 @@ export async function signOutUser(): Promise<{ error: string | null }> {
 }
 
 export async function requestPasswordReset(email: string): Promise<{ error: string | null }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { error: 'Cloud authentication is not configured yet.' };
   }
@@ -140,6 +144,7 @@ export async function requestPasswordReset(email: string): Promise<{ error: stri
 }
 
 export async function resendVerificationEmail(email: string): Promise<{ error: string | null }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { error: 'Cloud authentication is not configured yet.' };
   }
@@ -158,6 +163,7 @@ export async function resendVerificationEmail(email: string): Promise<{ error: s
 }
 
 export async function updateUserPassword(newPassword: string): Promise<{ error: string | null }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { error: 'Cloud authentication is not configured yet.' };
   }
@@ -181,6 +187,7 @@ export async function fetchUserProfileAndRole(user: User): Promise<UserProfile> 
     createdAt: user.created_at
   };
 
+  const supabase = await getSupabaseClient();
   if (!supabase) return fallbackProfile;
 
   try {
@@ -212,6 +219,7 @@ export async function updateUserDisplayName(
   userId: string,
   displayName: string
 ): Promise<{ error: string | null }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { error: 'Cloud profile updates are not configured.' };
   }

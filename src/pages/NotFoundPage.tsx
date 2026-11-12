@@ -29,7 +29,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
           <a
             href={getPathForTab('practice')}
             onClick={(e) => go(e, 'practice')}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl kc-btn-primary text-xs font-bold shadow-md transition"
           >
             <Home className="w-3.5 h-3.5" />
             <span>Start Typing Practice</span>

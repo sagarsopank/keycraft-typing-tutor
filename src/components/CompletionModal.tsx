@@ -1,15 +1,37 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { Award, Zap, Target, Clock, RotateCcw, ChevronRight, Star, Sparkles } from 'lucide-react';
+import {
+  Award,
+  Zap,
+  Target,
+  Clock,
+  RotateCcw,
+  ChevronRight,
+  Star,
+  Sparkles
+} from 'lucide-react';
 import { Lesson, TypingStats } from '../types';
 import { getPerformanceRating } from '../utils/typingLogic';
-import { useTheme } from '../context/ThemeContext';
+import { cn } from '@/src/lib/utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/src/components/ui/dialog';
+import { Button } from '@/src/components/ui/button';
+import { Badge } from '@/src/components/ui/badge';
+import { Separator } from '@/src/components/ui/separator';
 
 interface CompletionModalProps {
   isOpen: boolean;
   lesson: Lesson;
   levelNumber: number;
   totalLevels: number;
+  currentStepLabel?: string;
+  nextStepLabel?: string;
   hasNextLevelOrLesson: boolean;
   stats: TypingStats;
   screenTroubledKeys?: Record<string, number>;
@@ -25,6 +47,8 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
   lesson,
   levelNumber,
   totalLevels,
+  currentStepLabel,
+  nextStepLabel,
   hasNextLevelOrLesson,
   stats,
   screenTroubledKeys,
@@ -34,12 +58,17 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
   onNavigateToStats,
   onNavigateToLessons
 }) => {
-  const { isDarkNeon, isClay } = useTheme();
+  const nextBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    // Trigger joyful celebration confetti
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     try {
       confetti({
         particleCount: 70,
@@ -51,205 +80,200 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   const rating = getPerformanceRating(stats.wpm, stats.accuracy);
   const activeTroubledMap = screenTroubledKeys ?? stats.troubledKeys;
   const troubledKeysList = Object.entries(activeTroubledMap)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4);
 
+  const nextActionLabel =
+    levelNumber < totalLevels
+      ? nextStepLabel
+        ? `Next: ${nextStepLabel} (↵)`
+        : 'Next Level (↵)'
+      : hasNextLevelOrLesson
+      ? 'Next Lesson (↵)'
+      : 'Restart Course';
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="completion-title"
-      className={`fixed inset-0 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn select-none ${
-        isDarkNeon ? 'bg-[#030817]/75' : isClay ? 'bg-[#E6E6FA]/60' : 'bg-[#061c3b]/45'
-      }`}
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onRedoScreen();
+      }}
     >
-      <div className="kc-card-elevated backdrop-blur-2xl rounded-3xl max-w-md w-full p-6 sm:p-7 border text-center animate-scaleUp">
-        {/* Top Trophy Icon */}
-        <div
-          className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3 shadow-inner ${
-            isDarkNeon
-              ? 'bg-[#00B8FF]/20 text-[#00F0FF] border border-[#00F0FF]/40 shadow-[0_0_20px_rgba(0,240,255,0.25)]'
-              : isClay
-              ? 'bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.12)]'
-              : 'bg-[#dceeff] text-[#087bee]'
-          }`}
-        >
-          <Award className="w-8 h-8" />
-        </div>
-
-        {/* Rating Badge */}
-        <div
-          className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold mb-2 shadow-xs ${
-            isDarkNeon
-              ? 'bg-[#FFD43B]/15 text-[#FFD43B] border border-[#FFD43B]/35'
-              : isClay
-              ? 'bg-[#FFD1DC] text-[#831843] border-2 border-white/75'
-              : 'bg-amber-100 text-amber-800'
-          }`}
-        >
-          <div className="flex text-amber-400">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`w-3.5 h-3.5 ${
-                  i < rating.stars
-                    ? 'fill-amber-400 text-amber-400'
-                    : isDarkNeon
-                    ? 'text-slate-600'
-                    : 'text-amber-200'
-                }`}
-              />
-            ))}
+      <DialogContent
+        showCloseButton={false}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+          const target = e.target as HTMLElement;
+          if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+          if (e.key.toLowerCase() === 'r') {
+            e.preventDefault();
+            e.stopPropagation();
+            onRedoScreen();
+          }
+        }}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          nextBtnRef.current?.focus();
+        }}
+        className="kc-completion-dialog sm:max-w-md rounded-3xl border border-border p-6 shadow-2xl"
+      >
+        <DialogHeader className="items-center text-center gap-2">
+          <div className="size-14 rounded-full bg-accent text-accent-foreground border border-border flex items-center justify-center shadow-inner">
+            <Award className="size-7" />
           </div>
-          <span>{rating.title}</span>
-        </div>
 
-        <h2 id="completion-title" className="text-xl font-bold kc-title">
-          {lesson.id === 999
-            ? 'Custom Weak Keys Drill Complete!'
-            : `Lesson ${lesson.id} • Level ${levelNumber} of ${totalLevels} Complete!`}
-        </h2>
-        <p className="text-xs kc-muted mt-0.5 mb-5">{lesson.title}</p>
+          <Badge variant="secondary" className="gap-1.5 px-3 py-1">
+            <span className="inline-flex items-center gap-0.5 text-amber-500">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  className={cn(
+                    'size-3',
+                    i < rating.stars ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40'
+                  )}
+                />
+              ))}
+            </span>
+            <span>{rating.title}</span>
+          </Badge>
+
+          <DialogTitle className="text-xl font-bold text-foreground">
+            {lesson.id === 999
+              ? 'Custom Weak Keys Drill Complete!'
+              : `Lesson ${lesson.id} • Level ${levelNumber} of ${totalLevels} Complete!`}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {lesson.title}
+            {currentStepLabel ? ` • ${currentStepLabel}` : ''}
+          </DialogDescription>
+        </DialogHeader>
 
         {/* 3 Main Metric Cards */}
-        <div className="grid grid-cols-3 gap-2.5 mb-5">
-          <div className="kc-subpanel border rounded-xl p-3">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-medium kc-muted mb-0.5">
-              <Zap className="w-3.5 h-3.5 kc-accent-text" />
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rounded-xl border border-border bg-muted/60 p-3 text-center flex flex-col gap-0.5">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
+              <Zap className="size-3.5 kc-accent-text" />
               <span>Speed</span>
             </div>
-            <div className={`text-2xl font-extrabold ${isDarkNeon ? 'text-[#00F0FF]' : 'text-[#1a85d6]'}`}>
+            <div className="text-2xl font-extrabold kc-accent-text tabular-nums">
               {stats.wpm}
             </div>
-            <div className="text-[10px] kc-muted">Net WPM</div>
+            <div className="text-[10px] text-muted-foreground">Net WPM</div>
           </div>
 
-          <div className="kc-subpanel border rounded-xl p-3">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-medium kc-muted mb-0.5">
-              <Target className={`w-3.5 h-3.5 ${isDarkNeon ? 'text-[#00E59B]' : 'text-[#2e7d32]'}`} />
+          <div className="rounded-xl border border-border bg-muted/60 p-3 text-center flex flex-col gap-0.5">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
+              <Target className="size-3.5 kc-text-success" />
               <span>Accuracy</span>
             </div>
-            <div className={`text-2xl font-extrabold ${isDarkNeon ? 'text-[#00E59B]' : 'text-[#2e7d32]'}`}>
+            <div className="text-2xl font-extrabold kc-text-success tabular-nums">
               {stats.accuracy}%
             </div>
-            <div className="text-[10px] kc-muted">{stats.errorCount} errors</div>
+            <div className="text-[10px] text-muted-foreground">
+              {stats.errorCount} {stats.errorCount === 1 ? 'error' : 'errors'}
+            </div>
           </div>
 
-          <div className="kc-subpanel border rounded-xl p-3">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-medium kc-muted mb-0.5">
-              <Clock className="w-3.5 h-3.5 text-amber-400" />
+          <div className="rounded-xl border border-border bg-muted/60 p-3 text-center flex flex-col gap-0.5">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
+              <Clock className="size-3.5 kc-text-xp" />
               <span>Time</span>
             </div>
-            <div className="text-2xl font-extrabold kc-title">
+            <div className="text-2xl font-extrabold text-foreground tabular-nums">
               {Math.max(1, Math.round(stats.elapsedSeconds))}s
             </div>
-            <div className="text-[10px] kc-muted">Duration</div>
+            <div className="text-[10px] text-muted-foreground">Duration</div>
           </div>
         </div>
 
         {/* Weak Keys Feedback if any mistakes occurred */}
         {troubledKeysList.length > 0 && onPracticeWeakKeys && (
-          <div
-            className={`mb-5 p-2.5 rounded-xl border text-left flex items-center justify-between ${
-              isDarkNeon
-                ? 'bg-rose-500/15 border-rose-400/40'
-                : 'bg-rose-50 border-rose-200'
-            }`}
-          >
-            <div>
-              <div className={`text-xs font-bold ${isDarkNeon ? 'text-rose-200' : 'text-rose-800'}`}>
+          <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 flex items-center justify-between gap-2.5 text-left">
+            <div className="flex flex-col gap-1 min-w-0">
+              <span className="text-xs font-bold text-destructive">
                 Keys to strengthen:
-              </div>
-              <div
-                className={`text-xs font-mono mt-0.5 flex flex-wrap gap-1.5 ${
-                  isDarkNeon ? 'text-rose-300' : 'text-rose-700'
-                }`}
-              >
+              </span>
+              <div className="flex flex-wrap gap-1.5 font-mono">
                 {troubledKeysList.map(([key, count]) => (
-                  <span
+                  <Badge
                     key={key}
-                    className={`px-1.5 py-0.5 rounded border font-bold ${
-                      isDarkNeon
-                        ? 'bg-[#07132B] border-rose-400/40 text-white'
-                        : 'bg-white border-rose-300'
-                    }`}
+                    variant="outline"
+                    className="border-destructive/40 bg-background/80 text-destructive font-bold"
                   >
                     {key === ' ' ? 'Space' : key === '\n' ? 'Enter' : `'${key}'`} ({count}x)
-                  </span>
+                  </Badge>
                 ))}
               </div>
             </div>
-            <button
+            <Button
               type="button"
+              variant="destructive"
+              size="sm"
               onClick={onPracticeWeakKeys}
-              className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium text-[11px] transition shadow-xs flex items-center gap-1 shrink-0"
+              className="shrink-0"
             >
-              <Sparkles className="w-3 h-3" />
-              <span>Drill</span>
-            </button>
+              <Sparkles data-icon="inline-start" />
+              Drill
+            </Button>
           </div>
         )}
 
-        {/* Actions Buttons */}
-        <div className="flex items-center gap-3">
-          <button
+        <DialogFooter className="mx-0 mb-0 rounded-none border-t-0 bg-transparent p-0 sm:flex-row gap-2.5">
+          <Button
             type="button"
+            variant="outline"
+            size="lg"
             onClick={onRedoScreen}
-            className="flex-1 py-2.5 px-4 rounded-2xl border kc-btn-secondary font-semibold text-sm transition flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#168bff]"
+            className="flex-1 rounded-xl font-semibold"
           >
-            <RotateCcw className="w-4 h-4 kc-muted" />
-            <span>Redo (R)</span>
-          </button>
-
-          <button
+            <RotateCcw data-icon="inline-start" />
+            Redo (R)
+          </Button>
+          <Button
+            ref={nextBtnRef}
             type="button"
+            size="lg"
             onClick={onNextScreen}
-            className={`flex-1 py-2.5 px-4 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 ${
-              isDarkNeon
-                ? 'text-white bg-gradient-to-r from-[#00B8FF] to-[#087BFF] hover:brightness-110 shadow-[0_0_18px_rgba(0,184,255,0.45)] focus-visible:ring-[#00F0FF]'
-                : isClay
-                ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] border-[3px] border-white/80 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)]'
-                : 'text-white bg-gradient-to-r from-[#168bff] to-[#087bee] hover:from-[#1380ee] hover:to-[#076ed8] shadow-[0_2px_12px_rgba(22,139,255,0.35)] focus-visible:ring-[#38bdf8]'
-            }`}
+            className="flex-1 rounded-xl font-bold"
           >
-            <span>
-              {levelNumber < totalLevels
-                ? 'Next Level (↵)'
-                : hasNextLevelOrLesson
-                ? 'Next Lesson (↵)'
-                : 'Restart Course'}
-            </span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
+            {nextActionLabel}
+            <ChevronRight data-icon="inline-end" />
+          </Button>
+        </DialogFooter>
 
-        {/* Secondary Navigation Links */}
-        <div className="flex items-center justify-center gap-4 mt-4 pt-3 border-t kc-divider text-xs">
-          {onNavigateToStats && (
-            <button
-              type="button"
-              onClick={onNavigateToStats}
-              className="kc-accent-text font-bold hover:underline"
-            >
-              View Full Stats Dashboard →
-            </button>
-          )}
-          {onNavigateToLessons && (
-            <button
-              type="button"
-              onClick={onNavigateToLessons}
-              className="kc-muted hover:underline font-semibold"
-            >
-              All Lessons
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+        {(onNavigateToStats || onNavigateToLessons) && (
+          <>
+            <Separator />
+            <div className="flex items-center justify-center gap-4 text-xs">
+              {onNavigateToStats && (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={onNavigateToStats}
+                  className="font-bold"
+                >
+                  View Full Stats Dashboard →
+                </Button>
+              )}
+              {onNavigateToLessons && (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={onNavigateToLessons}
+                  className="text-muted-foreground font-semibold"
+                >
+                  All Lessons
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };
