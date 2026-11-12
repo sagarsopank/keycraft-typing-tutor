@@ -495,6 +495,19 @@ export function useTypingEngine(params: UseTypingEngineParams) {
     setCompletedLevels({});
   }, []);
 
+  const recordExternalTroubledKeys = useCallback((mistakes: Record<string, number>) => {
+    const entries = Object.entries(mistakes).filter(([, count]) => count > 0);
+    if (entries.length === 0) return;
+    setTroubledKeys((prev) => {
+      const next = { ...prev };
+      for (const [key, count] of entries) {
+        next[key] = (next[key] || 0) + count;
+      }
+      saveTroubledKeys(next, scopeIdRef.current);
+      return next;
+    });
+  }, []);
+
   const resumeTyping = useCallback(() => {
     if (isGameOver) return;
     setIsFocused(true);
@@ -875,7 +888,13 @@ export function useTypingEngine(params: UseTypingEngineParams) {
       }
 
       if (activeTab !== 'practice') {
-        if (e.key === 'Escape' && activeTab !== 'reset-password' && !isThemeMenuOpen) {
+        if (
+          e.key === 'Escape' &&
+          activeTab !== 'reset-password' &&
+          activeTab !== 'passages' &&
+          activeTab !== 'typing-test' &&
+          !isThemeMenuOpen
+        ) {
           setActiveTab('practice');
         }
         return;
@@ -1012,6 +1031,7 @@ export function useTypingEngine(params: UseTypingEngineParams) {
     pauseForGameOver,
     restartCurrentLevel,
     resumeTyping,
-    resetProgressCaches
+    resetProgressCaches,
+    recordExternalTroubledKeys
   };
 }

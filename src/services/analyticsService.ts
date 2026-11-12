@@ -80,6 +80,13 @@ export function getOrCreateClientVisitId(): string {
 
 export type AnalyticsPagePath = NavTab | 'auth';
 
+function normalizeAnalyticsPagePath(pagePath: AnalyticsPagePath): string {
+  if (pagePath === 'passages' || pagePath === 'typing-test') {
+    return 'practice';
+  }
+  return pagePath;
+}
+
 export async function sendAnalyticsEvent(params: {
   eventType: AnalyticsEventType;
   pagePath: AnalyticsPagePath;
@@ -117,7 +124,7 @@ export async function sendAnalyticsEvent(params: {
         eventType: params.eventType,
         clientVisitId,
         visitorId,
-        pagePath: params.pagePath,
+        pagePath: normalizeAnalyticsPagePath(params.pagePath),
         deltaSeconds
       })
     });

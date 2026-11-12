@@ -50,6 +50,12 @@ const TermsPage = lazy(() =>
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
+const PassagePracticePage = lazy(() =>
+  import('./pages/PassagePracticePage').then((m) => ({ default: m.PassagePracticePage }))
+);
+const TypingSpeedTestPage = lazy(() =>
+  import('./pages/TypingSpeedTestPage').then((m) => ({ default: m.TypingSpeedTestPage }))
+);
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -394,6 +400,37 @@ export default function App() {
               </div>
             }
           >
+            {activeTab === 'passages' && (
+              <PassagePracticePage
+                settings={settings}
+                interactionBlocked={authModalOpen || isThemeMenuOpen}
+                setXp={setXp}
+                onReportTroubledKeys={engine.recordExternalTroubledKeys}
+                onCompleteSession={cloudSync.persistCompletedSession}
+                onPracticeWeakKeys={() => {
+                  engine.handlePracticeWeakKeys();
+                  setActiveTab('practice');
+                }}
+                onNavigate={setActiveTab}
+                onMenuOpenChange={setIsToolbarMenuOpen}
+              />
+            )}
+
+            {activeTab === 'typing-test' && (
+              <TypingSpeedTestPage
+                settings={settings}
+                interactionBlocked={authModalOpen || isThemeMenuOpen}
+                setXp={setXp}
+                onReportTroubledKeys={engine.recordExternalTroubledKeys}
+                onCompleteSession={cloudSync.persistCompletedSession}
+                onPracticeWeakKeys={() => {
+                  engine.handlePracticeWeakKeys();
+                  setActiveTab('practice');
+                }}
+                onNavigate={setActiveTab}
+              />
+            )}
+
             {activeTab === 'lessons' && (
               <LessonsPage
                 lessons={engine.lessonsList}

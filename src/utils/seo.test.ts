@@ -19,6 +19,8 @@ test('resolveTabFromLocation maps clean URL paths, trailing slashes, and case va
   assert.equal(resolveTabFromLocation('/lessons'), 'lessons');
   assert.equal(resolveTabFromLocation('/lessons/'), 'lessons');
   assert.equal(resolveTabFromLocation('/LESSONS'), 'lessons');
+  assert.equal(resolveTabFromLocation('/passages'), 'passages');
+  assert.equal(resolveTabFromLocation('/typing-test'), 'typing-test');
   assert.equal(resolveTabFromLocation('/stats'), 'stats');
   assert.equal(resolveTabFromLocation('/settings'), 'settings');
   assert.equal(resolveTabFromLocation('/about'), 'about');
@@ -52,6 +54,8 @@ test('getPathForTab returns clean canonical paths for every route', () => {
   assert.equal(getPathForTab('home'), '/');
   assert.equal(getPathForTab('practice'), '/practice');
   assert.equal(getPathForTab('lessons'), '/lessons');
+  assert.equal(getPathForTab('passages'), '/passages');
+  assert.equal(getPathForTab('typing-test'), '/typing-test');
   assert.equal(getPathForTab('about'), '/about');
   assert.equal(getPathForTab('privacy'), '/privacy');
   assert.equal(getPathForTab('terms'), '/terms');
@@ -63,6 +67,8 @@ test('ROUTE_SEO_META defines unique titles/descriptions for public pages and noi
     'home',
     'practice',
     'lessons',
+    'passages',
+    'typing-test',
     'stats',
     'settings',
     'about',

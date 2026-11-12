@@ -121,6 +121,8 @@ export type NavTab =
   | 'home'
   | 'practice'
   | 'lessons'
+  | 'passages'
+  | 'typing-test'
   | 'stats'
   | 'settings'
   | 'about'
@@ -132,6 +134,7 @@ export type NavTab =
   | 'not-found';
 export type PracticeMode = 'normal' | 'strict' | 'speed';
 export type TimeLimit = 90 | 120 | 180 | 0;
+export type PassageDurationMinutes = 5 | 10 | 15;
 
 export interface TypingStats {
   wpm: number;

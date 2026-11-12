@@ -352,7 +352,7 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
       aria-label="Interactive Virtual Keyboard"
       data-keyboard-finish={settings.keyboardStyle}
       data-high-contrast={settings.highContrast ? 'true' : undefined}
-      className="kc-keyboard relative w-full flex flex-col items-center pb-2 pt-0.5 overflow-visible select-none"
+      className="kc-keyboard relative w-full flex flex-col items-center pb-2 pt-0.5 overflow-x-clip select-none"
     >
       {/* Narrow-screen toggle pill to conserve space below 640px */}
       <div className="sm:hidden mb-2">

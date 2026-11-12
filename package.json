@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/typingLogic.test.ts src/utils/storage.test.ts src/utils/themeStorage.test.ts src/utils/fontRegistry.test.ts src/utils/handRig.test.ts src/utils/hands3dMapping.test.ts src/utils/fallingGameLogic.test.ts src/utils/scopedDebounce.test.ts src/utils/landingDemo.test.ts src/services/syncService.test.ts src/services/analyticsService.test.ts src/services/authAndAdmin.test.ts src/services/backendFunctions.test.ts src/utils/seo.test.ts"
+    "test": "tsx --test src/utils/typingLogic.test.ts src/utils/storage.test.ts src/utils/themeStorage.test.ts src/utils/fontRegistry.test.ts src/utils/handRig.test.ts src/utils/hands3dMapping.test.ts src/utils/fallingGameLogic.test.ts src/utils/scopedDebounce.test.ts src/utils/landingDemo.test.ts src/utils/passageAnalysis.test.ts src/utils/speedTestWords.test.ts src/services/syncService.test.ts src/services/analyticsService.test.ts src/services/authAndAdmin.test.ts src/services/backendFunctions.test.ts src/utils/seo.test.ts"
   },
   "dependencies": {
     "@fontsource/opendyslexic": "^5.3.0",

@@ -1,0 +1,1023 @@
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction
+} from 'react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Gauge,
+  RotateCcw,
+  Sparkles,
+  Target,
+  Timer,
+  Zap
+} from 'lucide-react';
+import { AppSettings, NavTab, PracticeSession } from '../types';
+import { useTheme } from '../context/ThemeContext';
+import { resolveLessonFontStyle } from '../utils/fontLoader';
+import { soundEngine } from '../utils/soundEngine';
+import { isPracticeSuspended } from '../utils/typingLogic';
+import { formatMistakeCharLabel } from '../utils/passageAnalysis';
+import {
+  SpeedTestScoreSummary,
+  evaluateSpeedTestWords,
+  generateSpeedTestWords
+} from '../utils/speedTestWords';
+
+const TEST_DURATION_SECONDS = 60;
+const RING_RADIUS = 44;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+const BENCHMARK_TIERS: ReadonlyArray<{
+  label: string;
+  range: string;
+  minWpm: number;
+}> = [
+  { label: 'Warmup', range: '0 - 29 WPM', minWpm: 0 },
+  { label: 'Steady', range: '30 - 44 WPM', minWpm: 30 },
+  { label: 'Fluent', range: '45 - 64 WPM', minWpm: 45 },
+  { label: 'Fast', range: '65 - 84 WPM', minWpm: 65 },
+  { label: 'Pro', range: '85+ WPM', minWpm: 85 }
+];
+
+interface TypingSpeedTestPageProps {
+  settings: AppSettings;
+  interactionBlocked: boolean;
+  setXp: Dispatch<SetStateAction<number>>;
+  onReportTroubledKeys: (mistakes: Record<string, number>) => void;
+  onCompleteSession: (session: PracticeSession) => void;
+  onPracticeWeakKeys: () => void;
+  onNavigate: (tab: NavTab) => void;
+}
+
+export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
+  settings,
+  interactionBlocked,
+  setXp,
+  onReportTroubledKeys,
+  onCompleteSession,
+  onPracticeWeakKeys,
+  onNavigate
+}) => {
+  const { isClay, isDark } = useTheme();
+  const [usePunctuation, setUsePunctuation] = useState(false);
+
+  const [words, setWords] = useState<string[]>(() =>
+    generateSpeedTestWords(160, { punctuation: false })
+  );
+  const [committedWords, setCommittedWords] = useState<string[]>([]);
+  const [activeTyped, setActiveTyped] = useState('');
+  const [totalKeystrokes, setTotalKeystrokes] = useState(0);
+  const [errorCount, setErrorCount] = useState(0);
+  const [troubledKeys, setTroubledKeys] = useState<Record<string, number>>({});
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+  const [isFocused, setIsFocused] = useState(true);
+  const [finalResult, setFinalResult] = useState<SpeedTestScoreSummary | null>(null);
+  const [earnedXp, setEarnedXp] = useState(0);
+  const [tapeTranslateX, setTapeTranslateX] = useState(0);
+
+  // Refs synced synchronously for timer & keydown safety
+  const wordsRef = useRef<string[]>(words);
+  const committedWordsRef = useRef<string[]>([]);
+  const activeTypedRef = useRef('');
+  const totalKeystrokesRef = useRef(0);
+  const errorCountRef = useRef(0);
+  const troubledKeysRef = useRef<Record<string, number>>({});
+  const startTimeRef = useRef<number | null>(null);
+  const finalResultRef = useRef<SpeedTestScoreSummary | null>(null);
+
+  const hiddenInputRef = useRef<HTMLInputElement>(null);
+  const tickerViewportRef = useRef<HTMLDivElement>(null);
+  const activeWordRef = useRef<HTMLSpanElement>(null);
+  const activePrefixMeasureRef = useRef<HTMLSpanElement>(null);
+
+  const suspended = isPracticeSuspended({
+    isFocused,
+    isHidden: false,
+    isPaused: false,
+    interactionBlocked
+  });
+
+  const focusHiddenInput = useCallback(() => {
+    if (interactionBlocked || finalResultRef.current) return;
+    setIsFocused(true);
+    hiddenInputRef.current?.focus({ preventScroll: true });
+  }, [interactionBlocked]);
+
+  const resetTest = useCallback(
+    (nextPunctuation = usePunctuation) => {
+      const nextWords = generateSpeedTestWords(160, { punctuation: nextPunctuation });
+      wordsRef.current = nextWords;
+      committedWordsRef.current = [];
+      activeTypedRef.current = '';
+      totalKeystrokesRef.current = 0;
+      errorCountRef.current = 0;
+      troubledKeysRef.current = {};
+      startTimeRef.current = null;
+      finalResultRef.current = null;
+
+      setWords(nextWords);
+      setCommittedWords([]);
+      setActiveTyped('');
+      setTotalKeystrokes(0);
+      setErrorCount(0);
+      setTroubledKeys({});
+      setElapsedSeconds(0);
+      setIsRunning(false);
+      setIsFocused(true);
+      setFinalResult(null);
+      setEarnedXp(0);
+      setTapeTranslateX(0);
+
+      if (hiddenInputRef.current) {
+        hiddenInputRef.current.value = '';
+      }
+    },
+    [usePunctuation]
+  );
+
+  const handleTogglePunctuation = useCallback(() => {
+    setUsePunctuation((prev) => {
+      const next = !prev;
+      resetTest(next);
+      return next;
+    });
+  }, [resetTest]);
+
+  const finalizeTest = useCallback(
+    (finalElapsedSec: number) => {
+      if (finalResultRef.current) return;
+
+      const summary = evaluateSpeedTestWords({
+        committedWords: committedWordsRef.current,
+        targetWords: wordsRef.current,
+        activeTyped: activeTypedRef.current,
+        totalKeystrokes: totalKeystrokesRef.current,
+        errorCount: errorCountRef.current,
+        elapsedSeconds: Math.max(1, finalElapsedSec)
+      });
+
+      finalResultRef.current = summary;
+      startTimeRef.current = null;
+      setIsRunning(false);
+      setElapsedSeconds(TEST_DURATION_SECONDS);
+      setFinalResult(summary);
+
+      const xpBonus =
+        totalKeystrokesRef.current >= 15
+          ? Math.max(12, Math.round(summary.correctChars * 0.25))
+          : 0;
+      setEarnedXp(xpBonus);
+      if (xpBonus > 0) {
+        setXp((prev) => prev + xpBonus);
+      }
+
+      if (Object.keys(troubledKeysRef.current).length > 0) {
+        onReportTroubledKeys(troubledKeysRef.current);
+      }
+
+      if (totalKeystrokesRef.current >= 15) {
+        onCompleteSession({
+          id: `speedtest-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          timestamp: Date.now(),
+          lessonId: 1002,
+          lessonTitle: '60s Quick Speed Test',
+          wpm: summary.wpm,
+          rawWpm: summary.rawWpm,
+          accuracy: summary.accuracy,
+          xpEarned: xpBonus,
+          elapsedSeconds: TEST_DURATION_SECONDS,
+          errorCount: summary.mistakes,
+          correctChars: summary.correctChars,
+          totalKeystrokes: Math.max(summary.correctChars, totalKeystrokesRef.current)
+        });
+      }
+      if (settings.soundEnabled) {
+        soundEngine.playSuccessChime();
+      }
+    },
+    [onCompleteSession, onReportTroubledKeys, setXp, settings.soundEnabled]
+  );
+
+  // 60-second timer loop
+  useEffect(() => {
+    if (!isRunning || finalResult) return;
+
+    if (suspended) {
+      // Finish cleanly if user opens a modal mid-run? Instead pause countdown wall clock offset cleanly
+      const pausedAt = Date.now();
+      return () => {
+        if (startTimeRef.current !== null) {
+          startTimeRef.current += Date.now() - pausedAt;
+        }
+      };
+    }
+
+    if (startTimeRef.current === null) {
+      startTimeRef.current = Date.now();
+    }
+
+    const interval = setInterval(() => {
+      if (startTimeRef.current === null) return;
+      const elapsed = (Date.now() - startTimeRef.current) / 1000;
+      if (elapsed >= TEST_DURATION_SECONDS) {
+        clearInterval(interval);
+        finalizeTest(TEST_DURATION_SECONDS);
+      } else {
+        setElapsedSeconds(elapsed);
+      }
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [isRunning, finalResult, suspended, finalizeTest]);
+
+  // Append extra words if user nears the end of the word queue
+  useEffect(() => {
+    if (committedWords.length + 35 >= words.length) {
+      const extra = generateSpeedTestWords(80, { punctuation: usePunctuation });
+      const merged = [...wordsRef.current, ...extra];
+      wordsRef.current = merged;
+      setWords(merged);
+    }
+  }, [committedWords.length, words.length, usePunctuation]);
+
+  const processCharInput = useCallback(
+    (char: string) => {
+      if (finalResultRef.current || interactionBlocked) return;
+
+      const currentIdx = committedWordsRef.current.length;
+      const targetWord = wordsRef.current[currentIdx];
+      if (!targetWord) return;
+
+      if (char === 'Backspace') {
+        const typed = activeTypedRef.current;
+        if (typed.length > 0) {
+          const updated = typed.slice(0, -1);
+          activeTypedRef.current = updated;
+          setActiveTyped(updated);
+        }
+        return;
+      }
+
+      if (char === ' ') {
+        const typed = activeTypedRef.current;
+        if (typed.length === 0) return; // Ignore leading double spaces before typing the word
+
+        if (!isRunning) {
+          startTimeRef.current = Date.now();
+          setIsRunning(true);
+        }
+
+        const nextKeystrokes = totalKeystrokesRef.current + 1;
+        totalKeystrokesRef.current = nextKeystrokes;
+        setTotalKeystrokes(nextKeystrokes);
+
+        // If user hit space before finishing targetWord, track missing char or mismatch
+        if (typed === targetWord) {
+          if (settings.soundEnabled) soundEngine.playKeyClick(settings.soundProfile);
+        } else {
+          const nextErrors = errorCountRef.current + 1;
+          errorCountRef.current = nextErrors;
+          setErrorCount(nextErrors);
+          const expectedMissing = targetWord[typed.length];
+          if (expectedMissing) {
+            const nextTroubled = {
+              ...troubledKeysRef.current,
+              [expectedMissing]: (troubledKeysRef.current[expectedMissing] || 0) + 1
+            };
+            troubledKeysRef.current = nextTroubled;
+            setTroubledKeys(nextTroubled);
+          }
+          if (settings.soundEnabled) soundEngine.playError();
+        }
+
+        const nextCommitted = [...committedWordsRef.current, typed];
+        committedWordsRef.current = nextCommitted;
+        activeTypedRef.current = '';
+        setCommittedWords(nextCommitted);
+        setActiveTyped('');
+        if (hiddenInputRef.current) hiddenInputRef.current.value = '';
+        return;
+      }
+
+      if (char.length !== 1) return;
+
+      if (!isRunning) {
+        startTimeRef.current = Date.now();
+        setIsRunning(true);
+      }
+
+      const typed = activeTypedRef.current;
+      // Cap runaway extra chars per word to targetWord.length + 6
+      if (typed.length >= targetWord.length + 6) return;
+
+      const expectedChar = targetWord[typed.length];
+      const nextTyped = typed + char;
+      activeTypedRef.current = nextTyped;
+      setActiveTyped(nextTyped);
+
+      const nextKeystrokes = totalKeystrokesRef.current + 1;
+      totalKeystrokesRef.current = nextKeystrokes;
+      setTotalKeystrokes(nextKeystrokes);
+
+      if (expectedChar === char) {
+        if (settings.soundEnabled) soundEngine.playKeyClick(settings.soundProfile);
+      } else {
+        const nextErrors = errorCountRef.current + 1;
+        errorCountRef.current = nextErrors;
+        setErrorCount(nextErrors);
+
+        const mistakeKey = expectedChar ?? ' ';
+        const nextTroubled = {
+          ...troubledKeysRef.current,
+          [mistakeKey]: (troubledKeysRef.current[mistakeKey] || 0) + 1
+        };
+        troubledKeysRef.current = nextTroubled;
+        setTroubledKeys(nextTroubled);
+        if (settings.soundEnabled) soundEngine.playError();
+      }
+    },
+    [interactionBlocked, isRunning, settings.soundEnabled, settings.soundProfile]
+  );
+
+  // Desktop physical keyboard capture
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (finalResultRef.current || interactionBlocked) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (document.activeElement === hiddenInputRef.current) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        resetTest();
+        return;
+      }
+
+      // Quick restart via Shift+R or when test hasn't started pressing Tab+Enter, keep single keys purely for typing
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        processCharInput('Backspace');
+        return;
+      }
+
+      if (e.key === ' ') {
+        e.preventDefault();
+        processCharInput(' ');
+        return;
+      }
+
+      if (e.key.length === 1) {
+        e.preventDefault();
+        processCharInput(e.key);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [interactionBlocked, processCharInput, resetTest]);
+
+  // Keep active typing caret anchored horizontally at the center/anchor marker inside the single-row ticker
+  useLayoutEffect(() => {
+    const viewport = tickerViewportRef.current;
+    const activeWordEl = activeWordRef.current;
+    if (!viewport || !activeWordEl) return;
+
+    const anchorX = viewport.clientWidth * 0.44;
+    const prefixWidth = activePrefixMeasureRef.current?.offsetWidth ?? 0;
+    const caretX = activeWordEl.offsetLeft + prefixWidth;
+    setTapeTranslateX(anchorX - caretX);
+  }, [committedWords.length, activeTyped, words.length]);
+
+  // Live metrics calculation
+  const liveSummary = useMemo(() => {
+    return evaluateSpeedTestWords({
+      committedWords,
+      targetWords: words,
+      activeTyped,
+      totalKeystrokes,
+      errorCount,
+      elapsedSeconds
+    });
+  }, [committedWords, words, activeTyped, totalKeystrokes, errorCount, elapsedSeconds]);
+
+  const remainingSeconds = Math.max(0, Math.ceil(TEST_DURATION_SECONDS - elapsedSeconds));
+  const ringProgress = Math.max(0, Math.min(1, (TEST_DURATION_SECONDS - elapsedSeconds) / TEST_DURATION_SECONDS));
+  const ringOffset = RING_CIRCUMFERENCE * (1 - ringProgress);
+
+  const fontStyle = useMemo(
+    () => resolveLessonFontStyle(settings.fontFamily, settings.dyslexicFont),
+    [settings.fontFamily, settings.dyslexicFont]
+  );
+
+  const tickerFontSizeClass =
+    settings.fontSize === 'small'
+      ? 'text-[22px] sm:text-[24px]'
+      : settings.fontSize === 'standard'
+      ? 'text-[24px] sm:text-[28px]'
+      : settings.fontSize === 'large'
+      ? 'text-[27px] sm:text-[31px]'
+      : 'text-[29px] sm:text-[33px]';
+
+  const topTroubledEntries = useMemo(() => {
+    return Object.entries(troubledKeys)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+  }, [troubledKeys]);
+
+  const surfaceCardClass = isClay
+    ? 'bg-[#e6e1de] shadow-[8px_8px_18px_#cfc8c3,-8px_-8px_18px_#ffffff] border border-white/60 text-stone-800'
+    : 'glass-card';
+
+  const subtleCardClass = isClay
+    ? 'bg-[#efeae6] border border-white/70 text-stone-800 shadow-[inset_3px_3px_7px_#d8d1cc,inset_-3px_-3px_7px_#ffffff]'
+    : 'kc-subpanel';
+
+  const renderWord = (word: string, idx: number) => {
+    const activeIndex = committedWords.length;
+
+    if (idx < activeIndex) {
+      const typed = committedWords[idx] ?? '';
+      const exactMatch = typed === word;
+      return (
+        <span
+          key={`${idx}-${word}`}
+          className={`inline-block mr-3 transition-colors duration-150 select-none ${
+            exactMatch
+              ? isDark
+                ? 'text-emerald-400/75'
+                : 'text-emerald-600/80'
+              : 'text-rose-500 line-through decoration-rose-400/80'
+          }`}
+        >
+          {word}
+        </span>
+      );
+    }
+
+    if (idx === activeIndex) {
+      const prefixCorrectAndError: React.ReactNode[] = [];
+      for (let i = 0; i < Math.max(word.length, activeTyped.length); i++) {
+        const expected = word[i];
+        const typed = activeTyped[i];
+        if (typed !== undefined) {
+          const isMatch = expected === typed;
+          prefixCorrectAndError.push(
+            <span
+              key={i}
+              className={
+                isMatch
+                  ? isDark
+                    ? 'text-emerald-300'
+                    : 'text-emerald-600'
+                  : 'text-rose-500 underline decoration-rose-400'
+              }
+            >
+              {expected ?? typed}
+            </span>
+          );
+        } else {
+          prefixCorrectAndError.push(
+            <span
+              key={i}
+              className={
+                i === activeTyped.length
+                  ? isDark
+                    ? 'text-white font-semibold'
+                    : 'text-stone-900 font-semibold'
+                  : isDark
+                  ? 'text-zinc-200'
+                  : 'text-stone-800'
+              }
+            >
+              {expected}
+            </span>
+          );
+        }
+      }
+
+      return (
+        <span
+          key={`${idx}-${word}`}
+          ref={activeWordRef}
+          className="relative inline-block mr-3 select-none"
+        >
+          {/* Hidden exact-width measurer for the typed portion of the active word */}
+          <span
+            ref={activePrefixMeasureRef}
+            aria-hidden="true"
+            className="invisible absolute left-0 top-0 pointer-events-none whitespace-pre"
+          >
+            {activeTyped.slice(0, word.length)}
+            {activeTyped.length > word.length ? activeTyped.slice(word.length) : ''}
+          </span>
+          {prefixCorrectAndError}
+        </span>
+      );
+    }
+
+    return (
+      <span
+        key={`${idx}-${word}`}
+        className={`inline-block mr-3 select-none ${
+          isDark ? 'text-zinc-400' : 'text-stone-600'
+        }`}
+      >
+        {word}
+      </span>
+    );
+  };
+
+  return (
+    <div className="relative w-full max-w-5xl mx-auto flex flex-col gap-5 sm:gap-6 animate-fade-in pb-12 overflow-hidden sm:overflow-visible">
+      {/* Subtle floating typography glyphs in background (100% decorative, non-interactive) */}
+      <div
+        aria-hidden="true"
+        className={`hidden md:block pointer-events-none select-none ${
+          isDark ? 'text-amber-300/[0.07]' : 'text-violet-900/[0.07]'
+        }`}
+      >
+        <span className="absolute -left-2 top-10 text-2xl font-mono -rotate-12">A</span>
+        <span className="absolute right-6 top-8 text-xl font-mono rotate-12">K</span>
+        <span className="absolute left-12 top-52 text-lg font-mono rotate-6">W</span>
+        <span className="absolute right-12 top-56 text-2xl font-mono -rotate-12">P</span>
+      </div>
+
+      {/* Hero Title Block */}
+      <header className="relative z-10 text-center flex flex-col items-center gap-2 pt-1">
+        <div
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] ${
+            isClay
+              ? 'bg-[#e6e1de] text-stone-700 shadow-sm'
+              : 'kc-badge-accent border'
+          }`}
+        >
+          <Gauge className="w-3.5 h-3.5" />
+          <span>60-Second Speed Benchmark</span>
+        </div>
+        <h1 className="kc-title text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
+          Test your typing speed
+        </h1>
+        <p className="kc-muted text-sm max-w-xl">
+          Measure live WPM, CPM, and accuracy in one clean 60-second sprint. Start typing anywhere to begin the countdown.
+        </p>
+      </header>
+
+      {/* Main Content */}
+      {!finalResult ? (
+        <>
+          {/* Circular Countdown Ring + Metric Cards Row */}
+          <section
+            aria-label="Live Speed Metrics"
+            className="relative z-10 flex flex-wrap items-center justify-center gap-4 sm:gap-6"
+          >
+            {/* Circular 60s Countdown Ring */}
+            <div className="relative flex items-center justify-center w-28 h-28 shrink-0">
+              <svg
+                className="w-28 h-28 -rotate-90"
+                viewBox="0 0 100 100"
+                role="img"
+                aria-label={`${remainingSeconds} seconds remaining`}
+              >
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={RING_RADIUS}
+                  fill={isClay ? '#efebe8' : isDark ? 'rgba(20, 22, 30, 0.8)' : 'rgba(255,255,255,0.9)'}
+                  stroke={isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.1)'}
+                  strokeWidth="6"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={RING_RADIUS}
+                  fill="transparent"
+                  stroke={
+                    remainingSeconds <= 10 && isRunning
+                      ? '#f59e0b'
+                      : isDark
+                      ? '#eab308'
+                      : '#7c3aed'
+                  }
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={ringOffset}
+                  className="transition-[stroke-dashoffset] duration-150 ease-linear"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="kc-title text-3xl font-black leading-none tabular-nums">
+                  {remainingSeconds}
+                </span>
+                <span className="kc-muted text-[11px] font-semibold mt-0.5">seconds</span>
+              </div>
+            </div>
+
+            {/* WPM / CPM / Accuracy / Mistakes Tiles */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full sm:w-auto">
+              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
+                <div className="kc-title text-2xl sm:text-3xl font-black tabular-nums leading-tight">
+                  {liveSummary.wpm}
+                </div>
+                <div className="kc-muted text-[11px] font-semibold mt-1">words/min</div>
+              </div>
+
+              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
+                <div className="kc-title text-2xl sm:text-3xl font-black tabular-nums leading-tight">
+                  {liveSummary.cpm}
+                </div>
+                <div className="kc-muted text-[11px] font-semibold mt-1">chars/min</div>
+              </div>
+
+              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
+                <div className="kc-title text-2xl sm:text-3xl font-black tabular-nums leading-tight">
+                  {liveSummary.accuracy}
+                </div>
+                <div className="kc-muted text-[11px] font-semibold mt-1">% accuracy</div>
+              </div>
+
+              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
+                <div
+                  className={`text-2xl sm:text-3xl font-black tabular-nums leading-tight ${
+                    errorCount > 0 ? 'text-rose-500' : 'kc-title'
+                  }`}
+                >
+                  {errorCount}
+                </div>
+                <div className="kc-muted text-[11px] font-semibold mt-1">mistakes</div>
+              </div>
+            </div>
+          </section>
+
+          {/* Horizontal Word-Stream Tape */}
+          <section className="relative z-10 mt-3 pt-4">
+            {/* Anchored Start Typing Pill Badge */}
+            {!isRunning && (
+              <div
+                aria-hidden="true"
+                style={{ left: '44%' }}
+                className="absolute -top-3 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none animate-bounce"
+              >
+                <span
+                  className={`px-3.5 py-1 rounded-lg text-xs font-extrabold tracking-wide shadow-md ${
+                    isDark
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'bg-violet-600 text-white'
+                  }`}
+                >
+                  Start typing
+                </span>
+                <span
+                  className={`w-2.5 h-2.5 rotate-45 -mt-1.5 ${
+                    isDark ? 'bg-amber-400' : 'bg-violet-600'
+                  }`}
+                />
+              </div>
+            )}
+
+            <div
+              onClick={focusHiddenInput}
+              className={`relative rounded-2xl border overflow-hidden cursor-text transition-all ${surfaceCardClass} ${
+                isFocused
+                  ? isDark
+                    ? 'ring-2 ring-amber-400/40 border-amber-400/40'
+                    : 'ring-2 ring-violet-500/35 border-violet-400/50'
+                  : 'opacity-90'
+              }`}
+            >
+              {/* Hidden mobile / IME friendly input */}
+              <input
+                ref={hiddenInputRef}
+                type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                aria-label="60-second typing test input"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    processCharInput('Backspace');
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    resetTest();
+                  } else if (e.key === ' ') {
+                    e.preventDefault();
+                    processCharInput(' ');
+                  }
+                }}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.length > 0) {
+                    const lastChar = val.slice(-1);
+                    if (lastChar === ' ') {
+                      processCharInput(' ');
+                    } else {
+                      processCharInput(lastChar);
+                    }
+                    e.target.value = '';
+                  }
+                }}
+                className="sr-only"
+              />
+
+              {/* Left and right fade masks so words glide gracefully */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 z-10 ${
+                  isDark
+                    ? 'bg-gradient-to-r from-[#0e1017]/95 to-transparent'
+                    : isClay
+                    ? 'bg-gradient-to-r from-[#e6e1de] to-transparent'
+                    : 'bg-gradient-to-r from-white/95 to-transparent'
+                }`}
+              />
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 z-10 ${
+                  isDark
+                    ? 'bg-gradient-to-l from-[#0e1017]/95 to-transparent'
+                    : isClay
+                    ? 'bg-gradient-to-l from-[#e6e1de] to-transparent'
+                    : 'bg-gradient-to-l from-white/95 to-transparent'
+                }`}
+              />
+
+              {/* Single-Line Scrolling Viewport */}
+              <div
+                ref={tickerViewportRef}
+                className="relative h-24 sm:h-28 flex items-center overflow-hidden px-4"
+              >
+                {/* Fixed Caret Line at 44% horizontal anchor */}
+                <span
+                  aria-hidden="true"
+                  style={{ left: '44%' }}
+                  className={`pointer-events-none absolute top-5 bottom-5 w-[2.5px] rounded-full z-20 ${
+                    isDark ? 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.65)]' : 'bg-violet-600'
+                  } ${isRunning ? '' : 'animate-pulse'}`}
+                />
+
+                {/* Moving Word Tape */}
+                <div
+                  style={{
+                    transform: `translate3d(${tapeTranslateX}px, 0, 0)`,
+                    ...fontStyle
+                  }}
+                  className={`whitespace-nowrap transition-transform duration-100 ease-out will-change-transform tracking-wide leading-none ${tickerFontSizeClass}`}
+                >
+                  {words.slice(0, Math.min(words.length, committedWords.length + 28)).map((word, idx) =>
+                    renderWord(word, idx)
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Controls & Mode Bar */}
+          <section className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => resetTest()}
+                className="kc-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Restart Test</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTogglePunctuation}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  usePunctuation
+                    ? isDark
+                      ? 'bg-amber-400/15 border-amber-400/50 text-amber-300'
+                      : 'bg-violet-600/12 border-violet-500/45 text-violet-700'
+                    : isDark
+                    ? 'bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white'
+                    : 'bg-white/70 border-stone-200 text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Punctuation & Capitals: {usePunctuation ? 'On' : 'Off'}</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('passages')}
+              className="kc-muted hover:text-amber-400 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Want 5, 10, or 15 min Passage Tests?</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </section>
+
+          {/* Reference Speed Scale */}
+          <section className={`${surfaceCardClass} rounded-2xl p-4 sm:p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="kc-title text-xs font-extrabold uppercase tracking-[0.14em]">
+                General Typing Speed Benchmarks
+              </span>
+              <span className="kc-muted text-xs">
+                Words completed: <strong className="kc-title">{committedWords.length}</strong>
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {BENCHMARK_TIERS.map((tier) => {
+                const isActiveTier =
+                  isRunning &&
+                  liveSummary.wpm >= tier.minWpm &&
+                  (BENCHMARK_TIERS.find((t) => t.minWpm > tier.minWpm)?.minWpm ?? 999) >
+                    liveSummary.wpm;
+
+                return (
+                  <div
+                    key={tier.label}
+                    className={`rounded-xl px-3 py-2 border text-center transition-colors ${
+                      isActiveTier
+                        ? isDark
+                          ? 'bg-amber-400/15 border-amber-400/50'
+                          : 'bg-violet-600/10 border-violet-500/45'
+                        : subtleCardClass
+                    }`}
+                  >
+                    <div className="kc-title text-xs font-bold">{tier.label}</div>
+                    <div className="kc-muted text-[11px] font-medium mt-0.5">{tier.range}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      ) : (
+        /* Post-Test Results Screen */
+        <section
+          aria-label="60-Second Typing Test Results"
+          className={`${surfaceCardClass} rounded-3xl p-6 sm:p-8 flex flex-col gap-6`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-col gap-1.5">
+              <div
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.15em] w-fit ${
+                  isDark
+                    ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/30'
+                    : 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/30'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>60s Sprint Complete</span>
+              </div>
+              <h2 className="kc-title text-2xl sm:text-3xl font-black tracking-tight">
+                {finalResult.tierLabel} — {finalResult.wpm} WPM
+              </h2>
+              <p className="kc-muted text-sm max-w-2xl">{finalResult.tierHint}</p>
+            </div>
+
+            {earnedXp > 0 && (
+              <div className="kc-badge-accent border rounded-2xl px-4 py-2.5 flex items-center gap-2">
+                <Award className="w-4 h-4" />
+                <span className="text-sm font-extrabold">+{earnedXp} XP Earned</span>
+              </div>
+            )}
+          </div>
+
+          {/* Result Metric Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+              <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
+                <Zap className="w-3.5 h-3.5" />
+                <span>Net WPM</span>
+              </div>
+              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">{finalResult.wpm}</div>
+              <div className="kc-muted text-[11px] mt-0.5">Raw {finalResult.rawWpm} WPM</div>
+            </div>
+
+            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+              <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
+                <Gauge className="w-3.5 h-3.5" />
+                <span>CPM</span>
+              </div>
+              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">{finalResult.cpm}</div>
+              <div className="kc-muted text-[11px] mt-0.5">Chars per minute</div>
+            </div>
+
+            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+              <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
+                <Target className="w-3.5 h-3.5" />
+                <span>Accuracy</span>
+              </div>
+              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">
+                {finalResult.accuracy}%
+              </div>
+              <div className="kc-muted text-[11px] mt-0.5">
+                {finalResult.correctChars}/{Math.max(1, finalResult.totalKeystrokes)} keys
+              </div>
+            </div>
+
+            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+              <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>Mistakes</span>
+              </div>
+              <div
+                className={`text-2xl sm:text-3xl font-black mt-1 ${
+                  finalResult.mistakes > 0 ? 'text-rose-500' : 'kc-title'
+                }`}
+              >
+                {finalResult.mistakes}
+              </div>
+              <div className="kc-muted text-[11px] mt-0.5">
+                {finalResult.mistypedWords} mistyped words
+              </div>
+            </div>
+
+            <div className={`${subtleCardClass} rounded-2xl p-4 col-span-2 sm:col-span-1`}>
+              <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
+                <Timer className="w-3.5 h-3.5" />
+                <span>Words Typed</span>
+              </div>
+              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">
+                {finalResult.correctWords}
+              </div>
+              <div className="kc-muted text-[11px] mt-0.5">Exact word matches</div>
+            </div>
+          </div>
+
+          {/* Troubled Keys if any */}
+          {topTroubledEntries.length > 0 && (
+            <div className={`${subtleCardClass} rounded-2xl p-4 flex flex-col gap-2.5`}>
+              <h3 className="kc-title text-xs font-extrabold uppercase tracking-[0.14em]">
+                Keys That Slowed You Down
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {topTroubledEntries.map(([ch, misses]) => (
+                  <span
+                    key={ch}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                      isDark
+                        ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                    }`}
+                  >
+                    <kbd className="font-mono text-sm">{formatMistakeCharLabel(ch)}</kbd>
+                    <span className="opacity-75">×{misses}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => resetTest()}
+              className="kc-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Retake 60s Test</span>
+            </button>
+
+            {topTroubledEntries.length > 0 && (
+              <button
+                type="button"
+                onClick={onPracticeWeakKeys}
+                className="kc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
+              >
+                <Target className="w-4 h-4" />
+                <span>Practice Weak Keys</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onNavigate('passages')}
+              className="kc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Try 5–15 min Passage Test</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};

@@ -38,6 +38,8 @@ export const TAB_TO_PATH: Record<NavTab, string> = {
   home: '/',
   practice: '/practice',
   lessons: '/lessons',
+  passages: '/passages',
+  'typing-test': '/typing-test',
   stats: '/stats',
   settings: '/settings',
   about: '/about',
@@ -55,6 +57,8 @@ const PATH_TO_TAB: Record<string, NavTab> = {
   '/index.html': 'home',
   '/practice': 'practice',
   '/lessons': 'lessons',
+  '/passages': 'passages',
+  '/typing-test': 'typing-test',
   '/stats': 'stats',
   '/settings': 'settings',
   '/about': 'about',
@@ -69,6 +73,8 @@ const HASH_TO_TAB: Record<string, NavTab> = {
   home: 'home',
   practice: 'practice',
   lessons: 'lessons',
+  passages: 'passages',
+  'typing-test': 'typing-test',
   stats: 'stats',
   settings: 'settings',
   about: 'about',
@@ -98,6 +104,20 @@ export const ROUTE_SEO_META: Record<NavTab, PageSeoMeta> = {
     title: '11 Guided Typing Lessons & 110 Levels | KeyCraft',
     description:
       'Browse all 11 structured Keycraft Typing lessons and 110 levels, from Home Row J, F, and Space mastery to full-keyboard accuracy drills.',
+    robots: 'index, follow'
+  },
+  passages: {
+    path: '/passages',
+    title: 'Timed Passage Typing Practice (5, 10, 15 Min) | KeyCraft',
+    description:
+      'Practice multi-line English passages for 5, 10, or 15 minutes with live WPM, accuracy, mistakes, 3D hand guides, and personalized improvement tips.',
+    robots: 'index, follow'
+  },
+  'typing-test': {
+    path: '/typing-test',
+    title: 'Free 60-Second Typing Speed Test (WPM & CPM) | KeyCraft',
+    description:
+      'Test your typing speed in 60 seconds with live WPM, CPM, accuracy percentage, mistake tracking, and instant speed tier feedback.',
     robots: 'index, follow'
   },
   stats: {

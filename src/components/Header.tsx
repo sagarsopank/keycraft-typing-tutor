@@ -3,6 +3,8 @@ import {
   Keyboard,
   Home,
   BookOpen,
+  FileText,
+  Gauge,
   BarChart2,
   Settings,
   Trophy,
@@ -16,12 +18,14 @@ import { AccountMenu } from './auth/AccountMenu';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 const PRIMARY_NAV_ITEMS: ReadonlyArray<{
-  tab: Extract<NavTab, 'practice' | 'lessons' | 'stats' | 'settings'>;
+  tab: Extract<NavTab, 'practice' | 'lessons' | 'passages' | 'typing-test' | 'stats' | 'settings'>;
   label: string;
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
   { tab: 'practice', label: 'Practice', Icon: Home },
   { tab: 'lessons', label: 'Lessons', Icon: BookOpen },
+  { tab: 'passages', label: 'Passages', Icon: FileText },
+  { tab: 'typing-test', label: 'Speed Test', Icon: Gauge },
   { tab: 'stats', label: 'Stats', Icon: BarChart2 },
   { tab: 'settings', label: 'Settings', Icon: Settings }
 ];
@@ -122,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
         className="order-3 w-full md:w-auto md:order-2 flex items-center justify-center"
       >
         <div
-          className={`kc-header-nav w-full md:w-auto max-w-full flex items-center justify-between md:justify-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full backdrop-blur-md ${
+          className={`kc-header-nav w-full md:w-auto max-w-full flex flex-wrap sm:flex-nowrap items-center justify-center gap-0.5 sm:gap-1 p-1 sm:p-1 rounded-2xl sm:rounded-full backdrop-blur-md ${
             (isClay
               ? 'bg-white/55 border-2 border-white/70 shadow-[inset_2px_2px_6px_rgba(0,0,0,0.06)]'
               : 'bg-[#04142b]/70 border border-white/10')
@@ -140,7 +144,7 @@ export const Header: React.FC<HeaderProps> = ({
                   e.preventDefault();
                   onTabChange(tab);
                 }}
-                className={`kc-header-nav-link flex items-center gap-1 sm:gap-1.5 px-2 min-[480px]:px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10.5px] min-[480px]:text-[11px] sm:text-xs font-semibold transition-all duration-150 whitespace-nowrap ${
+                className={`kc-header-nav-link flex items-center gap-1 sm:gap-1.5 px-2 min-[480px]:px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10.5px] min-[480px]:text-[11px] sm:text-xs font-semibold transition-all duration-150 whitespace-nowrap ${
                   (isClay
                     ? isActive
                       ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] font-bold border-2 border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.12)]'
