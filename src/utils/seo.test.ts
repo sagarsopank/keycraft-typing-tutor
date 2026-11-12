@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   getPathForTab,
   resolveTabFromLocation,
   ROUTE_SEO_META
 } from './seo';
+import { buildRouteHtml, INDEXABLE_PRERENDER_TABS } from '../../scripts/prerender';
 import { isGA4Configured, initGA4 } from '../services/ga4Service';
 import { isAdSenseConfigured, initAdSense } from '../services/adsService';
 import { NavTab } from '../types';
@@ -76,7 +78,9 @@ test('ROUTE_SEO_META defines unique titles/descriptions for public pages and noi
     const meta = ROUTE_SEO_META[tab];
     assert.equal(meta.robots, 'index, follow');
     assert.ok(meta.title.trim().length > 20, `Missing title for ${tab}`);
+    assert.ok(meta.title.length <= 60, `Title exceeds 60 chars (${meta.title.length}) for ${tab}`);
     assert.ok(meta.description.trim().length > 50, `Missing description for ${tab}`);
+    assert.ok(meta.description.length <= 160, `Description exceeds 160 chars (${meta.description.length}) for ${tab}`);
     assert.equal(titles.has(meta.title), false, `Duplicate title for ${tab}`);
     assert.equal(descriptions.has(meta.description), false, `Duplicate description for ${tab}`);
     titles.add(meta.title);
@@ -93,4 +97,23 @@ test('GA4 and AdSense integrations remain safely disabled without real Google ID
   assert.equal(initGA4(), false);
   assert.equal(isAdSenseConfigured, false);
   assert.equal(initAdSense(), false);
+});
+
+test('prerender generates distinct canonicals, titles, FAQ schema rules, and noscript markup per route', () => {
+  const templateHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  for (const tab of INDEXABLE_PRERENDER_TABS) {
+    const out = buildRouteHtml(templateHtml, tab, 'https://keycraft-typing-tutor.pages.dev');
+    const meta = ROUTE_SEO_META[tab];
+    const expectedCanonical = `https://keycraft-typing-tutor.pages.dev${meta.path === '/' ? '/' : meta.path}`;
+    assert.ok(out.includes(`<title>${meta.title.replace(/&/g, '&amp;')}</title>`));
+    assert.ok(out.includes(`<link rel="canonical" href="${expectedCanonical}" />`));
+    assert.ok(out.includes('<noscript><main><h1>'));
+    if (tab === 'home') {
+      assert.ok(out.includes('"@type": "FAQPage"'));
+      assert.ok(out.includes('data-page="home"'));
+    } else {
+      assert.equal(out.includes('"FAQPage"'), false);
+      assert.ok(out.includes('data-page="app"'));
+    }
+  }
 });

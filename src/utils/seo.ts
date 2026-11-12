@@ -88,35 +88,35 @@ export const ROUTE_SEO_META: Record<NavTab, PageSeoMeta> = {
   },
   practice: {
     path: '/practice',
-    title: 'Keycraft Typing - Free Interactive Touch Typing & Speed Practice',
+    title: 'KeyCraft Typing | Free Touch Typing & Speed Practice',
     description:
-      'Practice touch typing free online with Keycraft Typing: 11 guided lessons, 110 progressive levels, 3D animated hand guides, and real-time WPM & accuracy metrics.',
+      'Practice touch typing free online with KeyCraft Typing: 11 guided lessons, 110 levels, 3D animated hand guides, and real-time WPM & accuracy metrics.',
     robots: 'index, follow'
   },
   lessons: {
     path: '/lessons',
-    title: 'Typing Lessons Curriculum (11 Lessons, 110 Levels) | Keycraft Typing',
+    title: '11 Guided Typing Lessons & 110 Levels | KeyCraft',
     description:
       'Browse all 11 structured Keycraft Typing lessons and 110 levels, from Home Row J, F, and Space mastery to full-keyboard accuracy drills.',
     robots: 'index, follow'
   },
   stats: {
     path: '/stats',
-    title: 'Typing Speed Stats, Net WPM & Weak Keys Analytics | Keycraft Typing',
+    title: 'Typing Speed Stats, Net WPM & Weak Keys | KeyCraft',
     description:
       'Analyze your typing speed progress, Net WPM trends, accuracy streaks, and troubled keys matrix with instant targeted weak-key practice.',
     robots: 'index, follow'
   },
   settings: {
     path: '/settings',
-    title: 'Keyboard Themes, Mechanical Sound & Accessibility Settings | Keycraft Typing',
+    title: 'Typing Themes, Sounds & Accessibility | KeyCraft',
     description:
       'Customize hand overlay skin tones, mechanical keyboard audio switches, WCAG high contrast, dyslexia-friendly lettering, and privacy controls.',
     robots: 'index, follow'
   },
   about: {
     path: '/about',
-    title: 'About Keycraft Typing — Interactive Touch Typing Method & Curriculum',
+    title: 'About KeyCraft Typing | Touch Typing Curriculum',
     description:
       'Learn how Keycraft Typing teaches accurate touch typing through progressive 90-second drills, ergonomic finger guides, and distraction-free practice.',
     robots: 'index, follow'

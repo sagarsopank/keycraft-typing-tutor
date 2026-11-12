@@ -23,7 +23,7 @@ import {
 test('all 3D hand assets and glTF pose animations exist locally in public/hands', () => {
   const handsDir = path.resolve(process.cwd(), 'public', 'hands');
   assert.ok(fs.existsSync(path.join(handsDir, 'hand.gltf')), 'hand.gltf missing');
-  assert.ok(fs.existsSync(path.join(handsDir, 'base-1.jpg')), 'base-1.jpg missing');
+  assert.ok(fs.existsSync(path.join(handsDir, 'base-1.webp')), 'base-1.webp missing');
 
   for (const name of HIGHLIGHT_NAMES) {
     assert.ok(

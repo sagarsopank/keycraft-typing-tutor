@@ -605,7 +605,7 @@ export class Hands3DSceneController {
 
       const [gltf, skinTexture, ...highlightMaps] = await Promise.all([
         gltfLoader.loadAsync(`${assetRoot}hand.gltf`),
-        textureLoader.loadAsync(`${assetRoot}base-1.jpg`),
+        textureLoader.loadAsync(`${assetRoot}base-1.webp`),
         ...HIGHLIGHT_NAMES.map((name) =>
           textureLoader.loadAsync(`${assetRoot}highlight-${name}.png`)
         )

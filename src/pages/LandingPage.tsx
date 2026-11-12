@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import type { NavTab } from '../types';
 import { THEME_OPTIONS } from '../utils/themeStorage';
-import { evaluateLandingDemo, LANDING_PROMPT, LANDING_LESSON_COUNT, LANDING_LEVEL_COUNT, LANDING_STAGES } from '../utils/landingDemo';
+import { evaluateLandingDemo, LANDING_FAQ, LANDING_PROMPT, LANDING_LESSON_COUNT, LANDING_LEVEL_COUNT, LANDING_STAGES } from '../utils/landingDemo';
 import './landing.css';
 
 interface LandingPageProps {
@@ -16,13 +16,7 @@ interface LandingPageProps {
   dyslexicFont: boolean;
 }
 
-const FAQ = [
-  ['Is KeyCraft free to use?', 'Yes. You can work through the typing curriculum, play the falling-letter drills, and track your practice without paying.'],
-  ['Do I need to create an account?', 'No account is needed to start typing. Create an optional free account when you want to sync your practice history and preferences across devices.'],
-  ['Where is my progress saved?', 'Guest practice is saved in this browser. Clearing browser storage removes that local history. With an account, your completed sessions can also sync to the cloud.'],
-  ['What will I learn?', 'Start with J, F, and Space, then build your reach across the letter keys and selected punctuation. The curriculum includes 11 lessons and 110 levels, with learn, review, practice, play, and section-review steps.'],
-  ['Can I make practice more comfortable?', 'Yes. Choose Obsidian Gold, Soft Clay, or Porcelain Violet. You can also change your keyboard finish and sound profile, adjust the type size, or use high contrast and dyslexia-friendly typography in Settings.']
-];
+const FAQ = LANDING_FAQ;
 
 function Brand() {
   return <span className="lp-brand"><span className="lp-brand-icon"><Keyboard size={23} strokeWidth={1.7} /></span><span>keycraft<span className="lp-brand-dot">.</span></span></span>;
