@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Check, CheckCircle2, ChevronDown,
-  Cloud, Hand, Keyboard, Menu, RotateCcw, ShieldCheck, Sparkles, Target, Volume2, X
+  ArrowRight, ArrowUpRight, Check, CheckCircle2, ChevronDown, Cloud,
+  Hand, Keyboard, Menu, RotateCcw, ShieldCheck, Target, Volume2, X, SunMoon, Type
 } from 'lucide-react';
 import type { NavTab } from '../types';
-import { THEME_OPTIONS } from '../utils/themeStorage';
+import { ThemeSwitcher } from '../components/ThemeSwitcher';
+import { useDialogFocusTrap } from '../hooks/useDialogFocusTrap';
 import { evaluateLandingDemo, LANDING_FAQ, LANDING_PROMPT, LANDING_LESSON_COUNT, LANDING_LEVEL_COUNT, LANDING_STAGES } from '../utils/landingDemo';
 import './landing.css';
 
@@ -16,51 +17,8 @@ interface LandingPageProps {
   dyslexicFont: boolean;
 }
 
-const FAQ = LANDING_FAQ;
-
 function Brand() {
-  return <span className="lp-brand"><span className="lp-brand-icon"><Keyboard size={23} strokeWidth={1.7} /></span><span>keycraft<span className="lp-brand-dot">.</span></span></span>;
-}
-
-function AnimatedFactCount({ target, pad = 2 }: { target: number; pad?: number }) {
-  const [value, setValue] = useState(target);
-  const nodeRef = useRef<HTMLSpanElement>(null);
-  const animatedRef = useRef(false);
-
-  useEffect(() => {
-    const node = nodeRef.current;
-    if (!node || animatedRef.current) return;
-    if (typeof IntersectionObserver === 'undefined') return;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
-    let frameId = 0;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting) || animatedRef.current) return;
-        animatedRef.current = true;
-        observer.disconnect();
-        const duration = 680;
-        const start = performance.now();
-        const tick = (now: number) => {
-          const progress = Math.min((now - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setValue(Math.round(eased * target));
-          if (progress < 1) frameId = requestAnimationFrame(tick);
-        };
-        setValue(0);
-        frameId = requestAnimationFrame(tick);
-      },
-      { threshold: 0.35 }
-    );
-
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      if (frameId) cancelAnimationFrame(frameId);
-    };
-  }, [target]);
-
-  return <span ref={nodeRef}>{String(value).padStart(pad, '0')}</span>;
+  return <span className="lp-brand"><span className="lp-brand-icon"><Keyboard size={20} strokeWidth={1.8} /></span>KeyCraft<span className="lp-brand-product">Typing</span></span>;
 }
 
 function PreviewKeyboard({ activeKey = 'j', hands = false }: { activeKey?: string | null; hands?: boolean }) {
@@ -83,24 +41,20 @@ function TypingPreview({ onStart }: { onStart: (event: MouseEvent<HTMLAnchorElem
   const inputId = useId();
   const demo = evaluateLandingDemo(value);
   const reset = () => { setValue(''); inputRef.current?.focus(); };
-  return <div className="lp-demo-wrap">
-    <div className="lp-demo-note"><span>Go on, give it a try</span><ArrowDown size={21} /></div>
-    <div className="lp-demo">
-      <div className="lp-demo-top"><span className="lp-demo-status"><i /> A LITTLE PRACTICE</span><span>01 / HOME ROW</span></div>
-      <div className="lp-demo-heading"><span>Your first eight keys.</span><button onClick={reset} type="button" aria-label="Reset eight-key demo"><RotateCcw size={17} /></button></div>
-      <p className="lp-demo-description">Find F and J. Let your fingers take it from here.</p>
-      <div className="lp-demo-tiles" aria-hidden="true">
-        {Array.from(LANDING_PROMPT).map((char, index) => <span key={index} className={`lp-demo-tile ${index < demo.correctCount ? 'is-correct' : ''} ${index === demo.correctCount && !demo.complete ? 'is-current' : ''} ${index === demo.correctCount && demo.hasError ? 'is-error' : ''}`}>{char === ' ' ? '␣' : char}{index < demo.correctCount && <Check size={10} />}</span>)}
-      </div>
-      <label htmlFor={inputId} className="lp-sr-only">Type these eight characters: {Array.from(LANDING_PROMPT).map((char) => char === ' ' ? 'space' : char).join(', ')}</label>
-      <input id={inputId} ref={inputRef} className="lp-demo-input" value={demo.input} onChange={(e) => setValue(e.target.value.slice(0, LANDING_PROMPT.length))} maxLength={LANDING_PROMPT.length} readOnly={demo.complete} type="text" inputMode="text" autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Click here and type the keys above" aria-describedby={`${inputId}-status`} aria-invalid={demo.hasError} />
-      <div id={`${inputId}-status`} className="lp-demo-feedback" role="status">
-        {demo.complete ? <><CheckCircle2 size={15} /> Nice start. Ready for the next step?</> : demo.hasError ? 'Check the highlighted character. Backspace to give it another go.' : <><span>{demo.correctCount} / 8 keys</span><span>Small steps count.</span></>}
-      </div>
-      <PreviewKeyboard activeKey={demo.nextKey} />
-      <div className="lp-demo-bottom"><span><ShieldCheck size={14} /> Just a preview. Nothing is saved.</span><a href="/lessons" onClick={onStart}>Choose a lesson <ArrowUpRight size={15} /></a></div>
+  return <div className="lp-demo">
+    <div className="lp-demo-top"><span>TRY IT OUT</span><span>01 / HOME ROW</span></div>
+    <div className="lp-demo-heading"><h2>Your first eight keys.</h2><button onClick={reset} type="button" aria-label="Reset eight-key demo"><RotateCcw size={17} /></button></div>
+    <p className="lp-demo-description">Find F and J. Then type the sequence below.</p>
+    <div className="lp-demo-tiles" aria-hidden="true">
+      {Array.from(LANDING_PROMPT).map((char, index) => <span key={index} className={`lp-demo-tile ${index < demo.correctCount ? 'is-correct' : ''} ${index === demo.correctCount && !demo.complete ? 'is-current' : ''} ${index === demo.correctCount && demo.hasError ? 'is-error' : ''}`}>{char === ' ' ? '␣' : char}{index < demo.correctCount && <Check size={11} />}</span>)}
     </div>
-    <div className="lp-demo-caption"><span className="lp-caption-key">F</span><span className="lp-caption-key">J</span><span>A good place to start.</span><span className="lp-caption-line" /></div>
+    <label htmlFor={inputId} className="lp-sr-only">Type these eight characters: {Array.from(LANDING_PROMPT).map((char) => char === ' ' ? 'space' : char).join(', ')}</label>
+    <input id={inputId} ref={inputRef} className="lp-demo-input" value={demo.input} onChange={(e) => setValue(e.target.value.slice(0, LANDING_PROMPT.length))} maxLength={LANDING_PROMPT.length} readOnly={demo.complete} type="text" inputMode="text" autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Click here to try it" aria-describedby={`${inputId}-status`} aria-invalid={demo.hasError} />
+    <div id={`${inputId}-status`} className="lp-demo-feedback" role="status">
+      {demo.complete ? <><CheckCircle2 size={16} /> Nice work. Your first step is complete.</> : demo.hasError ? 'Check the highlighted character. Backspace to try again.' : <><span>{demo.correctCount} of 8 keys</span><span>Take your time.</span></>}
+    </div>
+    <PreviewKeyboard activeKey={demo.nextKey} />
+    <div className="lp-demo-bottom"><span><ShieldCheck size={14} /> Preview only. Nothing is saved.</span><a href="/lessons" onClick={onStart}>Choose a lesson <ArrowRight size={15} /></a></div>
   </div>;
 }
 
@@ -142,10 +96,19 @@ function FeaturePreview() {
   </div>;
 }
 
+const NAV_ITEMS: ReadonlyArray<{ tab: NavTab; label: string; href: string }> = [
+  { tab: 'practice', label: 'Practice', href: '/practice' },
+  { tab: 'lessons', label: 'Lessons', href: '/lessons' },
+  { tab: 'passages', label: 'Passages', href: '/passages' },
+  { tab: 'typing-test', label: 'Speed Test', href: '/typing-test' },
+  { tab: 'stats', label: 'Stats', href: '/stats' }
+];
+
 export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContrast, dyslexicFont }: LandingPageProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  useDialogFocusTrap({ isOpen: menuOpen, containerRef: menuRef, onClose: () => setMenuOpen(false) });
   const navigate = (tab: NavTab) => (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault(); setMenuOpen(false); onNavigate(tab);
@@ -153,14 +116,11 @@ export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContr
   const openAuth = (mode: 'login' | 'signup') => { setMenuOpen(false); onOpenAuth(mode); };
   useEffect(() => {
     if (!menuOpen) return;
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setMenuOpen(false); menuButtonRef.current?.focus();
-    };
-    const onResize = () => { if (window.innerWidth >= 900) setMenuOpen(false); };
-    document.addEventListener('keydown', onEscape);
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onResize = () => { if (window.innerWidth >= 1024) setMenuOpen(false); };
     window.addEventListener('resize', onResize);
-    return () => { document.removeEventListener('keydown', onEscape); window.removeEventListener('resize', onResize); };
+    return () => { document.body.style.overflow = oldOverflow; window.removeEventListener('resize', onResize); };
   }, [menuOpen]);
 
   const start = navigate('lessons');
@@ -169,103 +129,89 @@ export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContr
     <header className="lp-header">
       <div className="lp-container lp-header-inner">
         <a href="/" onClick={navigate('home')} className="lp-brand-link" aria-label="KeyCraft home"><Brand /></a>
-        <button ref={menuButtonRef} className="lp-mobile-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls={menuId} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
-        <nav id={menuId} className={`lp-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-          <a href="/lessons" onClick={navigate('lessons')}>Lessons</a>
-          <a href="/typing-test" onClick={navigate('typing-test')}>60s Speed Test</a>
-          <a href="/passages" onClick={navigate('passages')}>Passages</a>
-          <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
-          <a href="#faq" onClick={() => setMenuOpen(false)}>FAQ</a>
-          {!isAuthenticated && <button type="button" className="lp-login" onClick={() => openAuth('login')}>Log in <ArrowUpRight size={15} /></button>}
-          <a className="lp-button lp-button-small" href="/lessons" onClick={start}>{isAuthenticated ? 'Choose a lesson' : 'Start typing'}<ArrowUpRight size={17} /></a>
-        </nav>
+        <nav className="lp-nav" aria-label="Main navigation">{NAV_ITEMS.map(({ tab, label, href }) => <a key={tab} href={href} onClick={navigate(tab)}>{label}</a>)}</nav>
+        <div className="lp-header-actions">
+          <a className="lp-settings-link" href="/settings" onClick={navigate('settings')}>Settings</a>
+          <ThemeSwitcher />
+          {isAuthenticated ? <a href="/practice" className="lp-account-link" onClick={navigate('practice')}>My practice <ArrowRight size={15} /></a> : <button type="button" className="lp-login" onClick={() => openAuth('login')}>Log in</button>}
+          <button className="lp-mobile-toggle" type="button" aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls={menuId} onClick={() => setMenuOpen(true)}><Menu size={18} /> <span>Menu</span></button>
+        </div>
       </div>
     </header>
+    {menuOpen && <div className="lp-mobile-overlay" onClick={(event) => { if (event.target === event.currentTarget) setMenuOpen(false); }}>
+      <div id={menuId} ref={menuRef} role="dialog" aria-modal="true" aria-label="Navigation" tabIndex={-1} className="lp-mobile-drawer">
+        <div className="lp-mobile-heading"><span>Navigation</span><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close navigation"><X size={20} /></button></div>
+        <nav aria-label="Mobile navigation">{NAV_ITEMS.map(({ tab, label, href }) => <a key={tab} href={href} onClick={navigate(tab)}>{label}<ArrowRight size={16} /></a>)}<a href="/settings" onClick={navigate('settings')}>Settings<ArrowRight size={16} /></a></nav>
+        <div className="lp-mobile-appearance"><span>Appearance</span><ThemeSwitcher /></div>
+        {!isAuthenticated && <button type="button" className="lp-button" onClick={() => openAuth('login')}>Log in</button>}
+      </div>
+    </div>}
 
-    <main id="lp-main" tabIndex={-1}>
+    <main id="lp-main" tabIndex={-1} inert={menuOpen}>
       <section className="lp-hero lp-container" aria-labelledby="lp-hero-title">
-        <div className="lp-hero-decor" aria-hidden="true">
-          <span className="lp-float-key lp-float-key-1">F</span>
-          <span className="lp-float-key lp-float-key-2">J</span>
-          <span className="lp-float-key lp-float-key-3">K</span>
-          <span className="lp-float-key lp-float-key-4">space</span>
-        </div>
         <div className="lp-hero-copy">
-          <div className="lp-eyebrow"><span className="lp-small-spark">✳</span> A SKILL FOR EVERY DAY</div>
-          <h1 id="lp-hero-title">Build your<br />typing <span className="lp-rhythm">rhythm<span className="lp-hero-period">.</span><svg viewBox="0 0 330 21" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16Q150-5 326 10" pathLength={100} /></svg></span></h1>
-          <p className="lp-hero-description">Learn proper finger placement, build accuracy, and track your speed across {LANDING_LEVEL_COUNT} focused levels. One good keystroke at a time.</p>
-          <div className="lp-hero-actions"><a href="/lessons" className="lp-button" onClick={start}>Start typing free <ArrowUpRight size={20} /></a><a href="#curriculum" className="lp-text-link">Explore the lessons <ArrowDown size={17} /></a></div>
-          <p className="lp-hero-note"><CheckCircle2 size={16} /> No account needed. Just you and the keyboard.</p>
+          <p className="lp-eyebrow">A SMALL HABIT. A LASTING SKILL.</p>
+          <h1 id="lp-hero-title">Better typing.<br />One key at a time.</h1>
+          <p className="lp-hero-description">Build confidence at your keyboard. Learn proper finger placement, improve your accuracy, and find a rhythm that stays with you.</p>
+          <div className="lp-hero-actions"><a href="/lessons" className="lp-button" onClick={start}>Start learning <ArrowRight size={18} /></a><a href="/typing-test" className="lp-button lp-button-secondary" onClick={navigate('typing-test')}>Take a speed test</a></div>
+          <p className="lp-hero-note"><CheckCircle2 size={16} /> Free to practice. No account required.</p>
         </div>
         <TypingPreview onStart={start} />
       </section>
 
       <div className="lp-container lp-facts" aria-label="Curriculum at a glance">
-        <div><strong><AnimatedFactCount target={LANDING_LESSON_COUNT} /><span> /</span></strong><p>Guided lessons<span>Start simple. Build confidence.</span></p></div>
-        <div><strong><AnimatedFactCount target={LANDING_LEVEL_COUNT} pad={3} /><span> /</span></strong><p>Progressive levels<span>A next step, every session.</span></p></div>
-        <div><strong><AnimatedFactCount target={LANDING_STAGES.length} /><span> /</span></strong><p>Learning stages<span>From home row to fluent flow.</span></p></div>
+        <div><strong>{LANDING_LESSON_COUNT}</strong><p>Guided lessons<span>Build the right foundation.</span></p></div>
+        <div><strong>{LANDING_LEVEL_COUNT}</strong><p>Focused levels<span>Make progress at your pace.</span></p></div>
+        <div><strong>{LANDING_STAGES.length}</strong><p>Learning stages<span>A clear path from the first key.</span></p></div>
       </div>
 
-      <section id="curriculum" className="lp-section lp-snow" aria-labelledby="lp-curriculum-title">
+      <section id="curriculum" className="lp-section lp-section-surface" aria-labelledby="lp-curriculum-title">
         <div className="lp-container">
-          <div className="lp-section-heading"><div><p className="lp-eyebrow">01 / YOUR LEARNING PATH</p><h2 id="lp-curriculum-title">Small steps.<br />Lasting confidence.</h2></div><p>You don’t need to know every key today. Follow a clear path from your first home-row exercise to more confident typing.</p></div>
+          <div className="lp-section-heading"><div><p className="lp-eyebrow">YOUR LEARNING PATH</p><h2 id="lp-curriculum-title">One skill, built step by step.</h2></div><p>Start with the home row. Add new keys as you gain confidence. Every lesson has a clear next step.</p></div>
           <div className="lp-path">
             {LANDING_STAGES.map((stage, index) => <article className="lp-path-step" key={stage.name}>
-              <div className="lp-path-marker"><span>0{index + 1}</span><i /></div>
-              <span className="lp-path-meta">{stage.lessons} LESSONS · {stage.levels} LEVELS</span>
+              <div className="lp-path-marker"><span>0{index + 1}</span><span>{stage.lessons} lessons · {stage.levels} levels</span></div>
               <h3>{stage.name}</h3>
-              <p>{['Get comfortable with J, F, and Space. Give your fingers a dependable place to begin.', 'Explore new letter keys, then return to your anchors. Build your reach without losing your rhythm.', 'Connect the skills you’ve learned with punctuation, reviews, and more varied practice.'][index]}</p>
-              <a href="/lessons" onClick={navigate('lessons')} aria-label={`Explore ${stage.name} lessons`}>Explore this stage <ArrowUpRight size={17} /></a>
+              <p>{['Get comfortable with J, F, and Space. Give your fingers a dependable place to begin.', 'Reach new letter keys while returning to familiar anchors. Grow your range with each session.', 'Bring it together with punctuation, reviews, and more varied practice.'][index]}</p>
+              <a href="/lessons" onClick={start} aria-label={`Explore ${stage.name} lessons`}>Explore lessons <ArrowRight size={16} /></a>
             </article>)}
           </div>
-          <div className="lp-path-bottom"><span><Sparkles size={17} /> Learn. Review. Practice. Play. Put it together.</span><a href="/lessons" className="lp-outline-link" onClick={navigate('lessons')}>Browse all {LANDING_LEVEL_COUNT} levels <ArrowRight size={17} /></a></div>
+          <p className="lp-path-note">Learn. Review. Practice. Play. Put it together.</p>
         </div>
       </section>
 
-      <section id="features" className="lp-section lp-features" aria-labelledby="lp-features-title">
+      <section id="features" className="lp-section" aria-labelledby="lp-features-title">
         <div className="lp-container">
-          <div className="lp-section-heading"><div><p className="lp-eyebrow">02 / MADE FOR YOUR NEXT KEYSTROKE</p><h2 id="lp-features-title">See the key.<br />Find your flow.</h2></div><p>Clear guidance, a little play, and useful feedback make every practice session feel purposeful.</p></div>
+          <div className="lp-section-heading"><div><p className="lp-eyebrow">PURPOSEFUL PRACTICE</p><h2 id="lp-features-title">Guidance when you need it.</h2></div><p>Know what to practice and see how you improve, with clear feedback along the way.</p></div>
           <div className="lp-feature-layout">
             <FeaturePreview />
             <div className="lp-feature-list">
               {[
-                { icon: Hand, title: 'Know where your fingers go', copy: 'Animated hand and finger guides connect each on-screen cue to a key on your keyboard.' },
-                { icon: Keyboard, title: 'Put your accuracy in play', copy: 'Switch between focused character drills and falling-letter practice as you work through the levels.' },
-                { icon: Target, title: 'Make progress you can see', copy: 'Track speed and accuracy, spot your troubled keys, and turn them into a focused drill.' }
-              ].map(({ icon: Icon, title, copy }, index) => <article key={title}><span className="lp-feature-icon"><Icon size={22} strokeWidth={1.6} /></span><div><span className="lp-feature-number">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></div></article>)}
-              <a href="/lessons" className="lp-text-link" onClick={start}>Find your starting point <ArrowRight size={18} /></a>
+                { icon: Hand, title: 'Find the right finger', copy: 'Animated hand guides connect each on-screen cue to the right finger and key.' },
+                { icon: Keyboard, title: 'Build accuracy through practice', copy: 'Focused drills and falling-letter games help turn deliberate keystrokes into a habit.' },
+                { icon: Target, title: 'See what to work on next', copy: 'Track speed and accuracy, identify difficult keys, and practice them in a focused drill.' }
+              ].map(({ icon: Icon, title, copy }) => <article key={title}><span className="lp-feature-icon"><Icon size={21} strokeWidth={1.7} /></span><div><h3>{title}</h3><p>{copy}</p></div></article>)}
+              <a href="/lessons" className="lp-text-link" onClick={start}>Find your starting point <ArrowRight size={17} /></a>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="lp-section lp-snow lp-personalize" aria-labelledby="lp-personalize-title">
+      <section className="lp-section lp-section-surface" aria-labelledby="lp-comfort-title">
         <div className="lp-container">
-          <div className="lp-personalize-layout"><div><p className="lp-eyebrow">03 / YOUR SPACE TO PRACTICE</p><h2 id="lp-personalize-title">Make yourself<br />comfortable.</h2><p>Find a look, sound, and reading size that works for you. Your practice space should feel like yours.</p><div className="lp-option-list"><span><Sparkles size={17} /> 3 interface themes</span><span><Keyboard size={17} /> 3 keyboard finishes</span><span><Volume2 size={17} /> 5 sound profiles</span><span><CheckCircle2 size={17} /> High contrast & adjustable type</span></div><a href="/settings" className="lp-outline-link" onClick={navigate('settings')}>Explore your settings <ArrowUpRight size={17} /></a></div>
-            <div className="lp-theme-previews" aria-label="Three KeyCraft app themes">
-              {THEME_OPTIONS.map((theme) => <a key={theme.id} href="/settings" onClick={navigate('settings')} className={`lp-theme-card lp-theme-${theme.id}`}>
-                <div className="lp-theme-sample" aria-hidden="true">
-                  <div className="lp-theme-topbar"><span className="lp-theme-dots"><i /><i /><i /></span><span className="lp-theme-wpm">64 WPM</span></div>
-                  <span className="lp-theme-bar" />
-                  <div className="lp-theme-keys">{['f', 'j', 'f', 'j'].map((letter, key) => <span key={key}>{letter}</span>)}</div>
-                  <span className="lp-theme-space" />
-                </div>
-                <div className="lp-theme-label">
-                  <span className="lp-theme-name">{theme.name}{theme.id === 'obsidian-gold' && <span className="lp-theme-badge">✦ Default</span>}</span>
-                  <ArrowUpRight size={17} />
-                </div>
-              </a>)}
+          <div className="lp-comfort-layout"><div><p className="lp-eyebrow">YOUR PRACTICE SPACE</p><h2 id="lp-comfort-title">Comfort comes first.</h2><p>Settle into a workspace that works for you, with thoughtful controls that stay out of your way.</p><a href="/settings" className="lp-text-link" onClick={navigate('settings')}>Explore settings <ArrowRight size={17} /></a></div>
+            <div className="lp-comfort-grid">
+              {[{ icon: SunMoon, title: 'Light or dark', copy: 'One clean interface, in the mode you prefer.' }, { icon: Keyboard, title: 'Familiar guidance', copy: 'Choose your keyboard finish and hand guides.' }, { icon: Volume2, title: 'Your kind of quiet', copy: 'Five sound profiles, or silence when you need it.' }, { icon: Type, title: 'Easy to read', copy: 'Adjust practice text, contrast, and dyslexia support.' }].map(({ icon: Icon, title, copy }) => <article key={title}><Icon size={20} strokeWidth={1.7} /><h3>{title}</h3><p>{copy}</p></article>)}
             </div>
           </div>
-          <div className="lp-cloud-note"><span className="lp-cloud-icon"><Cloud size={30} strokeWidth={1.5} /></span><div><h3>Practice first. Sync when you’re ready.</h3><p>Start as a guest with progress saved in this browser. An optional free account lets your sessions and preferences travel with you.</p></div>{isAuthenticated ? <a href="/lessons" className="lp-cloud-action" onClick={start}>Choose a lesson <ArrowRight size={16} /></a> : <button type="button" className="lp-cloud-action" onClick={() => openAuth('signup')}>Create free account <ArrowUpRight size={16} /></button>}</div>
+          <div className="lp-cloud-note"><Cloud size={28} strokeWidth={1.5} /><div><h3>Start here. Keep going anywhere.</h3><p>Practice as a guest, with progress saved in this browser. Create a free account to sync your sessions and preferences across devices.</p></div>{isAuthenticated ? <a href="/lessons" className="lp-button lp-button-secondary" onClick={start}>Continue learning <ArrowRight size={16} /></a> : <button type="button" className="lp-button lp-button-secondary" onClick={() => openAuth('signup')}>Create an account <ArrowRight size={16} /></button>}</div>
         </div>
       </section>
 
-      <section id="faq" className="lp-section lp-faq" aria-labelledby="lp-faq-title"><div className="lp-container lp-faq-layout"><div><p className="lp-eyebrow">A FEW GOOD QUESTIONS</p><h2 id="lp-faq-title">Before your<br />first session.</h2><p>Everything you need to get started.<br />Still curious? <a href="/about" onClick={navigate('about')}>Meet KeyCraft <ArrowUpRight size={15} /></a></p></div><div className="lp-faq-items">{FAQ.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={20} /></summary><p>{answer}</p></details>)}</div></div></section>
-
-      <section className="lp-final lp-container" aria-labelledby="lp-final-title"><span className="lp-final-decoration" aria-hidden="true">[ f + j ]</span><p className="lp-eyebrow">YOUR KEYBOARD. YOUR POTENTIAL.</p><h2 id="lp-final-title">A good habit starts<br />with a single key.</h2><a href="/lessons" className="lp-button" onClick={start}>Let’s start typing <ArrowUpRight size={21} /></a><p>Free practice. A clear path. Your own pace.</p></section>
+      <section id="faq" className="lp-section" aria-labelledby="lp-faq-title"><div className="lp-container lp-faq-layout"><div><p className="lp-eyebrow">GOOD TO KNOW</p><h2 id="lp-faq-title">Before your first session.</h2><p>A few answers to help you get started.</p><a href="/contact" className="lp-text-link" onClick={navigate('contact')}>Get in touch <ArrowUpRight size={16} /></a></div><div className="lp-faq-items">{LANDING_FAQ.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={18} /></summary><p>{answer}</p></details>)}</div></div></section>
+      <section className="lp-final lp-container" aria-labelledby="lp-final-title"><div><p className="lp-eyebrow">MAKE YOUR NEXT KEYSTROKE COUNT</p><h2 id="lp-final-title">A little practice goes a long way.</h2><p>Your first lesson is ready when you are.</p></div><a href="/lessons" className="lp-button" onClick={start}>Start learning <ArrowRight size={18} /></a></section>
     </main>
 
-    <footer className="lp-footer lp-container"><div className="lp-footer-top"><div><a href="/" onClick={navigate('home')} className="lp-brand-link" aria-label="KeyCraft home"><Brand /></a><p>Type. Learn. Find your rhythm.</p></div><nav aria-label="Learning links"><span>GET TYPING</span><a href="/practice" onClick={navigate('practice')}>Practice</a><a href="/lessons" onClick={navigate('lessons')}>Lessons</a><a href="/typing-test" onClick={navigate('typing-test')}>60s Speed Test</a><a href="/passages" onClick={navigate('passages')}>Passage Tests</a><a href="/settings" onClick={navigate('settings')}>Settings</a></nav><nav aria-label="KeyCraft information"><span>KEYCRAFT</span><a href="/about" onClick={navigate('about')}>About</a><a href="/contact" onClick={navigate('contact')}>Contact & support</a></nav><nav aria-label="Legal links"><span>THE DETAILS</span><a href="/privacy" onClick={navigate('privacy')}>Privacy policy</a><a href="/terms" onClick={navigate('terms')}>Terms of use</a></nav></div><div className="lp-footer-bottom"><span>© {new Date().getFullYear()} KeyCraft Typing</span><span>Made for your next step forward. <ArrowUpRight size={14} /></span></div></footer>
+    <footer className="lp-footer lp-container" inert={menuOpen}><div className="lp-footer-top"><div><a href="/" onClick={navigate('home')} className="lp-brand-link" aria-label="KeyCraft home"><Brand /></a><p>Better typing, one session at a time.</p></div><nav aria-label="Learning links"><span>LEARN</span><a href="/practice" onClick={navigate('practice')}>Practice</a><a href="/lessons" onClick={start}>Lessons</a><a href="/typing-test" onClick={navigate('typing-test')}>Speed test</a><a href="/passages" onClick={navigate('passages')}>Passages</a></nav><nav aria-label="KeyCraft information"><span>KEYCRAFT</span><a href="/about" onClick={navigate('about')}>About</a><a href="/contact" onClick={navigate('contact')}>Contact</a><a href="/settings" onClick={navigate('settings')}>Settings</a></nav><nav aria-label="Legal links"><span>DETAILS</span><a href="/privacy" onClick={navigate('privacy')}>Privacy policy</a><a href="/terms" onClick={navigate('terms')}>Terms of use</a></nav></div><div className="lp-footer-bottom"><span>© {new Date().getFullYear()} KeyCraft Typing</span><span>Learn at your own pace.</span></div></footer>
   </div>;
 }

@@ -73,6 +73,230 @@ export const SPEED_TEST_WORD_POOL: ReadonlyArray<string> = [
 
 const PUNCTUATION_MARKS = [',', '.', ';', '?'];
 
+export interface SpeedTestPassageSnippet {
+  id: string;
+  topic: string;
+  lines: string;
+}
+
+export const SPEED_TEST_PASSAGES: ReadonlyArray<SpeedTestPassageSnippet> = [
+  {
+    id: 'harbor-morning',
+    topic: 'Harbor Morning',
+    lines: 'Calm water mirrors the lantern glow along the stone dock before sunrise. Crates of fresh citrus, rope coils, and warm bread move quietly between wooden hulls while gulls circle above the quiet harbor wall.'
+  },
+  {
+    id: 'studio-desk',
+    topic: 'Studio Desk',
+    lines: 'Clean tools arranged within easy reach save minutes of hesitation on every task. A balanced desk keeps the mind steady, letting each sentence flow smoothly from thought to screen without unnecessary clutter.'
+  },
+  {
+    id: 'night-train',
+    topic: 'Night Train',
+    lines: 'Soft yellow lamps trace the valley fields as the evening express climbs past sleeping towns. Inside the quiet carriage, pages turn steadily while rain taps a gentle rhythm across the dark glass windows.'
+  },
+  {
+    id: 'bakery-oven',
+    topic: 'Bakery Oven',
+    lines: 'Golden crusts crackle softly as fresh trays slide onto maple racks near the front window. Early commuters pause on the sidewalk, pulled inside by toasted sesame aroma and steam rising from dark roast cups.'
+  },
+  {
+    id: 'code-review',
+    topic: 'Code Review',
+    lines: 'Clear function names explain intent long before a reader inspects a single conditional branch. When modules remain small and focused, teams locate subtle edge cases fast and ship confident updates.'
+  },
+  {
+    id: 'mountain-pass',
+    topic: 'Mountain Pass',
+    lines: 'Crisp thin air clears away the valley fog as hikers round the final granite switchback. Below the ridge, silver streams wind through pine groves toward small wooden bridges far down in the canyon.'
+  },
+  {
+    id: 'bicycle-repair',
+    topic: 'Bicycle Repair',
+    lines: 'Careful tuning turns a noisy chain into silent momentum on open pavement. Checking tire pressure, cable tension, and true wheel alignment takes five minutes in the garage and rewards every mile ahead.'
+  },
+  {
+    id: 'old-bookshop',
+    topic: 'Old Bookshop',
+    lines: 'Narrow cedar shelves lean softly beneath decades of field guides, maps, and stitched leather novels. Light slants across dusty floorboards, illuminating handwritten notes tucked inside forgotten bookmarks.'
+  },
+  {
+    id: 'rain-on-slate',
+    topic: 'Rain on Slate',
+    lines: 'Steady afternoon showers cool the courtyard flagstones after a humid summer morning. Leaves glisten along the brick wall while sparrows gather under wide eaves to wait out the passing cloudburst.'
+  },
+  {
+    id: 'observatory',
+    topic: 'Observatory',
+    lines: 'High above the town lights, the brass dome rotates silently toward an eastern cluster of faint stars. Patient observers log coordinates cleanly, comparing clear exposures captured hours apart across calm winter skies.'
+  },
+  {
+    id: 'ferry-crossing',
+    topic: 'Ferry Crossing',
+    lines: 'Deep engine hums vibrate softly through the oak benches as the morning ferry leaves the slip. Passengers lean along the brass railing to watch mist lift off green islands dotted with pine trees.'
+  },
+  {
+    id: 'music-practice',
+    topic: 'Music Practice',
+    lines: 'Practicing difficult scales at half tempo builds finger independence far faster than rushing through mistakes. Smooth timing returns naturally once every transition feels relaxed and unforced.'
+  },
+  {
+    id: 'desert-dawn',
+    topic: 'Desert Dawn',
+    lines: 'Pale rose light spreads slowly across red sandstone arches before heat shimmers above the trail. Cool night breezes linger inside shallow canyons where dry grass bends cleanly toward the rising sun.'
+  },
+  {
+    id: 'garden-pond',
+    topic: 'Garden Pond',
+    lines: 'Dragonflies skim bright petals floating on dark still water beside moss covered stones. A wooden bench sits under willow branches, offering quiet shade while distant church bells mark the noon hour.'
+  },
+  {
+    id: 'hardware-bench',
+    topic: 'Hardware Bench',
+    lines: 'Labeling small brass screws by length prevents long searches halfway through a repair project. Patient builders test each joint twice with a square ruler before driving the final fastener into oak.'
+  },
+  {
+    id: 'autumn-market',
+    topic: 'Autumn Market',
+    lines: 'Woven baskets brim with crisp apples, purple figs, and bundled thyme along the gravel square. Canvas awnings snap lightly in cool wind while shoppers trade recipes beside stacks of warm squash.'
+  },
+  {
+    id: 'library-quiet',
+    topic: 'Library Quiet',
+    lines: 'Tall oak tables reflect warm green reading lamps across the silent reference hall. Soft footsteps fade over thick wool runners as students compare pages, check indexes, and outline neat summaries.'
+  },
+  {
+    id: 'pottery-wheel',
+    topic: 'Pottery Wheel',
+    lines: 'Wet stoneware spins cleanly between steady palms while subtle pressure lifts thin balanced walls. Patience at the center keeps every bowl even from heavy base to smooth curved rim.'
+  },
+  {
+    id: 'lighthouse-log',
+    topic: 'Lighthouse Log',
+    lines: 'Clear beam intervals guide cargo ships safely around granite reefs along the stormy cape. Inside the painted stone tower, glass lenses gleam cleanly beside neat weather ledgers kept for sixty years.'
+  },
+  {
+    id: 'map-drafting',
+    topic: 'Map Drafting',
+    lines: 'Contour lines pack closely wherever steep cliffs rise above winding river valleys. Fine pen strokes separate dirt tracks from paved highways so travelers read elevation changes at a single glance.'
+  },
+  {
+    id: 'morning-sprint',
+    topic: 'Morning Sprint',
+    lines: 'Short focused sprints train smooth finger rhythm without fatiguing your wrists or shoulders. Keep your eyes two words ahead of the cursor so both hands prepare the next chord seamlessly.'
+  },
+  {
+    id: 'jazz-quartet',
+    topic: 'Jazz Quartet',
+    lines: 'Warm upright bass lines lock behind brushed snare patterns inside the small basement club. Trumpets trade playful phrases while attentive listeners nod smoothly to the swinging acoustic tempo.'
+  },
+  {
+    id: 'bridge-walk',
+    topic: 'Bridge Walk',
+    lines: 'Steel cables frame orange clouds above the wide river as evening traffic hums below the walkway. Cool wind carries salt air inland while tugboats push barges smoothly under tall concrete arches.'
+  },
+  {
+    id: 'clockmaker',
+    topic: 'Clockmaker',
+    lines: 'Tiny steel gears mesh without friction only after dried oil leaves every jewel bearing. Under a bright magnifier, tweezers place hairspring coils gently until balanced ticks resume across the bench.'
+  },
+  {
+    id: 'campus-path',
+    topic: 'Campus Path',
+    lines: 'Brick walkways cross wide green lawns shaded by mature maple and beech canopies. Bicycles glide past stone arches while friends share warm tea outside open hall steps between afternoon lectures.'
+  },
+  {
+    id: 'greenhouse',
+    topic: 'Greenhouse',
+    lines: 'Glass panes hold gentle warmth over rows of basil, mint, and silver lavender seedlings. Fine water mist settles cleanly onto broad leaves while sparrows tap softly against sunny roof vents.'
+  },
+  {
+    id: 'mail-route',
+    topic: 'Mail Route',
+    lines: 'Sorted bundles rest neatly inside canvas satchels as the morning carrier climbs terraced hill steps. Familiar dogs wag beside painted gates while crisp envelopes drop smoothly through brass mail slots.'
+  },
+  {
+    id: 'summit-camp',
+    topic: 'Summit Camp',
+    lines: 'Canvas tents glow like amber lanterns below sharp silhouettes of high snow ridges at dusk. Warm broth simmers quietly over camp stoves while stars pierce clear frost air far above treeline.'
+  },
+  {
+    id: 'paper-mill',
+    topic: 'Paper Mill',
+    lines: 'Fine cotton fibers settle onto brass mesh screens before heavy felt rollers press away moisture. Crisp cream sheets dry cleanly along wooden lofts ready for sketchbooks, letters, and archival prints.'
+  },
+  {
+    id: 'river-kayaks',
+    topic: 'River Kayaks',
+    lines: 'Smooth paddle strokes glide twin hulls past mossy boulders in clear shallow currents. Herons lift silently from tall reeds ahead, skimming low water until the gravel bend curves out of sight.'
+  },
+  {
+    id: 'kitchen-prep',
+    topic: 'Kitchen Prep',
+    lines: 'Diced onions, garlic cloves, and bright herbs wait in small glass bowls beside the heavy cast skillet. Organizing ingredients beforehand keeps busy weeknight cooking calm, quick, and clean.'
+  },
+  {
+    id: 'acoustic-room',
+    topic: 'Acoustic Room',
+    lines: 'Slatted timber panels scatter sharp echoes so spoken voices sound warm and clear across the hall. Even quiet whispers travel cleanly toward back rows without straining the speaker.'
+  }
+];
+
+function stripPunctuationToWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export function generateSpeedTestLines(options?: {
+  targetWordCount?: number;
+  punctuation?: boolean;
+  recentIds?: ReadonlyArray<string>;
+  rng?: () => number;
+}): { words: string[]; leadPassageId: string; leadTopic: string } {
+  const targetWordCount = options?.targetWordCount ?? 190;
+  const punctuation = Boolean(options?.punctuation);
+  const recentSet = new Set(options?.recentIds ?? []);
+  const rng = options?.rng ?? Math.random;
+
+  const pool = [...SPEED_TEST_PASSAGES];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1)) % (i + 1);
+    const tmp = pool[i];
+    pool[i] = pool[j];
+    pool[j] = tmp;
+  }
+
+  // Ensure leading passage differs from recent selections when possible
+  const freshIndex = pool.findIndex((item) => !recentSet.has(item.id));
+  if (freshIndex > 0) {
+    const [picked] = pool.splice(freshIndex, 1);
+    pool.unshift(picked);
+  }
+
+  const lead = pool[0];
+  const words: string[] = [];
+  let idx = 0;
+
+  while (words.length < targetWordCount) {
+    const snippet = pool[idx % pool.length];
+    const tokens = punctuation
+      ? snippet.lines.trim().split(/\s+/).filter(Boolean)
+      : stripPunctuationToWords(snippet.lines);
+    words.push(...tokens);
+    idx++;
+  }
+
+  return {
+    words,
+    leadPassageId: lead.id,
+    leadTopic: lead.topic
+  };
+}
+
 export function generateSpeedTestWords(
   count = 160,
   options?: { punctuation?: boolean; rng?: () => number }

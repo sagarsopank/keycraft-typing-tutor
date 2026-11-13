@@ -11,7 +11,6 @@ import {
   Play,
   RotateCcw,
   ShieldCheck,
-  Sliders,
   Sparkles,
   SunMoon,
   Type,
@@ -22,7 +21,6 @@ import {
 } from 'lucide-react';
 import {
   AppSettings,
-  AppTheme,
   FontFamilyPreference,
   FontSizePreference,
   HandSkinTone,
@@ -32,11 +30,9 @@ import {
 import { soundEngine } from '../utils/soundEngine';
 import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../services/analyticsService';
 import { useTheme } from '../context/ThemeContext';
-import { THEME_OPTIONS } from '../utils/themeStorage';
 import { DEFAULT_SETTINGS } from '../utils/settingsStorage';
 import { getFontOption } from '../utils/fontRegistry';
 import { FontPickerModal } from '../components/FontPickerModal';
-import { ThemeIcon } from '../components/ThemeIcon';
 import { cn } from '@/src/lib/utils';
 import {
   Card,
@@ -128,10 +124,10 @@ const SwitchRow: React.FC<SwitchRowProps> = ({
   checked,
   onCheckedChange
 }) => (
-  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-border bg-muted/45">
+  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 rounded-lg border border-border bg-card">
     <Label
       htmlFor={id}
-      className="flex items-center gap-2 text-xs font-bold text-foreground cursor-pointer select-none min-w-0"
+      className="flex items-center gap-2 text-sm font-medium text-foreground cursor-pointer select-none min-w-0"
     >
       <Icon className="size-3.5 kc-accent-text shrink-0" />
       <span className="truncate">{label}</span>
@@ -147,7 +143,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onNavigateToPractice,
   onAnalyticsPreferenceChange
 }) => {
-  const { theme, setTheme } = useTheme();
+  const { isDark, setMode } = useTheme();
   const [activeSection, setActiveSection] = useState<SettingsSectionTab>('all');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [fontPickerOpen, setFontPickerOpen] = useState<boolean>(false);
@@ -185,28 +181,28 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       fontFamily: nextFont,
       dyslexicFont: nextFont === 'opendyslexic'
     }));
-    showToast(`Font: ${label}`);
+    showToast(`Practice font: ${label}`);
   };
 
   const activeToggleItemClass =
     'text-foreground data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-accent-foreground data-[state=on]:ring-1 data-[state=on]:ring-primary';
 
   const renderGuidesCard = () => (
-    <Card className="glass-card border border-border rounded-2xl gap-3 py-4">
-      <CardHeader className="px-4 sm:px-5 pb-3 border-b border-border">
+    <Card className="grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-5 md:gap-10 rounded-none border-0 border-b border-border bg-transparent py-8 shadow-none ring-0">
+      <CardHeader className="px-0 content-start gap-4">
         <div className="flex items-center gap-2.5">
           <span className="size-7 rounded-lg bg-accent text-accent-foreground border border-border flex items-center justify-center shrink-0">
             <Hand className="size-4" />
           </span>
           <div className="flex flex-col gap-0.5 min-w-0">
-            <CardTitle className="text-sm font-extrabold text-foreground">Hand Guides</CardTitle>
-            <CardDescription className="text-[11px]">Visual finger overlay</CardDescription>
+            <CardTitle className="text-base font-semibold text-foreground">Hand Guides</CardTitle>
+            <CardDescription className="text-sm">Follow familiar finger guidance as you build muscle memory.</CardDescription>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="px-4 sm:px-5 flex flex-col gap-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <CardContent className="px-0 flex flex-col gap-5 min-w-0">
+        <div className="grid grid-cols-1 gap-3">
           <SwitchRow
             id="settings-toggle-hands"
             label="Show Hands"
@@ -231,13 +227,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         {settings.showHands && (
           <>
-            <div className="px-3 py-2.5 rounded-xl border border-border bg-muted/45 flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs font-bold text-foreground">
-                <Label htmlFor="settings-hand-opacity" className="text-xs font-bold gap-1.5">
+            <div className="px-4 py-4 rounded-lg border border-border bg-card flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-sm font-medium text-foreground">
+                <Label htmlFor="settings-hand-opacity" className="text-sm font-medium gap-1.5">
                   <Eye className="size-3.5 kc-accent-text" />
                   <span>Opacity</span>
                 </Label>
-                <Badge variant="secondary" className="font-mono text-[11px] tabular-nums">
+                <Badge variant="secondary" className="font-mono text-sm tabular-nums">
                   {Math.round(settings.handOpacity * 100)}%
                 </Badge>
               </div>
@@ -253,12 +249,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   if (!Number.isFinite(opacity)) return;
                   onUpdateSettings((s) => ({ ...s, handOpacity: opacity }));
                 }}
-                className="w-full h-1.5 cursor-pointer accent-primary"
+                className="w-full h-5 cursor-pointer accent-primary"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Hand Tone
               </span>
               <ToggleGroup
@@ -282,7 +278,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     key={tone.id}
                     value={tone.id}
                     className={cn(
-                      'gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold',
+                      'gap-2 px-3 min-h-10 py-2 rounded-lg text-sm font-medium',
                       activeToggleItemClass
                     )}
                   >
@@ -304,8 +300,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   );
 
   const renderSoundCard = () => (
-    <Card className="glass-card border border-border rounded-2xl gap-3 py-4">
-      <CardHeader className="px-4 sm:px-5 pb-3 border-b border-border">
+    <Card className="grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-5 md:gap-10 rounded-none border-0 border-b border-border bg-transparent py-8 shadow-none ring-0">
+      <CardHeader className="px-0 content-start gap-4">
         <div className="flex items-center gap-2.5">
           <span className="size-7 rounded-lg bg-accent text-accent-foreground border border-border flex items-center justify-center shrink-0">
             {settings.soundEnabled ? (
@@ -315,8 +311,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             )}
           </span>
           <div className="flex flex-col gap-0.5 min-w-0">
-            <CardTitle className="text-sm font-extrabold text-foreground">Sound</CardTitle>
-            <CardDescription className="text-[11px]">Mechanical switch acoustics</CardDescription>
+            <CardTitle className="text-base font-semibold text-foreground">Sound</CardTitle>
+            <CardDescription className="text-sm">Choose the sound and volume that help you settle into a rhythm.</CardDescription>
           </div>
         </div>
         {settings.soundEnabled && (
@@ -327,7 +323,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               size="xs"
               aria-label="Test active sound profile"
               onClick={() => soundEngine.playKeyClick(settings.soundProfile)}
-              className="rounded-lg font-bold text-foreground"
+              className="rounded-lg font-medium text-foreground"
             >
               <Play data-icon="inline-start" className="fill-current" />
               Test
@@ -336,7 +332,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         )}
       </CardHeader>
 
-      <CardContent className="px-4 sm:px-5 flex flex-col gap-3">
+      <CardContent className="px-0 flex flex-col gap-5 min-w-0">
         <SwitchRow
           id="settings-toggle-sound"
           label="Key Sounds"
@@ -351,8 +347,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         {settings.soundEnabled && (
           <>
-            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-border bg-muted/45">
-              <Label htmlFor="settings-sound-profile" className="text-xs font-bold text-foreground shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 rounded-lg border border-border bg-card">
+              <Label htmlFor="settings-sound-profile" className="text-sm font-medium text-foreground shrink-0">
                 Sound Profile
               </Label>
               <Select
@@ -370,14 +366,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   id="settings-sound-profile"
                   size="sm"
                   aria-label="Sound Profile"
-                  className="w-44 text-xs font-bold"
+                  className="w-44 min-h-10 text-sm font-medium"
                 >
                   <SelectValue placeholder="Choose profile" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {SOUND_PROFILE_OPTIONS.map((prof) => (
-                      <SelectItem key={prof.id} value={prof.id} className="text-xs font-medium">
+                      <SelectItem key={prof.id} value={prof.id} className="text-sm font-medium">
                         {prof.label}
                       </SelectItem>
                     ))}
@@ -386,13 +382,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </Select>
             </div>
 
-            <div className="px-3 py-2.5 rounded-xl border border-border bg-muted/45 flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs font-bold text-foreground">
-                <Label htmlFor="settings-volume-slider" className="text-xs font-bold gap-1.5">
+            <div className="px-4 py-4 rounded-lg border border-border bg-card flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-sm font-medium text-foreground">
+                <Label htmlFor="settings-volume-slider" className="text-sm font-medium gap-1.5">
                   <Volume2 className="size-3.5 kc-accent-text" />
                   <span>Volume</span>
                 </Label>
-                <Badge variant="secondary" className="font-mono text-[11px] tabular-nums">
+                <Badge variant="secondary" className="font-mono text-sm tabular-nums">
                   {Math.round(settings.soundVolume * 100)}%
                 </Badge>
               </div>
@@ -409,7 +405,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   onUpdateSettings((s) => ({ ...s, soundVolume: vol }));
                   soundEngine.setVolume(vol);
                 }}
-                className="w-full h-1.5 cursor-pointer accent-primary"
+                className="w-full h-5 cursor-pointer accent-primary"
               />
             </div>
           </>
@@ -419,66 +415,38 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   );
 
   const renderAppearanceCard = () => (
-    <Card className="glass-card border border-border rounded-2xl gap-3 py-4">
-      <CardHeader className="px-4 sm:px-5 pb-3 border-b border-border">
+    <Card className="grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-5 md:gap-10 rounded-none border-0 border-b border-border bg-transparent py-8 shadow-none ring-0">
+      <CardHeader className="px-0 content-start gap-4">
         <div className="flex items-center gap-2.5">
           <span className="size-7 rounded-lg bg-accent text-accent-foreground border border-border flex items-center justify-center shrink-0">
             <Palette className="size-4" />
           </span>
           <div className="flex flex-col gap-0.5 min-w-0">
-            <CardTitle className="text-sm font-extrabold text-foreground">Appearance</CardTitle>
-            <CardDescription className="text-[11px]">Theme, keyboard, typography</CardDescription>
+            <CardTitle className="text-base font-semibold text-foreground">Appearance</CardTitle>
+            <CardDescription className="text-sm">Display mode, keyboard material, and practice text.</CardDescription>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="px-4 sm:px-5 flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            Interface Theme
-          </span>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            spacing={2}
-            aria-label="Interface Theme"
-            value={theme}
-            onValueChange={(next) => {
-              if (!next) return;
-              const nextTheme = next as AppTheme;
-              const match = THEME_OPTIONS.find((opt) => opt.id === nextTheme);
-              setTheme(nextTheme);
-              if (match) showToast(`Theme: ${match.name}`);
+      <CardContent className="px-0 flex flex-col gap-5 min-w-0">
+        <div>
+          <SwitchRow
+            id="settings-dark-mode"
+            label="Dark mode"
+            icon={SunMoon}
+            checked={isDark}
+            onCheckedChange={(next) => {
+              setMode(next ? 'dark' : 'light');
+              showToast(next ? 'Dark mode on' : 'Light mode on');
             }}
-            className="grid grid-cols-2 w-full"
-          >
-            {THEME_OPTIONS.map((opt) => (
-              <ToggleGroupItem
-                key={opt.id}
-                value={opt.id}
-                aria-label={opt.name}
-                className={cn(
-                  'w-full h-auto min-h-24 flex-col items-start justify-start gap-2 px-3 py-3 rounded-xl text-xs font-bold whitespace-normal',
-                  activeToggleItemClass
-                )}
-              >
-                <span className="flex items-center gap-2 text-left leading-snug">
-                  <ThemeIcon themeId={opt.id} className="size-7 shrink-0" />
-                  <span>{opt.name}</span>
-                </span>
-                <span aria-hidden="true" className="flex items-center gap-1 w-full rounded-md px-2 py-1.5 border border-border" style={{ background: opt.previewBg }}>
-                  <span className="h-2.5 w-2.5 rounded-sm" style={{ background: opt.previewAccent }} />
-                  <span className="h-1 flex-1 rounded-full opacity-35" style={{ background: opt.colorScheme === 'dark' ? '#F4F3EE' : '#201B2D' }} />
-                </span>
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          />
+          <p className="text-sm text-muted-foreground mt-2">{isDark ? 'Dark appearance is on. Turn off for light mode.' : 'Light appearance is on. Turn on for dark mode.'}</p>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <span className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
             <Keyboard className="size-3.5 kc-accent-text" />
-            <span>Keyboard Style</span>
+            <span>Keyboard material</span>
           </span>
           <ToggleGroup
             type="single"
@@ -501,7 +469,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 key={opt.id}
                 value={opt.id}
                 className={cn(
-                  'w-full gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold',
+                  'w-full gap-2 px-3 min-h-10 py-2 rounded-lg text-sm font-medium',
                   activeToggleItemClass
                 )}
               >
@@ -514,10 +482,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         <Separator />
 
-        <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-border bg-muted/45">
-          <span className="flex items-center gap-2 text-xs font-bold text-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 rounded-lg border border-border bg-card">
+          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
             <Type className="size-4 kc-accent-text shrink-0" />
-            <span>Display Size</span>
+            <span>Practice text size</span>
           </span>
           <ToggleGroup
             type="single"
@@ -541,7 +509,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 title={fs.title}
                 aria-label={fs.title}
                 className={cn(
-                  'w-8 h-7 px-0 rounded-lg text-xs font-extrabold',
+                  'w-10 h-10 px-0 rounded-lg text-sm font-semibold',
                   activeToggleItemClass
                 )}
               >
@@ -551,10 +519,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </ToggleGroup>
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-border bg-muted/45">
-          <span className="flex items-center gap-2 text-xs font-bold text-foreground shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 rounded-lg border border-border bg-card">
+          <span className="flex items-center gap-2 text-sm font-medium text-foreground shrink-0">
             <Type className="size-4 kc-accent-text shrink-0" />
-            <span>Font Face</span>
+            <span>Practice font</span>
           </span>
           <div className="flex items-center gap-1.5 min-w-0">
             {effectiveFontFamily !== DEFAULT_SETTINGS.fontFamily && (
@@ -562,8 +530,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 type="button"
                 variant="outline"
                 size="icon-xs"
-                title="Reset font to Raleway"
-                aria-label="Reset font to Raleway"
+                title="Reset practice font to Raleway"
+                aria-label="Reset practice font to Raleway"
                 onClick={() => handleSelectFontFamily(DEFAULT_SETTINGS.fontFamily)}
                 className="text-foreground"
               >
@@ -574,9 +542,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               type="button"
               variant={effectiveFontFamily !== DEFAULT_SETTINGS.fontFamily ? 'secondary' : 'outline'}
               size="sm"
-              aria-label="Choose Font Face"
+              aria-label="Choose practice font"
               onClick={() => setFontPickerOpen(true)}
-              className="rounded-xl font-bold text-foreground max-w-[190px]"
+              className="rounded-lg min-h-10 font-medium text-foreground max-w-[220px]"
             >
               <span style={{ fontFamily: activeFontMeta.cssFamily }} className="truncate">
                 {activeFontMeta.label}
@@ -585,26 +553,27 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </Button>
           </div>
         </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">Font and text size apply to typing exercises. Menus and navigation keep their standard font.</p>
       </CardContent>
     </Card>
   );
 
   const renderBehaviorCard = () => (
-    <Card className="glass-card border border-border rounded-2xl gap-3 py-4">
-      <CardHeader className="px-4 sm:px-5 pb-3 border-b border-border">
+    <Card className="grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-5 md:gap-10 rounded-none border-0 border-b border-border bg-transparent py-8 shadow-none ring-0">
+      <CardHeader className="px-0 content-start gap-4">
         <div className="flex items-center gap-2.5">
           <span className="size-7 rounded-lg bg-accent text-accent-foreground border border-border flex items-center justify-center shrink-0">
             <ShieldCheck className="size-4" />
           </span>
           <div className="flex flex-col gap-0.5 min-w-0">
-            <CardTitle className="text-sm font-extrabold text-foreground">Behavior</CardTitle>
-            <CardDescription className="text-[11px]">Accuracy, HUD, privacy</CardDescription>
+            <CardTitle className="text-base font-semibold text-foreground">Practice & accessibility</CardTitle>
+            <CardDescription className="text-sm">Helpful feedback, readable text, and your privacy preferences.</CardDescription>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="px-4 sm:px-5 flex flex-col gap-2.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <CardContent className="px-0 flex flex-col gap-4 min-w-0">
+        <div className="grid grid-cols-1 gap-3">
           <SwitchRow
             id="settings-stop-error"
             label="Strict Keys"
@@ -637,7 +606,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           />
           <SwitchRow
             id="settings-dyslexic"
-            label="Dyslexic Font"
+            label="Dyslexia-friendly text"
             icon={Type}
             checked={settings.dyslexicFont || settings.fontFamily === 'opendyslexic'}
             onCheckedChange={(next) => {
@@ -650,7 +619,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     ? DEFAULT_SETTINGS.fontFamily
                     : s.fontFamily
               }));
-              showToast(next ? 'OpenDyslexic active' : 'Default font (Raleway)');
+              showToast(next ? 'OpenDyslexic active' : 'Default practice font (Raleway)');
             }}
           />
         </div>
@@ -674,60 +643,33 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   );
 
   return (
-    <div className="w-full max-w-[1040px] mx-auto px-4 sm:px-6 py-5 pb-20 animate-fadeIn flex flex-col gap-4">
+    <div className="kc-settings-page w-full max-w-[1040px] mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-20 flex flex-col gap-4">
       {/* Compact Save Feedback Pill */}
       {toastMessage && (
         <div
           role="status"
           className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 pointer-events-none max-w-[calc(100vw-2rem)]"
         >
-          <Badge variant="default" className="px-4 py-2 text-xs font-bold shadow-xl gap-2">
+          <Badge variant="default" className="px-4 py-2 text-sm font-medium shadow-xl gap-2">
             <Check className="size-3.5" />
             <span>{toastMessage}</span>
           </Badge>
         </div>
       )}
 
-      {/* Compact Control Panel Top Bar */}
-      <Card className="glass-card border border-border rounded-2xl py-3">
-        <CardContent className="px-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onNavigateToPractice}
-              aria-label="Back to Practice"
-              className="rounded-xl font-bold text-foreground"
-            >
-              <ArrowLeft data-icon="inline-start" className="kc-accent-text" />
-              Back
-            </Button>
-
-            <div className="flex items-center gap-2">
-              <Sliders className="size-4 kc-accent-text shrink-0" />
-              <h1 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight">
-                Settings
-              </h1>
-            </div>
+      <header className="mb-5">
+        <Button type="button" variant="ghost" onClick={onNavigateToPractice} aria-label="Back to practice" className="-ml-2 mb-6 px-2 gap-2 text-sm text-muted-foreground">
+          <ArrowLeft className="size-4" />Back to practice
+        </Button>
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="text-sm font-medium uppercase tracking-[0.14em] text-muted-foreground mb-2">Your workspace</p>
+            <h1 className="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight">Settings</h1>
+            <p className="text-base text-muted-foreground mt-3 leading-relaxed">Make practice feel right for you.</p>
           </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              onResetSettings();
-              showToast('Defaults restored');
-            }}
-            aria-label="Reset settings to defaults"
-            className="rounded-xl font-bold text-foreground"
-          >
-            <RotateCcw data-icon="inline-start" className="kc-accent-text" />
-            Reset
-          </Button>
-        </CardContent>
-      </Card>
+          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Check className="size-4" />Preferences save automatically</span>
+        </div>
+      </header>
 
       {/* Section Filter Tabs + Control Grid */}
       <Tabs
@@ -735,26 +677,26 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         onValueChange={(v) => setActiveSection(v as SettingsSectionTab)}
         className="w-full flex flex-col gap-4"
       >
-        <TabsList className="w-full sm:w-fit group-data-horizontal/tabs:h-auto flex-wrap justify-start gap-1 p-1 bg-muted/70">
-          <TabsTrigger value="all" className="text-xs font-bold px-3 py-1.5 flex-initial">
-            All Controls
+        <TabsList variant="line" aria-label="Settings categories" className="w-full group-data-horizontal/tabs:h-auto flex-wrap justify-start gap-x-5 gap-y-2 px-0 py-2 border-b border-border rounded-none">
+          <TabsTrigger value="all" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
+            All settings
           </TabsTrigger>
-          <TabsTrigger value="guides" className="text-xs font-bold px-3 py-1.5 flex-initial">
+          <TabsTrigger value="guides" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
             Guides
           </TabsTrigger>
-          <TabsTrigger value="sound" className="text-xs font-bold px-3 py-1.5 flex-initial">
+          <TabsTrigger value="sound" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
             Sound
           </TabsTrigger>
-          <TabsTrigger value="appearance" className="text-xs font-bold px-3 py-1.5 flex-initial">
+          <TabsTrigger value="appearance" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
             Appearance
           </TabsTrigger>
-          <TabsTrigger value="behavior" className="text-xs font-bold px-3 py-1.5 flex-initial">
-            Behavior
+          <TabsTrigger value="behavior" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
+            Practice & accessibility
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="mt-0">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="flex flex-col">
             {renderGuidesCard()}
             {renderSoundCard()}
             {renderAppearanceCard()}
@@ -778,6 +720,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {renderBehaviorCard()}
         </TabsContent>
       </Tabs>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-border">
+        <p className="text-sm text-muted-foreground">Return your practice preferences to their defaults.</p>
+        <Button type="button" variant="outline" onClick={() => { onResetSettings(); showToast('Defaults restored'); }} aria-label="Reset settings to defaults" className="min-h-10 px-3 gap-2 text-sm font-medium">
+          <RotateCcw className="size-4" />Restore defaults
+        </Button>
+      </div>
 
       <FontPickerModal
         isOpen={fontPickerOpen}

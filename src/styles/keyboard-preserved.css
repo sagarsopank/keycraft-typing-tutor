@@ -1,0 +1,153 @@
+/*
+ * Protected keyboard presentation: the former default Obsidian appearance is
+ * local to this subtree. App light/dark mode must not recolor the hands or keys.
+ * Keep these dimensions, materials and motion independent of app-shell styles.
+ */
+.kc-keyboard {
+  --kc-bg-main: #111318;
+  --kc-bg-secondary: #242832;
+  --kc-bg-card: #1B1E25;
+  --kc-text-primary: #F4F3EE;
+  --kc-text-secondary: #B7BBC6;
+  --kc-border-color: #393F4C;
+  --kc-accent-primary: #E3B66F;
+  --kc-on-accent: #19150F;
+  --kc-accent-soft: #372D20;
+  --kc-accent-border: #8C7046;
+  --kc-shadow-card: 0 6px 22px rgb(0 0 0 / 16%);
+  --kc-key-bg: #292D36;
+  --kc-key-edge: #484F5E;
+  --kc-key-pressed: #484136;
+  --kc-key-rest: var(--kc-key-bg);
+  --kc-keyboard-surface: var(--kc-bg-secondary);
+  --font-sans: 'Raleway', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+  font-family: var(--font-sans);
+}
+
+.kc-keyboard:not([data-high-contrast="true"]) {
+  .kc-keyboard-shell {
+    background: var(--kc-keyboard-surface);
+    color: var(--kc-text-primary);
+    border: 1px solid var(--kc-border-color);
+    border-radius: 20px;
+    box-shadow: var(--kc-shadow-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  &[data-keyboard-finish="glass"] .kc-keyboard-shell {
+    background-image: linear-gradient(170deg, color-mix(in srgb, var(--kc-bg-card) 42%, transparent), transparent 80%);
+  }
+  &[data-keyboard-finish="marble"] .kc-keyboard-shell {
+    background-image: repeating-linear-gradient(145deg, transparent 0 58px, color-mix(in srgb, var(--kc-text-primary) 5%, transparent) 59px, transparent 62px 105px);
+  }
+  &[data-keyboard-finish="classic"] .kc-keyboard-shell {
+    border-width: 2px;
+    border-radius: 16px;
+    background: var(--kc-bg-secondary);
+  }
+  .kc-keyboard-settings { color: var(--kc-text-secondary); }
+  .kc-keyboard-settings:hover { color: var(--kc-accent-primary); }
+  .kc-keycap {
+    background-color: var(--kc-key-rest);
+    background-image: none;
+    color: var(--kc-text-primary);
+    border: 1px solid var(--kc-border-color);
+    border-radius: 10px;
+    box-shadow: 0 2px 0 var(--kc-key-edge);
+    filter: none;
+    --tw-ring-color: var(--kc-accent-primary);
+    transition: background-color 150ms, border-color 150ms, scale 100ms, translate 100ms;
+  }
+  .kc-keycap:hover { background-color: var(--kc-bg-secondary); border-color: var(--kc-accent-primary); }
+  &[data-keyboard-finish="marble"] .kc-keycap[data-key-state="resting"]:not([data-finger-zone="true"]) {
+    background-image: linear-gradient(160deg, color-mix(in srgb, var(--kc-bg-card) 88%, var(--kc-text-secondary)), var(--kc-bg-card) 55%);
+    border-radius: 8px;
+  }
+  &[data-keyboard-finish="classic"] .kc-keycap {
+    border-radius: 7px;
+    border-bottom-width: 3px;
+    box-shadow: 0 1px 0 var(--kc-key-edge);
+  }
+  .kc-keycap[data-key-state="pressed"] {
+    background: var(--kc-accent-soft);
+    color: var(--kc-text-primary);
+    border-color: var(--kc-accent-primary);
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--kc-text-primary) 12%, transparent);
+    scale: .98;
+  }
+  .kc-keycap[data-key-state="active"] {
+    background: var(--kc-accent-primary);
+    background-color: var(--kc-accent-primary) !important;
+    background-image: none;
+    color: var(--kc-on-accent);
+    border-color: var(--kc-accent-primary);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--kc-accent-primary) 65%, var(--kc-text-primary));
+    scale: 1.025;
+  }
+  .kc-keycap:is([data-key-state="active"], [data-key-state="pressed"]) { filter: none; }
+  .kc-keycap:focus-visible { outline: 2px solid var(--kc-accent-primary); outline-offset: 3px; }
+  .kc-key-legend-bottom { color: inherit; }
+  .kc-key-legend-top { color: inherit; opacity: .75; }
+  .kc-keycap[data-finger-zone="true"]:not([data-key-state="active"]) { color: #201B2D; background-image: none; }
+  .kc-key-anchor { background: var(--kc-accent-primary); opacity: .4; filter: none; }
+  .kc-key-bump { background: currentColor; box-shadow: none; --tw-ring-color: transparent; }
+  .kc-caps-led { background: var(--kc-border-color); box-shadow: none; }
+  .kc-keycap[data-caps-active="true"] .kc-caps-led { background: var(--kc-on-accent); }
+}
+
+.kc-keyboard .kc-btn-secondary {
+  background: var(--kc-bg-card);
+  color: var(--kc-text-primary);
+  border: 1px solid var(--kc-border-color);
+  border-radius: 10px;
+  box-shadow: none;
+  transition: background-color 150ms, border-color 150ms;
+}
+.kc-keyboard .kc-btn-secondary:hover {
+  background: var(--kc-bg-secondary);
+  border-color: var(--kc-accent-border);
+}
+
+.kc-keyboard .kc-keycap {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* High contrast retains the existing component-level light keyboard treatment. */
+.kc-keyboard[data-high-contrast="true"] {
+  --kc-bg-main: #FFFFFF;
+  --kc-bg-secondary: #F1F4F8;
+  --kc-bg-card: #FFFFFF;
+  --kc-text-primary: #000000;
+  --kc-text-secondary: #303030;
+  --kc-border-color: #1F2937;
+  --kc-accent-primary: #0047AB;
+  --kc-on-accent: #FFFFFF;
+  --kc-accent-soft: #DBEAFE;
+  --kc-accent-border: #0047AB;
+  --kc-shadow-card: none;
+  --kc-key-bg: #FFFFFF;
+  --kc-key-edge: #111111;
+  --kc-key-pressed: #DBEAFE;
+  color-scheme: light;
+}
+
+/* Keep the existing font preference on keyboard labels as well as hand controls. */
+html[data-custom-font="true"] .kc-keyboard,
+html[data-custom-font="true"] .kc-keyboard .font-sans,
+html[data-custom-font="true"] .kc-keyboard button {
+  font-family: var(--kc-font-site);
+}
+
+.kc-keyboard .kc-hand-glide {
+  transition: transform 155ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-keyboard *, .kc-keyboard *::before, .kc-keyboard *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .kc-keyboard .kc-hand-glide { transform: none !important; }
+}

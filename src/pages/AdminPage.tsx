@@ -181,11 +181,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   if (!isAuthenticated) {
     return (
       <div className="w-full max-w-lg mx-auto px-4 py-14 animate-fadeIn select-text">
-        <div className="p-8 rounded-[28px] glass-card border text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl kc-badge-accent border flex items-center justify-center">
-            <Lock className="w-7 h-7" />
+        <div className="p-8 rounded-xl glass-card border text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-xl kc-badge-accent border flex items-center justify-center">
+            <Lock className="w-6 h-6" />
           </div>
-          <h1 className="text-xl font-extrabold kc-title">Administrator Sign-In Required</h1>
+          <h1 className="text-xl font-bold kc-title">Administrator Sign-In Required</h1>
           <p className="text-xs kc-muted leading-relaxed">
             Sign in with an administrator account to view KeyCraft platform analytics and user
             summaries.
@@ -194,14 +194,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <button
               type="button"
               onClick={onOpenSignIn}
-              className="kc-action-accent px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
+              className="kc-action-accent kc-btn-primary min-h-10 px-5 py-2 rounded-lg text-xs font-semibold"
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={onNavigateToPractice}
-              className="px-4 py-2.5 rounded-xl kc-btn-secondary border text-xs font-bold"
+              className="min-h-10 px-4 py-2 rounded-lg kc-btn-secondary border text-xs font-semibold"
             >
               Return to Practice
             </button>
@@ -214,11 +214,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   if (!profile || profile.role !== 'admin') {
     return (
       <div className="w-full max-w-lg mx-auto px-4 py-14 animate-fadeIn select-text">
-        <div className="p-8 rounded-[28px] glass-card border border-rose-400/50 text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-rose-500">
-            <ShieldAlert className="w-7 h-7" />
+        <div className="p-8 rounded-xl glass-card border border-[var(--kc-danger)]/50 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-xl kc-status-danger border flex items-center justify-center">
+            <ShieldAlert className="w-6 h-6" />
           </div>
-          <h1 className="text-xl font-extrabold kc-title">Access Denied</h1>
+          <h1 className="text-xl font-bold kc-title">Access Denied</h1>
           <p className="text-xs kc-muted leading-relaxed">
             Your account (<span className="font-semibold kc-title">{profile?.email || 'signed in'}</span>) does
             not have administrator privileges. Admin endpoints are protected server-side.
@@ -226,7 +226,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <button
             type="button"
             onClick={onNavigateToPractice}
-            className="kc-action-accent inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8FF] to-[#087BFF] text-white text-xs font-bold shadow-md hover:brightness-105"
+            className="kc-action-accent kc-btn-primary inline-flex min-h-10 items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Practice</span>

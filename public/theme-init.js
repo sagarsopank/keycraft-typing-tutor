@@ -1,18 +1,31 @@
 (function () {
-  var THEME_COLORS = {
-    'obsidian-gold': '#111318',
-    claymorphism: '#FFFFFF',
-    'porcelain-violet': '#F6F5FA'
+  var MODE_COLORS = { light: '#FAFAFA', dark: '#111113' };
+  var LEGACY_MODES = {
+    'obsidian-gold': 'dark',
+    'dark-neon': 'dark',
+    claymorphism: 'light',
+    'porcelain-violet': 'light',
+    'glass-light': 'light'
   };
-  var resolved = 'obsidian-gold';
+  var resolved = 'light';
   try {
-    var stored = localStorage.getItem('keycraft_ui_theme_v1');
-    if (Object.prototype.hasOwnProperty.call(THEME_COLORS, stored)) {
-      resolved = stored;
-    }
-    if (stored && stored !== resolved) localStorage.setItem('keycraft_ui_theme_v1', resolved);
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) resolved = 'dark';
   } catch (e) {
-    // Ignore storage read errors in restricted sandboxes
+    // Light is the fallback when device appearance is unavailable.
+  }
+  try {
+    var stored = localStorage.getItem('keycraft_color_mode_v1');
+    if (stored === 'light' || stored === 'dark') {
+      resolved = stored;
+    } else {
+      var legacy = localStorage.getItem('keycraft_ui_theme_v1');
+      if (Object.prototype.hasOwnProperty.call(LEGACY_MODES, legacy)) {
+        resolved = LEGACY_MODES[legacy];
+        localStorage.setItem('keycraft_color_mode_v1', resolved);
+      }
+    }
+  } catch (e) {
+    // Device appearance remains usable when browser storage is unavailable.
   }
   var root = document.documentElement;
   var highContrast = false;
@@ -27,19 +40,18 @@
   if (typeof location !== 'undefined') {
     var path = (location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
     var hash = (location.hash || '').replace(/^#/, '').toLowerCase();
-    var appHashes = ['practice', 'lessons', 'stats', 'settings', 'about', 'privacy', 'terms', 'contact', 'admin', 'reset-password'];
+    var appHashes = ['practice', 'lessons', 'passages', 'typing-test', 'stats', 'settings', 'about', 'privacy', 'terms', 'contact', 'admin', 'reset-password'];
     var recovery = ((location.search || '') + (location.hash || '')).toLowerCase().indexOf('type=recovery') !== -1;
     isHome = (path === '/' || path === '/index.html') && appHashes.indexOf(hash) === -1 && !recovery;
   }
   root.setAttribute('data-page', isHome ? 'home' : 'app');
-  root.setAttribute('data-theme', resolved);
-  var isDark = !isHome && !highContrast && resolved === 'obsidian-gold';
-  root.style.colorScheme = isDark ? 'dark' : 'light';
+  root.setAttribute('data-color-mode', resolved);
+  var isDark = resolved === 'dark';
+  root.style.colorScheme = resolved;
   root.classList.toggle('dark', isDark);
-  root.setAttribute('data-professional-theme', String(resolved === 'porcelain-violet' || resolved === 'obsidian-gold'));
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', isHome ? '#1746D1' : highContrast ? '#FFFFFF' : THEME_COLORS[resolved] || '#111318');
+    meta.setAttribute('content', highContrast ? (isDark ? '#000000' : '#FFFFFF') : MODE_COLORS[resolved]);
   }
 
   // Pre-paint site-wide Font Face bootstrap to avoid FOUC on reload
@@ -93,16 +105,20 @@
   try {
     var fontId = 'raleway';
     var settingsRaw = localStorage.getItem('typing_tutor_settings_v1');
+    var isDyslexic = false;
     if (settingsRaw) {
       var settingsObj = JSON.parse(settingsRaw);
       var savedFontId =
         settingsObj && typeof settingsObj.fontFamily === 'string' ? settingsObj.fontFamily : '';
+      isDyslexic =
+        (settingsObj && settingsObj.dyslexicFont === true) || savedFontId === 'opendyslexic';
       if (savedFontId && savedFontId !== 'default' && FONT_BOOT_MAP[savedFontId]) {
         fontId = savedFontId;
-      } else if (settingsObj && settingsObj.dyslexicFont === true) {
+      } else if (isDyslexic) {
         fontId = 'opendyslexic';
       }
     }
+    root.setAttribute('data-dyslexic', isDyslexic ? 'true' : 'false');
     var fontSpec = FONT_BOOT_MAP[fontId] || FONT_BOOT_MAP.raleway;
     if (fontSpec && document.head) {
       root.setAttribute('data-font', fontId);

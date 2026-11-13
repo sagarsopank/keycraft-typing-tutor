@@ -4,277 +4,214 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { ColorMode } from '../types';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import {
-  DEFAULT_APP_THEME,
-  THEME_OPTIONS,
-  THEME_STORAGE_KEY,
-  HOME_THEME_COLOR,
+  COLOR_MODE_COLORS,
+  COLOR_MODE_STORAGE_KEY,
+  LEGACY_THEME_STORAGE_KEY,
+  applyDocumentColorMode,
   applyDocumentPage,
-  applyDocumentTheme,
-  getNextTheme,
-  getThemeOption,
-  getStoredTheme,
-  isProfessionalTheme,
-  normalizeAppTheme,
-  saveThemeToStorage
+  getStoredColorMode,
+  getSystemColorMode,
+  normalizeColorMode,
+  saveColorMode
 } from './themeStorage';
 
-test('theme registry defines Obsidian Gold default and two distinct light themes', () => {
-  assert.deepEqual(THEME_OPTIONS.map((option) => option.id), ['obsidian-gold', 'claymorphism', 'porcelain-violet']);
-  assert.equal(getThemeOption('porcelain-violet').browserColor, '#F6F5FA');
-  assert.equal(getThemeOption('porcelain-violet').colorScheme, 'light');
-  assert.equal(getThemeOption('obsidian-gold').browserColor, '#111318');
-  assert.equal(getThemeOption('obsidian-gold').colorScheme, 'dark');
-  assert.equal(DEFAULT_APP_THEME, 'obsidian-gold');
-});
-
-test('theme cycling visits all four choices before returning to the default', () => {
-  let theme = DEFAULT_APP_THEME;
-  const visited = [];
-  for (let index = 0; index < THEME_OPTIONS.length; index++) {
-    visited.push(theme);
-    theme = getNextTheme(theme);
-  }
-  assert.deepEqual(visited, THEME_OPTIONS.map((option) => option.id));
-  assert.equal(theme, DEFAULT_APP_THEME);
-});
-
-test('normalizeAppTheme validates known themes and falls back safely', () => {
-  assert.equal(normalizeAppTheme('dark-neon'), 'obsidian-gold');
-  assert.equal(normalizeAppTheme('glass-light'), 'obsidian-gold');
-  assert.equal(normalizeAppTheme('claymorphism'), 'claymorphism');
-  assert.equal(normalizeAppTheme('porcelain-violet'), 'porcelain-violet');
-  assert.equal(normalizeAppTheme('obsidian-gold'), 'obsidian-gold');
-  assert.equal(normalizeAppTheme('unknown-theme'), DEFAULT_APP_THEME);
-  assert.equal(normalizeAppTheme(null), DEFAULT_APP_THEME);
-  assert.equal(normalizeAppTheme(123), DEFAULT_APP_THEME);
-});
-
-test('getStoredTheme and saveThemeToStorage persist cleanly when localStorage exists', () => {
-  const store = new Map<string, string>();
-  const prevStorage = (globalThis as Record<string, unknown>).localStorage;
-  (globalThis as Record<string, unknown>).localStorage = {
-    getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
-    setItem: (k: string, v: string) => store.set(k, v)
-  };
-
+function withGlobals(values: Record<string, unknown>, run: () => void) {
+  const descriptors = new Map(Object.keys(values).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
   try {
-    assert.equal(getStoredTheme(), 'obsidian-gold');
-    saveThemeToStorage('obsidian-gold');
-    assert.equal(store.get(THEME_STORAGE_KEY), 'obsidian-gold');
-    assert.equal(getStoredTheme(), 'obsidian-gold');
-
-    saveThemeToStorage('claymorphism');
-    assert.equal(store.get(THEME_STORAGE_KEY), 'claymorphism');
-    assert.equal(getStoredTheme(), 'claymorphism');
-
-    for (const option of THEME_OPTIONS) {
-      saveThemeToStorage(option.id);
-      assert.equal(getStoredTheme(), option.id);
-      assert.equal(store.get(THEME_STORAGE_KEY), option.id);
-    }
-
-    store.set(THEME_STORAGE_KEY, 'glass-light');
-    assert.equal(getStoredTheme(), 'obsidian-gold');
-    assert.equal(store.get(THEME_STORAGE_KEY), 'obsidian-gold');
-
-    store.set(THEME_STORAGE_KEY, 'dark-neon');
-    assert.equal(getStoredTheme(), 'obsidian-gold');
-    assert.equal(store.get(THEME_STORAGE_KEY), 'obsidian-gold');
-
-    store.set(THEME_STORAGE_KEY, 'corrupt-value');
-    assert.equal(getStoredTheme(), 'obsidian-gold');
+    run();
   } finally {
-    if (prevStorage === undefined) {
-      delete (globalThis as Record<string, unknown>).localStorage;
-    } else {
-      (globalThis as Record<string, unknown>).localStorage = prevStorage;
+    for (const [key, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete (globalThis as Record<string, unknown>)[key];
     }
   }
-});
+}
 
-test('pre-paint bootstrap migrates retired preferences and applies each supported scheme', () => {
-  const bootstrap = readFileSync(new URL('../../public/theme-init.js', import.meta.url), 'utf8');
-  for (const [stored, expected] of [
-    ['glass-light', 'obsidian-gold'],
-    ['dark-neon', 'obsidian-gold'],
-    ...THEME_OPTIONS.map((option) => [option.id, option.id])
-  ]) {
-    const option = getThemeOption(normalizeAppTheme(expected));
-    const storage = new Map([[THEME_STORAGE_KEY, stored]]);
-    const attributes = new Map<string, string>();
-    const meta = new Map<string, string>();
-    const style: Record<string, unknown> = { setProperty() {} };
-    const classes = new Set<string>();
-    runInNewContext(bootstrap, {
-      localStorage: {
-        getItem: (key: string) => storage.get(key) ?? null,
-        setItem: (key: string, value: string) => storage.set(key, value)
-      },
-      document: {
-        documentElement: { setAttribute: (key: string, value: string) => attributes.set(key, value), style, classList: { toggle: (name: string, enabled: boolean) => enabled ? classes.add(name) : classes.delete(name) } },
-        querySelector: () => ({ setAttribute: (key: string, value: string) => meta.set(key, value) }),
-        head: {}
-      }
-    });
-    assert.equal(attributes.get('data-theme'), expected);
-    assert.equal(style.colorScheme, option.colorScheme);
-    assert.equal(classes.has('dark'), option.colorScheme === 'dark');
-    assert.equal(attributes.get('data-professional-theme'), String(isProfessionalTheme(option.id)));
-    assert.equal(meta.get('content'), option.browserColor);
-    assert.equal(storage.get(THEME_STORAGE_KEY), expected);
-  }
-});
+function storageFor(store: Map<string, string>) {
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => store.set(key, value)
+  };
+}
 
-test('homepage bootstrap isolates marketing scheme while retaining every saved app theme', () => {
-  const bootstrap = readFileSync(new URL('../../public/theme-init.js', import.meta.url), 'utf8');
-  const routes = [
-    ['/', '', '', true], ['/index.html', '', '', true], ['/', '#features', '', true],
-    ['/practice', '', '', false], ['/', '#practice', '', false],
-    ['/', '#reset-password', '', false], ['/', '#access_token=test&type=recovery', '', false],
-    ['/', '', '?type=recovery', false]
-  ] as const;
-  for (const option of THEME_OPTIONS) {
-    const theme = option.id;
-    for (const [pathname, hash, search, home] of routes) {
-      const storage = new Map<string, string>([[THEME_STORAGE_KEY, theme]]);
-      const attributes = new Map<string, string>();
-      const meta = new Map<string, string>();
-      const classes = new Set<string>();
-      const style: Record<string, unknown> = { setProperty() {} };
-      runInNewContext(bootstrap, {
-        location: { pathname, hash, search },
-        localStorage: {
-          getItem: (key: string) => storage.get(key) ?? null,
-          setItem: (key: string, value: string) => storage.set(key, value)
-        },
-        document: {
-          documentElement: { setAttribute: (key: string, value: string) => attributes.set(key, value), style, classList: { toggle: (name: string, enabled: boolean) => enabled ? classes.add(name) : classes.delete(name) } },
-          querySelector: () => ({ setAttribute: (key: string, value: string) => meta.set(key, value) }), head: {}
-        }
-      });
-      assert.equal(attributes.get('data-page'), home ? 'home' : 'app');
-      assert.equal(attributes.get('data-theme'), theme);
-      assert.equal(meta.get('content'), home ? HOME_THEME_COLOR : option.browserColor);
-      assert.equal(style.colorScheme, home ? 'light' : option.colorScheme);
-      assert.equal(classes.has('dark'), !home && option.colorScheme === 'dark');
-      assert.equal(attributes.get('data-professional-theme'), String(isProfessionalTheme(theme)));
-      assert.equal(storage.get(THEME_STORAGE_KEY), theme);
-    }
-  }
-});
-
-test('navigation and high contrast restore native scheme without replacing the selected theme', () => {
-  const previous = (globalThis as Record<string, unknown>).document;
+function documentFixture() {
   const attributes = new Map<string, string>();
   const meta = new Map<string, string>();
   const classes = new Set<string>();
-  const style: Record<string, unknown> = {};
-  (globalThis as Record<string, unknown>).document = {
-    documentElement: {
-      setAttribute: (key: string, value: string) => attributes.set(key, value),
-      getAttribute: (key: string) => attributes.get(key) ?? null,
-      style,
-      classList: { toggle: (name: string, enabled: boolean) => enabled ? classes.add(name) : classes.delete(name) }
-    },
-    querySelector: () => ({ setAttribute: (key: string, value: string) => meta.set(key, value) })
-  };
-  try {
-    for (const option of THEME_OPTIONS) {
-      const theme = option.id;
-      applyDocumentTheme(theme);
-      applyDocumentPage('home');
-      applyDocumentTheme(theme);
-      assert.equal(attributes.get('data-theme'), theme);
-      assert.equal(meta.get('content'), HOME_THEME_COLOR);
-      assert.equal(style.colorScheme, 'light');
-      assert.equal(classes.has('dark'), false);
-      assert.equal(attributes.get('data-professional-theme'), String(isProfessionalTheme(theme)));
-      applyDocumentPage('practice');
-      assert.equal(meta.get('content'), option.browserColor);
-      assert.equal(style.colorScheme, option.colorScheme);
-      assert.equal(classes.has('dark'), option.colorScheme === 'dark');
-    }
-    attributes.set('data-high-contrast', 'true');
-    applyDocumentTheme('obsidian-gold');
-    applyDocumentPage('practice');
-    assert.equal(attributes.get('data-theme'), 'obsidian-gold');
-    assert.equal(style.colorScheme, 'light');
-    assert.equal(classes.has('dark'), false);
-    assert.equal(meta.get('content'), '#FFFFFF');
-    applyDocumentPage('home');
-    assert.equal(meta.get('content'), HOME_THEME_COLOR);
-    assert.equal(style.colorScheme, 'light');
-    attributes.set('data-high-contrast', 'false');
-    applyDocumentPage('practice');
-    assert.equal(attributes.get('data-theme'), 'obsidian-gold');
-    assert.equal(style.colorScheme, 'dark');
-    assert.equal(classes.has('dark'), true);
-    assert.equal(meta.get('content'), getThemeOption('obsidian-gold').browserColor);
-  } finally {
-    if (previous === undefined) delete (globalThis as Record<string, unknown>).document;
-    else (globalThis as Record<string, unknown>).document = previous;
-  }
-});
-
-test('pre-paint high contrast overrides Obsidian native controls while retaining Home cobalt and preferences', () => {
-  const bootstrap = readFileSync(new URL('../../public/theme-init.js', import.meta.url), 'utf8');
-  const savedSettings = JSON.stringify({ highContrast: true, fontFamily: 'raleway' });
-  for (const [pathname, hash, home] of [['/practice', '', false], ['/', '#practice', false], ['/', '', true]] as const) {
-    const storage = new Map([[THEME_STORAGE_KEY, 'obsidian-gold'], ['typing_tutor_settings_v1', savedSettings]]);
-    const attributes = new Map<string, string>();
-    const meta = new Map<string, string>();
-    const classes = new Set<string>();
-    const style: Record<string, unknown> = { setProperty() {} };
-    runInNewContext(bootstrap, {
-      location: { pathname, hash, search: '' },
-      localStorage: {
-        getItem: (key: string) => storage.get(key) ?? null,
-        setItem: (key: string, value: string) => storage.set(key, value)
+  const style: Record<string, unknown> = { setProperty() {} };
+  return {
+    attributes, meta, classes, style,
+    document: {
+      documentElement: {
+        setAttribute: (key: string, value: string) => attributes.set(key, value),
+        getAttribute: (key: string) => attributes.get(key) ?? null,
+        style,
+        classList: { toggle: (name: string, enabled: boolean) => enabled ? classes.add(name) : classes.delete(name) }
       },
-      document: {
-        documentElement: {
-          setAttribute: (key: string, value: string) => attributes.set(key, value), style,
-          classList: { toggle: (name: string, enabled: boolean) => enabled ? classes.add(name) : classes.delete(name) }
-        },
-        querySelector: () => ({ setAttribute: (key: string, value: string) => meta.set(key, value) }), head: {}
-      }
+      querySelector: () => ({ setAttribute: (key: string, value: string) => meta.set(key, value) }),
+      head: {}
+    }
+  };
+}
+
+const bootstrap = readFileSync(new URL('../../public/theme-init.js', import.meta.url), 'utf8');
+const legacyModes: Array<[string, ColorMode]> = [
+  ['obsidian-gold', 'dark'], ['dark-neon', 'dark'], ['claymorphism', 'light'],
+  ['porcelain-violet', 'light'], ['glass-light', 'light']
+];
+
+test('fresh appearance follows device preference without saving an explicit choice', () => {
+  const store = new Map<string, string>();
+  for (const systemDark of [false, true]) {
+    withGlobals({ localStorage: storageFor(store), window: { matchMedia: () => ({ matches: systemDark }) } }, () => {
+      assert.equal(getStoredColorMode(), null);
+      assert.equal(getSystemColorMode(), systemDark ? 'dark' : 'light');
+      const markup = renderToStaticMarkup(createElement(ThemeProvider, { children: createElement(ThemeSwitcher) }));
+      assert.ok(markup.includes(systemDark ? 'Switch to light mode' : 'Switch to dark mode'));
+      assert.equal(store.has(COLOR_MODE_STORAGE_KEY), false);
     });
-    assert.equal(attributes.get('data-theme'), 'obsidian-gold');
-    assert.equal(attributes.get('data-high-contrast'), 'true');
-    assert.equal(attributes.get('data-professional-theme'), 'true');
-    assert.equal(style.colorScheme, 'light');
-    assert.equal(classes.has('dark'), false);
-    assert.equal(meta.get('content'), home ? HOME_THEME_COLOR : '#FFFFFF');
-    assert.equal(storage.get(THEME_STORAGE_KEY), 'obsidian-gold');
-    assert.equal(storage.get('typing_tutor_settings_v1'), savedSettings);
   }
 });
 
-test('all three themes render the accessible theme control through the real provider', () => {
-  const previous = (globalThis as Record<string, unknown>).localStorage;
-  const ThemeProbe = () => {
-    const { theme, isProfessional, isDark } = useTheme();
-    return createElement('output', { 'data-theme': theme, 'data-professional': isProfessional, 'data-dark': isDark });
-  };
-  try {
-    for (const { id: theme } of THEME_OPTIONS) {
-      (globalThis as Record<string, unknown>).localStorage = {
-        getItem: (key: string) => key === THEME_STORAGE_KEY ? theme : null,
-        setItem() {}
-      };
-      const markup = renderToStaticMarkup(createElement(ThemeProvider, {
-        children: [createElement(ThemeSwitcher, { key: 'switcher' }), createElement(ThemeProbe, { key: 'probe' })]
-      }));
-      assert.ok(markup.includes('Themes'));
-      assert.ok(markup.includes('aria-haspopup="menu"'));
-      assert.ok(markup.includes(`data-theme="${theme}" data-professional="${isProfessionalTheme(theme)}" data-dark="${getThemeOption(theme).colorScheme === 'dark'}"`));
-      assert.equal(/dark.neon|kc-neon/i.test(markup), false);
+test('legacy appearance migrates by brightness without changing practice, settings, or legacy data', () => {
+  for (const [legacy, expected] of legacyModes) {
+    const store = new Map([
+      [LEGACY_THEME_STORAGE_KEY, legacy],
+      ['typing_tutor_settings_v1', '{"highContrast":true,"fontFamily":"opendyslexic"}'],
+      ['typing_tutor_sessions_v2', '[{"id":"retained-session"}]']
+    ]);
+    const previous = new Map(store);
+    withGlobals({ localStorage: storageFor(store) }, () => {
+      assert.equal(getStoredColorMode(), expected);
+      assert.equal(store.get(COLOR_MODE_STORAGE_KEY), expected);
+      for (const [key, value] of previous) assert.equal(store.get(key), value);
+    });
+  }
+});
+
+test('explicit light or dark choice overrides legacy and system preferences', () => {
+  const store = new Map([[LEGACY_THEME_STORAGE_KEY, 'obsidian-gold']]);
+  withGlobals({ localStorage: storageFor(store), window: { matchMedia: () => ({ matches: true }) } }, () => {
+    saveColorMode('light');
+    assert.equal(getStoredColorMode(), 'light');
+    saveColorMode('dark');
+    assert.equal(getStoredColorMode(), 'dark');
+    assert.equal(store.get(COLOR_MODE_STORAGE_KEY), 'dark');
+  });
+});
+
+test('invalid values and restricted storage fall back safely without inventing a saved preference', () => {
+  for (const value of [null, undefined, 123, 'system', 'unknown', 'toString', 'obsidian-gold']) {
+    assert.equal(normalizeColorMode(value), null);
+  }
+  assert.equal(normalizeColorMode('light'), 'light');
+  assert.equal(normalizeColorMode('dark'), 'dark');
+  const store = new Map([[COLOR_MODE_STORAGE_KEY, 'bad'], [LEGACY_THEME_STORAGE_KEY, 'toString']]);
+  withGlobals({ localStorage: storageFor(store), window: undefined }, () => {
+    assert.equal(getStoredColorMode(), null);
+    assert.equal(getSystemColorMode(), 'light');
+  });
+  withGlobals({ localStorage: { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } } }, () => {
+    assert.equal(getStoredColorMode(), null);
+    assert.doesNotThrow(() => saveColorMode('dark'));
+  });
+  withGlobals({ localStorage: { getItem: (key: string) => key === LEGACY_THEME_STORAGE_KEY ? 'dark-neon' : null, setItem() { throw new Error('quota'); } } }, () => {
+    assert.equal(getStoredColorMode(), 'dark');
+  });
+});
+
+test('pre-paint bootstrap matches runtime preference resolution for migrated, explicit, and fresh browsers', () => {
+  const cases: Array<{ values: Array<[string, string]>; systemDark: boolean; expected: ColorMode; saved: boolean }> = [
+    ...legacyModes.map(([legacy, expected]) => ({ values: [[LEGACY_THEME_STORAGE_KEY, legacy]] as Array<[string, string]>, systemDark: expected !== 'dark', expected, saved: true })),
+    { values: [[COLOR_MODE_STORAGE_KEY, 'light'], [LEGACY_THEME_STORAGE_KEY, 'obsidian-gold']], systemDark: true, expected: 'light', saved: true },
+    { values: [[COLOR_MODE_STORAGE_KEY, 'dark']], systemDark: false, expected: 'dark', saved: true },
+    { values: [], systemDark: true, expected: 'dark', saved: false },
+    { values: [], systemDark: false, expected: 'light', saved: false },
+    { values: [[COLOR_MODE_STORAGE_KEY, 'corrupt']], systemDark: true, expected: 'dark', saved: false }
+  ];
+  for (const { values, systemDark, expected, saved } of cases) {
+    const store = new Map(values);
+    const fixture = documentFixture();
+    const window = { matchMedia: () => ({ matches: systemDark }) };
+    runInNewContext(bootstrap, { localStorage: storageFor(store), window, document: fixture.document });
+    assert.equal(fixture.attributes.get('data-color-mode'), expected);
+    assert.equal(fixture.style.colorScheme, expected);
+    assert.equal(fixture.classes.has('dark'), expected === 'dark');
+    assert.equal(fixture.meta.get('content'), COLOR_MODE_COLORS[expected]);
+    if (saved) assert.equal(store.get(COLOR_MODE_STORAGE_KEY), expected);
+    else assert.equal(normalizeColorMode(store.get(COLOR_MODE_STORAGE_KEY)), null);
+    withGlobals({ localStorage: storageFor(store), window }, () => {
+      assert.equal(getStoredColorMode() ?? getSystemColorMode(), expected);
+    });
+  }
+});
+
+test('Home, direct routes, and legacy links share the selected mode including high contrast', () => {
+  const routes = [
+    ['/', '', '', true], ['/index.html', '', '', true], ['/', '#features', '', true],
+    ['/practice', '', '', false], ['/', '#practice', '', false], ['/', '#passages', '', false],
+    ['/', '#typing-test', '', false], ['/admin', '', '', false],
+    ['/', '#access_token=test&type=recovery', '', false], ['/', '', '?type=recovery', false]
+  ] as const;
+  for (const mode of ['light', 'dark'] as const) {
+    for (const highContrast of [false, true]) {
+      for (const [pathname, hash, search, home] of routes) {
+        const settings = JSON.stringify({ highContrast, fontFamily: 'raleway' });
+        const store = new Map([[COLOR_MODE_STORAGE_KEY, mode], ['typing_tutor_settings_v1', settings]]);
+        const fixture = documentFixture();
+        runInNewContext(bootstrap, { localStorage: storageFor(store), document: fixture.document, location: { pathname, hash, search } });
+        assert.equal(fixture.attributes.get('data-page'), home ? 'home' : 'app');
+        assert.equal(fixture.attributes.get('data-color-mode'), mode);
+        assert.equal(fixture.attributes.get('data-high-contrast'), String(highContrast));
+        assert.equal(fixture.style.colorScheme, mode);
+        assert.equal(fixture.classes.has('dark'), mode === 'dark');
+        assert.equal(fixture.meta.get('content'), highContrast ? (mode === 'dark' ? '#000000' : '#FFFFFF') : COLOR_MODE_COLORS[mode]);
+        assert.equal(store.get('typing_tutor_settings_v1'), settings);
+        withGlobals({ document: fixture.document }, () => {
+          for (const page of ['home', 'practice', 'admin', 'settings'] as const) {
+            applyDocumentColorMode(mode);
+            applyDocumentPage(page);
+            assert.equal(fixture.style.colorScheme, mode);
+            assert.equal(fixture.attributes.get('data-color-mode'), mode);
+            assert.equal(fixture.classes.has('dark'), mode === 'dark');
+          }
+        });
+      }
     }
-  } finally {
-    if (previous === undefined) delete (globalThis as Record<string, unknown>).localStorage;
-    else (globalThis as Record<string, unknown>).localStorage = previous;
+  }
+});
+
+test('bootstrap remains usable when storage is blocked and follows device color scheme', () => {
+  const fixture = documentFixture();
+  runInNewContext(bootstrap, {
+    document: fixture.document,
+    window: { matchMedia: () => ({ matches: true }) },
+    localStorage: { getItem() { throw new Error('blocked'); } }
+  });
+  assert.equal(fixture.attributes.get('data-color-mode'), 'dark');
+  assert.equal(fixture.style.colorScheme, 'dark');
+});
+
+test('appearance control exposes a named button for the next mode and no theme menu', () => {
+  const Probe = () => {
+    const { mode, isDark } = useTheme();
+    return createElement('output', { 'data-mode': mode, 'data-dark': isDark });
+  };
+  for (const mode of ['light', 'dark'] as const) {
+    const store = new Map([[COLOR_MODE_STORAGE_KEY, mode]]);
+    withGlobals({ localStorage: storageFor(store) }, () => {
+      const markup = renderToStaticMarkup(createElement(ThemeProvider, {
+        children: [createElement(ThemeSwitcher, { key: 'switcher' }), createElement(Probe, { key: 'probe' })]
+      }));
+      assert.ok(markup.includes(`aria-label="Switch to ${mode === 'dark' ? 'light' : 'dark'} mode"`));
+      assert.ok(markup.includes(`data-mode="${mode}" data-dark="${mode === 'dark'}"`));
+      assert.equal(markup.includes('aria-haspopup'), false);
+      assert.equal(/Themes|Obsidian|Porcelain|Clay/.test(markup), false);
+    });
   }
 });

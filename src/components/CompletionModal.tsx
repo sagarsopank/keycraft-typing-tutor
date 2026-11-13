@@ -1,5 +1,4 @@
-import React, { useEffect, useRef } from 'react';
-import confetti from 'canvas-confetti';
+import React, { useRef } from 'react';
 import {
   Award,
   Zap,
@@ -60,26 +59,6 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
 }) => {
   const nextBtnRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    try {
-      confetti({
-        particleCount: 70,
-        spread: 60,
-        origin: { y: 0.65 }
-      });
-    } catch {
-      // Confetti fallback
-    }
-  }, [isOpen]);
-
   const rating = getPerformanceRating(stats.wpm, stats.accuracy);
   const activeTroubledMap = screenTroubledKeys ?? stats.troubledKeys;
   const troubledKeysList = Object.entries(activeTroubledMap)
@@ -118,21 +97,21 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
           e.preventDefault();
           nextBtnRef.current?.focus();
         }}
-        className="kc-completion-dialog sm:max-w-md rounded-3xl border border-border p-6 shadow-2xl"
+        className="kc-completion-dialog sm:max-w-md rounded-xl border border-border p-6 shadow-xl"
       >
         <DialogHeader className="items-center text-center gap-2">
-          <div className="size-14 rounded-full bg-accent text-accent-foreground border border-border flex items-center justify-center shadow-inner">
-            <Award className="size-7" />
+          <div className="size-12 rounded-xl bg-accent text-accent-foreground border border-border flex items-center justify-center">
+            <Award className="size-6" />
           </div>
 
-          <Badge variant="secondary" className="gap-1.5 px-3 py-1">
-            <span className="inline-flex items-center gap-0.5 text-amber-500">
+          <Badge variant="secondary" className="gap-1.5 px-3 py-1 rounded-lg">
+            <span className="inline-flex items-center gap-0.5 text-foreground">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}
                   className={cn(
                     'size-3',
-                    i < rating.stars ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40'
+                    i < rating.stars ? 'fill-foreground text-foreground' : 'text-muted-foreground/40'
                   )}
                 />
               ))}
@@ -227,7 +206,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
             variant="outline"
             size="lg"
             onClick={onRedoScreen}
-            className="flex-1 rounded-xl font-semibold"
+            className="flex-1 rounded-lg font-semibold"
           >
             <RotateCcw data-icon="inline-start" />
             Redo (R)
@@ -237,7 +216,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
             type="button"
             size="lg"
             onClick={onNextScreen}
-            className="flex-1 rounded-xl font-bold"
+            className="flex-1 rounded-lg font-bold"
           >
             {nextActionLabel}
             <ChevronRight data-icon="inline-end" />

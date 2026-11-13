@@ -1,0 +1,209 @@
+/* Shared 64px top bar and responsive navigation drawer */
+
+.kc-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: var(--kc-bg-card);
+  border-bottom: 1px solid var(--kc-border-color);
+}
+
+.kc-topbar-inner {
+  width: min(1200px, calc(100% - 32px));
+  height: 64px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .kc-topbar-inner {
+    width: min(1200px, calc(100% - 48px));
+  }
+}
+
+.kc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--kc-text-primary);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.kc-brand-dot {
+  color: var(--kc-text-secondary);
+  font-weight: 500;
+}
+
+.kc-desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kc-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--kc-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.kc-nav-link:hover {
+  color: var(--kc-text-primary);
+  background: var(--kc-bg-secondary);
+}
+
+.kc-nav-link[aria-current="page"] {
+  color: var(--kc-text-primary);
+  background: var(--kc-bg-secondary);
+  font-weight: 600;
+}
+
+.kc-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.kc-header-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--kc-border-color);
+  background: var(--kc-bg-secondary);
+  color: var(--kc-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kc-header-live > span {
+  color: var(--kc-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.kc-header-live > i {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  background: var(--kc-border-color);
+}
+
+.kc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--kc-border-color);
+  background: var(--kc-bg-card);
+  color: var(--kc-text-secondary);
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.kc-icon-button:hover,
+.kc-icon-button[aria-current="page"] {
+  color: var(--kc-text-primary);
+  background: var(--kc-bg-secondary);
+}
+
+.kc-mobile-menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--kc-border-color);
+  background: var(--kc-bg-card);
+  color: var(--kc-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.kc-mobile-menu-button:hover {
+  background: var(--kc-bg-secondary);
+}
+
+.kc-nav-drawer {
+  width: min(360px, calc(100vw - 24px)) !important;
+  max-width: 360px !important;
+  padding: 20px !important;
+  border-radius: 12px !important;
+  background: var(--kc-bg-card) !important;
+  border: 1px solid var(--kc-border-color) !important;
+  color: var(--kc-text-primary) !important;
+}
+
+.kc-nav-drawer nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.kc-nav-drawer .kc-nav-link {
+  width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+
+.kc-nav-progress {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--kc-border-color);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--kc-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .kc-desktop-nav,
+  .kc-desktop-setting {
+    display: none !important;
+  }
+
+  .kc-mobile-menu-button {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .kc-header-live {
+    display: none;
+  }
+
+  .kc-topbar-actions {
+    gap: 6px;
+  }
+}

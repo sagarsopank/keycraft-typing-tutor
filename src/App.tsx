@@ -10,8 +10,7 @@ import { useAuth } from './hooks/useAuth';
 import { useCloudSync } from './hooks/useCloudSync';
 import { useVisitorAnalytics } from './hooks/useVisitorAnalytics';
 import { useTypingEngine } from './hooks/useTypingEngine';
-import { useTheme } from './context/ThemeContext';
-import { applyDocumentFont } from './utils/fontLoader';
+import { applyDocumentFont, ensureFontLoaded } from './utils/fontLoader';
 import { applyDocumentPage } from './utils/themeStorage';
 import { LandingPage } from './pages/LandingPage';
 import { applyPageSeo, getPathForTab, resolveTabFromLocation } from './utils/seo';
@@ -83,7 +82,7 @@ export default function App() {
   const [activeTab, setActiveTabState] = useState<NavTab>(getInitialTab);
   const isHome = activeTab === 'home';
   useLayoutEffect(() => { applyDocumentPage(activeTab); }, [activeTab]);
-  const { isClay, isProfessional } = useTheme();
+  
   const auth = useAuth();
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
@@ -154,11 +153,16 @@ export default function App() {
     calculateCumulativeXp(getGuestGenuineSessions(), 250)
   );
   const [settings, setSettings] = useState<AppSettings>(() => getStoredSettings());
+  const isDyslexicActive = settings.dyslexicFont || settings.fontFamily === 'opendyslexic';
   useLayoutEffect(() => {
     document.documentElement.setAttribute('data-high-contrast', String(settings.highContrast));
+    document.documentElement.setAttribute('data-dyslexic', String(isDyslexicActive));
     applyDocumentPage(activeTab);
-    return () => { document.documentElement.removeAttribute('data-high-contrast'); };
-  }, [settings.highContrast, activeTab]);
+    return () => {
+      document.documentElement.removeAttribute('data-high-contrast');
+      document.documentElement.removeAttribute('data-dyslexic');
+    };
+  }, [settings.highContrast, isDyslexicActive, activeTab]);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
@@ -183,12 +187,12 @@ export default function App() {
   useEffect(() => {
     soundEngine.setEnabled(settings.soundEnabled);
     soundEngine.setVolume(settings.soundVolume);
-    const effectiveFont =
-      settings.fontFamily === 'default' && settings.dyslexicFont
-        ? 'opendyslexic'
-        : settings.fontFamily;
+    const effectiveFont = isDyslexicActive ? 'opendyslexic' : settings.fontFamily;
     applyDocumentFont(effectiveFont);
-  }, [settings]);
+    if (isDyslexicActive) {
+      void ensureFontLoaded('opendyslexic');
+    }
+  }, [settings, isDyslexicActive]);
 
   // Only user edits are persisted. Applying cloud state must never echo a write
   // back to the server or rely on a render-order suppression flag.
@@ -227,34 +231,18 @@ export default function App() {
   return (
     <div
       className={`kc-app min-h-screen w-full flex flex-col items-center overflow-x-hidden font-sans relative ${
-        isHome ? 'landing-app' : settings.highContrast
-          ? 'bg-slate-200 text-slate-950'
-          : isProfessional ? 'kc-professional-app' : (isClay
-          ? 'ambient-mesh-bg text-[#374151]'
-          : 'ambient-mesh-bg text-[#15345C]')
+        isHome ? 'landing-app' : 'kc-professional-app'
       }`}
     >
-      {/* Decorative ambient background elements matching active theme */}
-      {!isHome && !settings.highContrast && !isProfessional &&
-        ((isClay ? null : (
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none">
-            <div className="absolute -top-28 -left-28 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-sky-200/45 to-blue-200/30 blur-2xl" />
-            <div className="absolute top-[20%] -right-32 w-[42rem] h-[42rem] rounded-full bg-gradient-to-tl from-blue-200/40 to-sky-100/30 blur-3xl" />
-            <div className="absolute -bottom-32 -left-24 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-sky-100/60 to-blue-100/40 blur-2xl" />
-            <div className="absolute top-[10%] -left-28 w-[480px] h-[580px] rounded-[120px] border border-white/50 bg-white/15 -rotate-12 backdrop-blur-[1px]" />
-            <div className="absolute top-[32%] -right-32 w-[540px] h-[640px] rounded-full border border-white/50 bg-white/15 backdrop-blur-[1px]" />
-          </div>
-        )))}
-
-      {/* Top Floating Navigation Header */}
+      {/* Top Navigation Header */}
       {isHome && <LandingPage
         onNavigate={setActiveTab}
         onOpenAuth={(mode) => { auth.ensureAuthInitialized(); setAuthModalMode(mode); setAuthModalOpen(true); }}
         isAuthenticated={auth.isAuthenticated}
         highContrast={settings.highContrast}
-        dyslexicFont={settings.dyslexicFont || settings.fontFamily === 'opendyslexic'}
+        dyslexicFont={isDyslexicActive}
       />}
-      {!isHome && <div className="w-full px-2.5 sm:px-6 relative z-20">
+      {!isHome && <div className="w-full relative z-20">
         <Header
           activeTab={activeTab}
           onTabChange={setActiveTab}
@@ -278,7 +266,7 @@ export default function App() {
           }}
           onSyncNow={() => cloudSync.manualSyncNow()}
           onUpdateDisplayName={(name) => auth.saveDisplayName(name)}
-          onThemeMenuOpenChange={setIsThemeMenuOpen}
+          onNavigationMenuOpenChange={setIsThemeMenuOpen}
         />
       </div>}
 
@@ -286,18 +274,14 @@ export default function App() {
       {(auth.authNotice || cloudSync.syncNotice) && (
         <div
           role="status"
-          className={`kc-app-notice fixed bottom-5 right-5 z-40 max-w-sm px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 animate-scaleUp ${
-            isClay
-              ? 'bg-[#E6E6FA] text-[#1F2937] border-[4px] border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),8px_8px_16px_rgba(0,0,0,0.14)]'
-              : 'bg-[#08254B] text-white border border-white/20'
-          }`}
+          className="kc-app-notice fixed bottom-5 right-5 z-40 max-w-sm px-4 py-3 flex items-center gap-2.5"
         >
           {cloudSync.syncNotice ? (
-            <Cloud className={`w-4 h-4 shrink-0 ${isClay ? 'text-[#6D28D9]' : 'text-sky-300'}`} />
+            <Cloud className="w-4 h-4 shrink-0" />
           ) : (
-            <CheckCircle2 className={`w-4 h-4 shrink-0 ${isClay ? 'text-[#047857]' : 'text-emerald-400'}`} />
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
           )}
-          <span className="text-xs font-semibold flex-1">
+          <span className="text-xs font-medium flex-1">
             {auth.authNotice || cloudSync.syncNotice}
           </span>
           <button
@@ -307,11 +291,7 @@ export default function App() {
               auth.clearAuthNotice();
               cloudSync.clearSyncNotice();
             }}
-            className={`p-1 rounded-full ${
-              isClay
-                ? 'text-[#4B5563] hover:text-[#1F2937] hover:bg-white/60'
-                : 'text-sky-200 hover:text-white hover:bg-white/10'
-            }`}
+            className="p-1 rounded-lg transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -388,13 +368,7 @@ export default function App() {
           <Suspense
             fallback={
               <div className="w-full max-w-[1000px] mx-auto px-4 py-12 text-center">
-                <div
-                  className={`inline-flex items-center px-5 py-3 rounded-2xl glass-card text-xs font-semibold ${
-                    (isClay
-                      ? 'text-[#374151]'
-                      : 'border border-white/95 text-[#475569]')
-                  }`}
-                >
+                <div className="inline-flex items-center px-5 py-3 glass-card text-sm font-medium kc-muted">
                   Loading view...
                 </div>
               </div>

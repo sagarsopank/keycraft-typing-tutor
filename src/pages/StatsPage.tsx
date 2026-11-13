@@ -199,7 +199,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       </div>
 
       {/* Hero Header Section with Level & XP */}
-      <Card className="glass-card border border-border rounded-[28px] py-6">
+      <Card className="glass-card border border-border rounded-xl py-6">
         <CardContent className="px-6 sm:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="max-w-2xl flex flex-col gap-2">
             <Badge variant="secondary" className="w-fit gap-1.5 px-3 py-1">
@@ -353,7 +353,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       {/* Analytics Charts & Troubled Keys 2-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* WPM & Accuracy Progress Chart (2 columns) */}
-        <Card className="lg:col-span-2 glass-card border border-border rounded-[28px] py-5">
+        <Card className="lg:col-span-2 glass-card border border-border rounded-xl py-5">
           <CardHeader className="px-6 pb-3">
             <div className="flex items-center gap-2">
               <BarChart3 className="size-5 kc-accent-text shrink-0" />
@@ -450,16 +450,22 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                       isAnimationActive={false}
                       fill={`url(#${fillAccuracyId})`}
                       stroke="var(--color-accuracy)"
-                      strokeWidth={2.5}
-                      dot={{ r: 3.5 }}
+                      strokeWidth={2}
+                      strokeDasharray="6 4"
+                      dot={{ r: 3 }}
                       activeDot={{ r: 5 }}
                     />
                     <ChartLegend content={<ChartLegendContent />} />
                   </AreaChart>
                 </ChartContainer>
               ) : (
-                <div className="py-12 text-center text-xs text-muted-foreground">
-                  Complete at least two practice drills to generate dynamic trend curves.
+                <div className="py-10 px-4 text-center flex flex-col items-center gap-3">
+                  <p className="text-sm text-muted-foreground max-w-md">
+                    Complete at least two practice drills to plot your WPM (solid) and accuracy (dashed) progress over time.
+                  </p>
+                  <Button type="button" size="sm" onClick={onNavigateToPractice} className="rounded-lg min-h-10 px-4 font-semibold">
+                    Start Practicing
+                  </Button>
                 </div>
               )}
             </div>
@@ -467,7 +473,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         </Card>
 
         {/* Troubled Keys & Accuracy Heatmap (1 column) */}
-        <Card className="glass-card border border-border rounded-[28px] py-5 flex flex-col justify-between">
+        <Card className="glass-card border border-border rounded-xl py-5 flex flex-col justify-between">
           <CardHeader className="px-6 pb-2">
             <div className="flex items-center gap-2">
               <Target className="size-5 text-destructive shrink-0" />
@@ -551,7 +557,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       {/* Daily & Weekly Summary + Recent History Table */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Weekly Activity Summary (1 col) */}
-        <Card className="glass-card border border-border rounded-[28px] py-5">
+        <Card className="glass-card border border-border rounded-xl py-5">
           <CardHeader className="px-6 pb-2">
             <div className="flex items-center gap-2">
               <Calendar className="size-5 kc-accent-text shrink-0" />
@@ -615,7 +621,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         </Card>
 
         {/* Recent Practice History Table (2 cols) */}
-        <Card className="lg:col-span-2 glass-card border border-border rounded-[28px] py-5">
+        <Card className="lg:col-span-2 glass-card border border-border rounded-xl py-5">
           <CardHeader className="px-6 pb-3">
             <div className="flex items-center gap-2">
               <Keyboard className="size-5 kc-accent-text shrink-0" />

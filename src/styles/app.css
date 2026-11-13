@@ -1,67 +1,9 @@
-/* Complete app surfaces for Porcelain Violet and Obsidian Gold.
-   High contrast inherits the root's accessible token overrides. */
-html[data-professional-theme="true"] {
-  .kc-professional-app { background: var(--kc-bg-main); color: var(--kc-text-primary); }
-  .kc-app-header {
-    background: var(--kc-bg-card);
-    color: var(--kc-text-primary);
-    border: 1px solid var(--kc-border-color);
-    border-radius: 16px;
-    box-shadow: var(--kc-shadow-card);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .kc-header-mark {
-    background: var(--kc-accent-primary);
-    color: var(--kc-on-accent);
-    border: 1px solid transparent;
-    border-radius: 12px;
-    box-shadow: none;
-  }
-  .kc-header-brand > span { color: var(--kc-text-primary); }
-  .kc-header-brand > span:last-child { color: var(--kc-accent-primary); }
-  .kc-header-tagline { color: var(--kc-text-secondary); }
-  .kc-header-nav {
-    background: var(--kc-bg-secondary);
-    border: 1px solid var(--kc-border-color);
-    border-radius: 12px;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-  .kc-header-nav-link {
-    background: transparent;
-    color: var(--kc-text-secondary);
-    border: 1px solid transparent;
-    border-radius: 10px;
-    box-shadow: none;
-    transition: background-color 150ms ease, color 150ms ease;
-  }
-  .kc-header-nav-link:hover { background: var(--kc-accent-soft); color: var(--kc-accent-primary); }
-  .kc-header-nav-link[aria-current="page"] {
-    background: var(--kc-accent-primary);
-    color: var(--kc-on-accent);
-    border-color: transparent;
-    box-shadow: none;
-  }
-  .kc-header-hud, .kc-header-xp, .kc-account-loading {
-    background: var(--kc-bg-secondary);
-    color: var(--kc-text-primary);
-    border: 1px solid var(--kc-border-color);
-    border-radius: 10px;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-  .kc-header-hud > svg { color: var(--kc-accent-primary); }
-  .kc-header-hud > span { color: var(--kc-text-primary); }
-  .kc-header-hud > span:last-child { color: var(--kc-success); }
-  .kc-header-xp > svg { color: var(--kc-warning); fill: currentColor; filter: none; }
-  .kc-header-xp > span { color: var(--kc-text-primary); }
-  .kc-header-xp > span > span { color: var(--kc-warning); }
+html {
   .kc-account-signin, .kc-account-save {
     background: var(--kc-accent-primary);
     color: var(--kc-on-accent);
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: 8px;
     box-shadow: none;
   }
   .kc-account-trigger {
@@ -87,7 +29,7 @@ html[data-professional-theme="true"] {
     background: var(--kc-bg-card);
     color: var(--kc-text-primary);
     border: 1px solid var(--kc-border-color);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow: var(--kc-shadow-card);
     backdrop-filter: none;
   }
@@ -120,7 +62,7 @@ html[data-professional-theme="true"] {
     background: var(--kc-bg-card);
     color: var(--kc-text-primary);
     border: 1px solid var(--kc-border-color);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow: var(--kc-shadow-card);
   }
   .kc-app-notice > svg { color: var(--kc-accent-primary); }
@@ -132,7 +74,7 @@ html[data-professional-theme="true"] {
     background: var(--kc-bg-card);
     color: var(--kc-text-primary);
     border: 1px solid var(--kc-border-color);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow: var(--kc-shadow-card);
     --tw-ring-shadow: 0 0 transparent;
     backdrop-filter: none;
@@ -141,12 +83,12 @@ html[data-professional-theme="true"] {
   .kc-lesson-number { background: var(--kc-accent-soft); color: var(--kc-accent-primary); border: 1px solid transparent; box-shadow: none; }
   .kc-lesson-key-label { background: var(--kc-bg-secondary); color: var(--kc-text-secondary); border: 1px solid var(--kc-border-color); }
   .kc-lesson-complete { background: var(--kc-success-soft); color: var(--kc-success); border-color: var(--kc-success); }
-  .kc-lesson-start, .kc-lesson-weak-drill { background: var(--kc-accent-primary); color: var(--kc-on-accent); border: 1px solid transparent; border-radius: 10px; box-shadow: none; }
+  .kc-lesson-start, .kc-lesson-weak-drill { background: var(--kc-accent-primary); color: var(--kc-on-accent); border: 1px solid transparent; border-radius: 8px; box-shadow: none; }
   .kc-lesson-level {
     background: var(--kc-bg-secondary);
     color: var(--kc-text-primary);
     border: 1px solid var(--kc-border-color);
-    border-radius: 10px;
+    border-radius: 8px;
     box-shadow: none;
     --tw-ring-shadow: 0 0 transparent;
   }
@@ -158,7 +100,7 @@ html[data-professional-theme="true"] {
     background: var(--kc-bg-card);
     color: var(--kc-text-primary);
     border: 1px solid var(--kc-border-color);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow: var(--kc-shadow-card);
   }
   .kc-status-success { background: var(--kc-success-soft); color: var(--kc-success); border-color: var(--kc-success); }
@@ -184,8 +126,8 @@ html[data-professional-theme="true"] {
   .kc-admin-code-panel { background: var(--kc-bg-card); color: var(--kc-text-primary); }
   .kc-admin-detail-header p, .kc-admin-detail-header button { color: var(--kc-text-secondary); }
   .kc-admin-detail-header svg { color: var(--kc-accent-primary); }
-  .kc-admin-sidebar { background: var(--kc-bg-card); border: 1px solid var(--kc-border-color); border-radius: 16px; box-shadow: var(--kc-shadow-card); backdrop-filter: none; }
-  .kc-admin-nav { color: var(--kc-text-secondary); background: transparent; box-shadow: none; border: 1px solid transparent; border-radius: 10px; }
+  .kc-admin-sidebar { background: var(--kc-bg-card); border: 1px solid var(--kc-border-color); border-radius: 12px; box-shadow: var(--kc-shadow-card); backdrop-filter: none; }
+  .kc-admin-nav { color: var(--kc-text-secondary); background: transparent; box-shadow: none; border: 1px solid transparent; border-radius: 8px; }
   .kc-admin-nav:hover { background: var(--kc-accent-soft); color: var(--kc-accent-primary); }
   .kc-admin-nav[data-active="true"] { background: var(--kc-accent-primary); color: var(--kc-on-accent); box-shadow: none; }
   .kc-admin-nav[data-active="true"] :is(svg,div) { color: inherit; }
@@ -194,12 +136,9 @@ html[data-professional-theme="true"] {
   .kc-admin-chart-unique { fill: var(--chart-1); }
   .kc-admin-chart-practice { fill: var(--chart-2); }
   .kc-admin-chart-registration { fill: var(--chart-3); }
-  .kc-stats-page :is([data-slot="card"],.glass-card) { border-radius: 16px; }
-  .kc-stats-page [data-slot="button"], .kc-auth-dialog [data-slot="button"], .kc-completion-dialog [data-slot="button"] { border-radius: 10px; }
+  .kc-stats-page :is([data-slot="card"],.glass-card) { border-radius: 12px; }
+  .kc-stats-page [data-slot="button"], .kc-auth-dialog [data-slot="button"], .kc-completion-dialog [data-slot="button"] { border-radius: 8px; }
   .kc-app :is(a,button,input,select,textarea):focus-visible, .kc-account-panel :is(button,input):focus-visible { outline: 2px solid var(--kc-accent-primary); outline-offset: 3px; }
   .kc-input:focus, .kc-account-input:focus { --tw-ring-color: var(--kc-accent-primary); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html[data-professional-theme="true"] :is(.kc-app-header,.kc-header-nav-link,.kc-lesson-card,.kc-lesson-level,.kc-account-trigger,.kc-account-panel) { transition: none; animation: none; }
-}

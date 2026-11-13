@@ -64,7 +64,7 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-user-detail-title"
-      className="kc-admin-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm select-text"
+      className="kc-admin-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 select-text"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -72,25 +72,21 @@ export const AdminUserDetailModal: React.FC<AdminUserDetailModalProps> = ({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-[28px] kc-card-elevated border shadow-2xl outline-none"
+        className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl kc-card-elevated border shadow-xl outline-none"
       >
-        <div
-          className={`kc-admin-detail-header sticky top-0 z-10 px-6 py-4 text-white flex items-center justify-between border-b ${
-            'kc-action-accent bg-gradient-to-r from-[#071f3f] to-[#0e3566] border-transparent'
-          }`}
-        >
+        <div className="kc-admin-detail-header sticky top-0 z-10 px-6 py-4 flex items-center justify-between border-b">
           <div className="flex items-center gap-2.5">
-            <User className="kc-color-accent w-5 h-5 text-[#00F0FF]" />
+            <User className="w-5 h-5" />
             <div>
-              <h3 id="admin-user-detail-title" className="text-base font-extrabold">User Progress Detail</h3>
-              <p className="kc-color-accent text-[11px] text-sky-200/80 font-mono">{userId}</p>
+              <h3 id="admin-user-detail-title" className="text-base font-bold">User Progress Detail</h3>
+              <p className="text-[11px] opacity-80 font-mono">{userId}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close user detail"
-            className="kc-fill-card kc-color-accent kc-color-primary p-1.5 rounded-full text-sky-200 hover:text-white hover:bg-white/10 transition"
+            className="p-2 rounded-lg transition hover:opacity-80"
           >
             <X className="w-5 h-5" />
           </button>

@@ -5,6 +5,7 @@ import {
   Award,
   BarChart2,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -16,6 +17,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Target,
   Zap
@@ -36,7 +38,6 @@ import {
   getPassageFullText,
   getPassageWordCount
 } from '../data/passages';
-import { useTheme } from '../context/ThemeContext';
 import { resolveLessonFontStyle } from '../utils/fontLoader';
 import { soundEngine } from '../utils/soundEngine';
 import { calculateTypingMetrics, countCorrectChars, getPerformanceRating, isPracticeSuspended } from '../utils/typingLogic';
@@ -80,7 +81,6 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
   onNavigate,
   onMenuOpenChange
 }) => {
-  const { isClay, isDark } = useTheme();
   const [selectedPassageId, setSelectedPassageId] = useState<string>(TYPING_PASSAGES[0].id);
   const [isCustomMode, setIsCustomMode] = useState<boolean>(false);
   const [customDraft, setCustomDraft] = useState<string>(
@@ -88,6 +88,8 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
   );
   const [showCustomEditor, setShowCustomEditor] = useState<boolean>(false);
   const [isPassageMenuOpen, setIsPassageMenuOpen] = useState<boolean>(false);
+  const [isDurationMenuOpen, setIsDurationMenuOpen] = useState<boolean>(false);
+  const [isOptionsMenuOpen, setIsOptionsMenuOpen] = useState<boolean>(false);
   const [durationMinutes, setDurationMinutes] = useState<PassageDurationMinutes>(5);
   const [showKeyboard, setShowKeyboard] = useState<boolean>(true);
   const [strictMode, setStrictMode] = useState<boolean>(settings.stopOnError);
@@ -126,6 +128,8 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
   const [streamText, setStreamText] = useState<string>(() => buildPassageStream(basePassageText, 550));
 
   const menuRef = useRef<HTMLDivElement>(null);
+  const durationMenuRef = useRef<HTMLDivElement>(null);
+  const optionsMenuRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const activeCharRef = useRef<HTMLSpanElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
@@ -148,9 +152,11 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
 
   const durationSeconds = durationMinutes * 60;
 
+  const anyMenuOpen = isPassageMenuOpen || isDurationMenuOpen || isOptionsMenuOpen;
+
   useEffect(() => {
-    onMenuOpenChange?.(isPassageMenuOpen || showCustomEditor);
-  }, [isPassageMenuOpen, showCustomEditor, onMenuOpenChange]);
+    onMenuOpenChange?.(anyMenuOpen || showCustomEditor);
+  }, [anyMenuOpen, showCustomEditor, onMenuOpenChange]);
 
   useEffect(() => {
     return () => {
@@ -158,16 +164,25 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     };
   }, []);
 
-  // Outside click / Escape to close passage menu
+  // Outside click / Escape to close toolbar menus
   useEffect(() => {
     const onMouseDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (menuRef.current && !menuRef.current.contains(target)) {
         setIsPassageMenuOpen(false);
+      }
+      if (durationMenuRef.current && !durationMenuRef.current.contains(target)) {
+        setIsDurationMenuOpen(false);
+      }
+      if (optionsMenuRef.current && !optionsMenuRef.current.contains(target)) {
+        setIsOptionsMenuOpen(false);
       }
     };
     const onEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsPassageMenuOpen(false);
+        setIsDurationMenuOpen(false);
+        setIsOptionsMenuOpen(false);
         setShowCustomEditor(false);
       }
     };
@@ -305,7 +320,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     isFocused,
     isHidden,
     isPaused,
-    interactionBlocked: interactionBlocked || isPassageMenuOpen || showCustomEditor
+    interactionBlocked: interactionBlocked || anyMenuOpen || showCustomEditor
   });
 
   // Countdown & elapsed clock
@@ -338,7 +353,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
 
   const handleCharacterInput = useCallback(
     (typedChar: string, code: string | null = null) => {
-      if (analysisResult || interactionBlocked || isPassageMenuOpen || showCustomEditor) return;
+      if (analysisResult || interactionBlocked || anyMenuOpen || showCustomEditor) return;
 
       const idx = cursorIndexRef.current;
       let currentStream = streamTextRef.current;
@@ -443,9 +458,9 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     },
     [
       analysisResult,
+      anyMenuOpen,
       basePassageText,
       interactionBlocked,
-      isPassageMenuOpen,
       isPlaying,
       settings.soundEnabled,
       settings.soundProfile,
@@ -464,7 +479,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       syncCaps(e);
       if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (interactionBlocked || isPassageMenuOpen || showCustomEditor || analysisResult) return;
+      if (interactionBlocked || anyMenuOpen || showCustomEditor || analysisResult) return;
 
       const targetEl = e.target as HTMLElement | null;
       const isMobileField = targetEl === mobileInputRef.current;
@@ -495,7 +510,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', syncCaps);
     };
-  }, [analysisResult, handleCharacterInput, interactionBlocked, isPassageMenuOpen, showCustomEditor]);
+  }, [analysisResult, anyMenuOpen, handleCharacterInput, interactionBlocked, showCustomEditor]);
 
   const correctCharsCount = useMemo(() => countCorrectChars(charStates), [charStates]);
   const liveMetrics = useMemo(
@@ -529,184 +544,255 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     return items;
   }, [renderStart, renderEnd, streamText]);
 
-  const cardSurface = settings.highContrast
-    ? 'bg-white border-2 border-slate-900 text-slate-900 shadow-md'
-    : isClay
-    ? 'clay-card text-[#1F2937]'
-    : 'glass-card';
-
-  const pillBtnClass = isClay
-    ? 'clay-pill-press bg-white/75 border-2 border-white text-[#1F2937] font-bold'
-    : 'kc-subpanel hover:opacity-95 transition-all';
+  const cardSurface = 'glass-card';
+  const pillBtnClass = 'kc-btn-secondary min-h-10 transition-colors';
+  const dropdownSurface = 'bg-card text-card-foreground border-border';
+  const durationDescriptions: Record<PassageDurationMinutes, string> = {
+    5: 'Warmup endurance', 10: 'Standard focus test', 15: 'Deep stamina sprint'
+  };
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto px-3 sm:px-4 pt-2 pb-8 flex flex-col items-center animate-fadeIn overflow-x-clip">
-      {/* Page Header & Setup Bar */}
-      <div className="w-full max-w-[880px] flex flex-col gap-3 mb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 pt-4 pb-8 flex flex-col items-center gap-4">
+      <div className="w-full max-w-[880px] flex flex-col gap-5 mb-2">
+        <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest kc-accent-text">
-              Endurance &amp; Comprehension
-            </span>
-            <h1 className="text-xl sm:text-2xl font-extrabold kc-title tracking-tight">
-              Passage Typing Practice
-            </h1>
+            <p className="text-xs font-medium kc-muted mb-2">Build your endurance</p>
+            <h1 className="text-2xl sm:text-3xl font-semibold kc-title tracking-tight">Passage practice</h1>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Time Selector Pills (5 / 10 / 15 min) */}
-            <div
-              role="group"
-              aria-label="Select passage practice duration"
-              className={cn(
-                'inline-flex items-center p-1 rounded-full border gap-1',
-                isClay
-                  ? 'bg-white/60 border-white/80 shadow-sm'
-                  : 'kc-subpanel'
-              )}
-            >
-              <Clock className="w-3.5 h-3.5 ml-2 mr-0.5 kc-accent-text shrink-0" />
-              {DURATION_OPTIONS.map((mins) => {
-                const active = durationMinutes === mins;
-                return (
+          <span className="text-sm kc-muted tabular-nums">{durationMinutes} minutes · {strictMode ? 'Strict' : 'Smooth'} mode</span>
+        </header>
+        <div className={cn('w-full rounded-xl p-3 flex flex-wrap items-center justify-between gap-2', cardSurface)}>
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDurationMenuOpen(false);
+                  setIsOptionsMenuOpen(false);
+                  setIsPassageMenuOpen((open) => !open);
+                }}
+                aria-expanded={isPassageMenuOpen}
+                aria-label="Choose a passage"
+                className={cn('inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border', pillBtnClass)}
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span className="max-w-[140px] sm:max-w-[220px] truncate">{isCustomMode ? 'Custom Text' : selectedPassage.title}</span>
+                <Badge variant="secondary" className="text-[11px] px-1.5 py-0 hidden sm:inline-flex">
+                  {isCustomMode ? `${getPassageWordCount({ paragraphs: [customDraft] })}w` : `${getPassageWordCount(selectedPassage)}w`}
+                </Badge>
+                <ChevronDown className={cn('w-4 h-4 shrink-0', isPassageMenuOpen && 'rotate-180')} />
+              </button>
+              {isPassageMenuOpen && (
+                <div className={cn('absolute left-0 top-full mt-2 w-[300px] sm:w-[370px] max-w-[calc(100vw-2rem)] max-h-[380px] overflow-y-auto rounded-xl p-2 z-50 border shadow-lg', dropdownSurface)}>
                   <button
-                    key={mins}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => setDurationMinutes(mins)}
-                    className={cn(
-                      'px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition-all',
-                      active
-                        ? 'kc-btn-primary shadow-sm'
-                        : 'kc-muted hover:opacity-90'
-                    )}
+                    onClick={() => {
+                      setIsPassageMenuOpen(false);
+                      setShowCustomEditor(true);
+                    }}
+                    className="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-primary/40 bg-primary/10 hover:bg-primary/15 transition-colors flex items-center justify-between text-xs font-medium"
                   >
-                    {mins} min
+                    <span className="inline-flex items-center gap-2">
+                      <FileEdit className="w-3.5 h-3.5 kc-accent-text" />
+                      <span>Use Custom Text...</span>
+                    </span>
+                    {isCustomMode && <Check className="w-3.5 h-3.5 kc-accent-text" />}
                   </button>
-                );
-              })}
+
+                  {PASSAGE_CATEGORIES.map((category) => (
+                    <div key={category} className="mb-2 last:mb-0">
+                      <div className="px-2.5 py-1 text-xs font-medium uppercase tracking-wider kc-muted">
+                        {category}
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        {TYPING_PASSAGES.filter((p) => p.category === category).map((p) => {
+                          const selected = !isCustomMode && p.id === selectedPassage.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => {
+                                setIsCustomMode(false);
+                                setSelectedPassageId(p.id);
+                                setIsPassageMenuOpen(false);
+                              }}
+                              className={cn(
+                                'w-full text-left px-3 py-2 rounded-xl transition-colors flex items-start justify-between gap-2',
+                                selected
+                                  ? 'bg-primary/15 border border-primary/35'
+                                  : 'hover:bg-muted/60 border border-transparent'
+                              )}
+                            >
+                              <div className="min-w-0">
+                                <div className="text-xs font-medium truncate">{p.title}</div>
+                                <div className="text-[11px] kc-muted line-clamp-1">{p.summary}</div>
+                              </div>
+                              <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-muted shrink-0">
+                                {p.difficulty}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowKeyboard((v) => !v)}
-              className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all',
-                pillBtnClass
-              )}
-              title="Toggle 3D hands & keyboard guide"
-            >
-              {showKeyboard ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{showKeyboard ? 'Hide Keyboard' : 'Show Keyboard'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Passage Selector & Controls Strip */}
-        <div className={cn('w-full rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2', cardSurface)}>
-          <div className="relative" ref={menuRef}>
-            <button
-              type="button"
-              onClick={() => setIsPassageMenuOpen((o) => !o)}
-              aria-expanded={isPassageMenuOpen}
-              className={cn(
-                'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all',
-                pillBtnClass
-              )}
-            >
-              <BookOpen className="w-4 h-4 kc-accent-text shrink-0" />
-              <span className="max-w-[200px] sm:max-w-[300px] truncate">
-                {isCustomMode ? 'Custom Text Passage' : selectedPassage.title}
-              </span>
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 hidden sm:inline-flex">
-                {isCustomMode ? `${getPassageWordCount({ paragraphs: [customDraft] })}w` : `${getPassageWordCount(selectedPassage)}w`}
-              </Badge>
-              <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', isPassageMenuOpen && 'rotate-180')} />
-            </button>
-
-            {isPassageMenuOpen && (
-              <div
+            {/* 2. Compact Duration Dropdown (5 / 10 / 15 min) */}
+            <div className="relative" ref={durationMenuRef}>
+              <button
+                type="button"
+                aria-label="Select passage practice duration"
+                aria-expanded={isDurationMenuOpen}
+                onClick={() => {
+                  setIsPassageMenuOpen(false);
+                  setIsOptionsMenuOpen(false);
+                  setIsDurationMenuOpen((o) => !o);
+                }}
                 className={cn(
-                  'absolute left-0 top-full mt-2 w-[310px] sm:w-[380px] max-h-[380px] overflow-y-auto rounded-2xl p-2 z-50 border shadow-2xl',
-                  isClay
-                    ? 'bg-[#E6E6FA] border-white text-[#1F2937]'
-                    : isDark
-                    ? 'bg-[#1B1E25] border-[#393F4C] text-[#F4F3EE]'
-                    : 'bg-white border-slate-200 text-slate-900'
+                  'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap',
+                  pillBtnClass
                 )}
               >
-                {PASSAGE_CATEGORIES.map((category) => (
-                  <div key={category} className="mb-2 last:mb-0">
-                    <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider kc-muted">
-                      {category}
+                <Clock className="w-3.5 h-3.5 kc-accent-text shrink-0" />
+                <span>{durationMinutes} min</span>
+                <ChevronDown className={cn('w-3.5 h-3.5 transition-transform shrink-0', isDurationMenuOpen && 'rotate-180')} />
+              </button>
+
+              {isDurationMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Duration presets"
+                  className={cn(
+                    'absolute left-0 top-full mt-2 w-[210px] max-w-[calc(100vw-2rem)] rounded-xl p-1.5 z-50 border shadow-lg flex flex-col gap-1',
+                    dropdownSurface
+                  )}
+                >
+                  {DURATION_OPTIONS.map((mins) => {
+                    const active = durationMinutes === mins;
+                    return (
+                      <button
+                        key={mins}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setDurationMinutes(mins);
+                          setIsDurationMenuOpen(false);
+                        }}
+                        className={cn(
+                          'w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-2 transition-colors',
+                          active ? 'bg-accent text-accent-foreground border border-border' : 'hover:bg-muted/60 border border-transparent'
+                        )}
+                      >
+                        <div>
+                          <div className="text-xs font-medium">{mins} minutes</div>
+                          <div className="text-xs kc-muted">{durationDescriptions[mins]}</div>
+                        </div>
+                        {active && <Check className="w-3.5 h-3.5 kc-accent-text shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 3. Options Dropdown (Strict/Smooth, Show/Hide Keyboard, Custom Text) */}
+            <div className="relative" ref={optionsMenuRef}>
+              <button
+                type="button"
+                aria-label="Practice options"
+                aria-expanded={isOptionsMenuOpen}
+                onClick={() => {
+                  setIsPassageMenuOpen(false);
+                  setIsDurationMenuOpen(false);
+                  setIsOptionsMenuOpen((o) => !o);
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap',
+                  pillBtnClass
+                )}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 kc-accent-text shrink-0" />
+                <span>Options</span>
+                <ChevronDown className={cn('w-3.5 h-3.5 transition-transform shrink-0', isOptionsMenuOpen && 'rotate-180')} />
+              </button>
+
+              {isOptionsMenuOpen && (
+                <div
+                  className={cn(
+                    'absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[250px] max-w-[calc(100vw-2rem)] rounded-xl p-2 z-50 border shadow-lg flex flex-col gap-1',
+                    dropdownSurface
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setStrictMode((v) => !v)}
+                    aria-pressed={strictMode}
+                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-muted/60 transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-xs font-medium">Typing Mode: {strictMode ? 'Strict' : 'Smooth'}</div>
+                      <div className="text-xs kc-muted">
+                        {strictMode ? 'Must fix mistyped character first' : 'Advance through mistakes smoothly'}
+                      </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      {TYPING_PASSAGES.filter((p) => p.category === category).map((p) => {
-                        const selected = !isCustomMode && p.id === selectedPassage.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              setIsCustomMode(false);
-                              setSelectedPassageId(p.id);
-                              setIsPassageMenuOpen(false);
-                            }}
-                            className={cn(
-                              'w-full text-left px-3 py-2 rounded-xl transition-colors flex items-start justify-between gap-2',
-                              selected
-                                ? 'bg-primary/15 border border-primary/35'
-                                : 'hover:bg-muted/60 border border-transparent'
-                            )}
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold truncate">{p.title}</div>
-                              <div className="text-[11px] kc-muted line-clamp-1">{p.summary}</div>
-                            </div>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-muted shrink-0">
-                              {p.difficulty}
-                            </span>
-                          </button>
-                        );
-                      })}
+                    <Badge variant={strictMode ? 'default' : 'secondary'} className="text-xs px-1.5 py-0 shrink-0">
+                      {strictMode ? 'Strict' : 'Smooth'}
+                    </Badge>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowKeyboard((v) => !v)}
+                    aria-pressed={showKeyboard}
+                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-muted/60 transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      {showKeyboard ? <EyeOff className="w-3.5 h-3.5 kc-accent-text" /> : <Eye className="w-3.5 h-3.5 kc-accent-text" />}
+                      <div>
+                        <div className="text-xs font-medium">{showKeyboard ? 'Hide Keyboard' : 'Show Keyboard'}</div>
+                        <div className="text-xs kc-muted">3D hands &amp; finger guide</div>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                    <Badge variant="secondary" className="text-xs px-1.5 py-0 shrink-0">
+                      {showKeyboard ? 'On' : 'Off'}
+                    </Badge>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOptionsMenuOpen(false);
+                      setShowCustomEditor((v) => !v);
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-muted/60 transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <FileEdit className="w-3.5 h-3.5 kc-accent-text" />
+                      <div>
+                        <div className="text-xs font-medium">Custom Text</div>
+                        <div className="text-xs kc-muted">Paste or write your own text</div>
+                      </div>
+                    </div>
+                    {(showCustomEditor || isCustomMode) && (
+                      <Check className="w-3.5 h-3.5 kc-accent-text shrink-0" />
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowCustomEditor((v) => !v)}
-              className={cn(
-                'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all',
-                showCustomEditor || isCustomMode ? 'kc-badge-accent' : pillBtnClass
-              )}
-            >
-              <FileEdit className="w-3.5 h-3.5" />
-              <span>Custom Text</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setStrictMode((v) => !v)}
-              aria-pressed={strictMode}
-              className={cn(
-                'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all',
-                strictMode ? 'kc-badge-accent' : pillBtnClass
-              )}
-              title="Strict mode requires fixing a mistyped character before advancing"
-            >
-              <span>{strictMode ? 'Strict' : 'Smooth'}</span>
-            </button>
-
+          {/* Right Action Controls in Same Single Row */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
             {isPlaying && !analysisResult && (
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
-                className={cn('inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border', pillBtnClass)}
+                className={cn('inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium border whitespace-nowrap', pillBtnClass)}
               >
                 {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                 <span>{isPaused ? 'Resume' : 'Pause'}</span>
@@ -716,11 +802,11 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
             <button
               type="button"
               onClick={() => resetSession(basePassageText)}
-              className={cn('inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border', pillBtnClass)}
+              className={cn('inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium border whitespace-nowrap', pillBtnClass)}
               title="Restart passage"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Restart</span>
+              <span>Restart</span>
             </button>
 
             {!analysisResult && totalKeystrokes >= 15 && (
@@ -728,7 +814,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
                 type="button"
                 size="sm"
                 onClick={() => finalizeSession(Math.max(1, elapsedSeconds))}
-                className="h-8 text-xs font-bold gap-1"
+                className="min-h-10 px-3 rounded-lg text-xs font-medium gap-1 whitespace-nowrap"
               >
                 <span>Finish &amp; Analyze</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -739,9 +825,9 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
 
         {/* Optional Custom Passage Drawer */}
         {showCustomEditor && (
-          <div className={cn('w-full rounded-2xl p-4 flex flex-col gap-2.5', cardSurface)}>
+          <div className={cn('w-full rounded-xl p-4 flex flex-col gap-2.5', cardSurface)}>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold kc-title">Paste or Write Custom Passage Text</span>
+              <span className="text-xs font-medium kc-title">Paste or Write Custom Passage Text</span>
               <button
                 type="button"
                 onClick={() => setShowCustomEditor(false)}
@@ -780,36 +866,36 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
         <div className="w-full max-w-[880px] flex flex-col items-center gap-3">
           {/* Live Metrics HUD */}
           <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className={cn('rounded-2xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
+            <div className={cn('rounded-xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider kc-muted">WPM</div>
-                <div className="text-2xl font-extrabold kc-title tabular-nums">{liveMetrics.wpm}</div>
+                <div className="text-xs font-medium uppercase tracking-wider kc-muted">WPM</div>
+                <div className="text-2xl font-semibold kc-title tabular-nums">{liveMetrics.wpm}</div>
               </div>
               <Zap className="w-5 h-5 kc-accent-text opacity-85" />
             </div>
-            <div className={cn('rounded-2xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
+            <div className={cn('rounded-xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider kc-muted">Accuracy</div>
-                <div className="text-2xl font-extrabold kc-title tabular-nums">{liveMetrics.accuracy}%</div>
+                <div className="text-xs font-medium uppercase tracking-wider kc-muted">Accuracy</div>
+                <div className="text-2xl font-semibold kc-title tabular-nums">{liveMetrics.accuracy}%</div>
               </div>
-              <Target className="w-5 h-5 text-emerald-500 opacity-90" />
+              <Target className="w-5 h-5 text-[var(--kc-success)] opacity-90" />
             </div>
-            <div className={cn('rounded-2xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
+            <div className={cn('rounded-xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider kc-muted">Mistakes</div>
-                <div className={cn('text-2xl font-extrabold tabular-nums', errorCount > 0 ? 'text-rose-500' : 'kc-title')}>
+                <div className="text-xs font-medium uppercase tracking-wider kc-muted">Mistakes</div>
+                <div className={cn('text-2xl font-semibold tabular-nums', errorCount > 0 ? 'text-[var(--kc-danger)]' : 'kc-title')}>
                   {errorCount}
                 </div>
               </div>
-              <AlertCircle className={cn('w-5 h-5 opacity-85', errorCount > 0 ? 'text-rose-500' : 'kc-muted')} />
+              <AlertCircle className={cn('w-5 h-5 opacity-85', errorCount > 0 ? 'text-[var(--kc-danger)]' : 'kc-muted')} />
             </div>
-            <div className={cn('rounded-2xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
+            <div className={cn('rounded-xl px-4 py-2.5 flex items-center justify-between', cardSurface)}>
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider kc-muted">Time Left</div>
+                <div className="text-xs font-medium uppercase tracking-wider kc-muted">Time Left</div>
                 <div
                   className={cn(
-                    'text-2xl font-extrabold tabular-nums',
-                    timeLeftSeconds <= 30 && isPlaying ? 'text-amber-500' : 'kc-title'
+                    'text-2xl font-semibold tabular-nums',
+                    timeLeftSeconds <= 30 && isPlaying ? 'text-[var(--kc-warning)]' : 'kc-title'
                   )}
                 >
                   {formatCountdown(timeLeftSeconds)}
@@ -829,14 +915,14 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
               mobileInputRef.current?.focus();
             }}
             className={cn(
-              'relative w-full rounded-[24px] px-5 sm:px-8 pt-4 pb-5 cursor-text transition-all overflow-hidden',
+              'relative w-full rounded-xl px-5 sm:px-8 pt-4 pb-5 cursor-text transition-colors overflow-hidden',
               cardSurface
             )}
           >
             {/* Top Progress Strip */}
             <div className="w-full h-1.5 rounded-full bg-muted/80 overflow-hidden mb-3">
               <div
-                className="h-full rounded-full transition-all duration-200 bg-primary"
+                className="h-full rounded-full transition-colors duration-200 bg-primary"
                 style={{ width: `${Math.max(isPlaying ? 1.5 : 0, timeProgressPercent)}%` }}
               />
             </div>
@@ -884,24 +970,13 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
               {visibleSlice.map(({ index, char }) => {
                 const status = charStates[index];
                 const isCurrent = index === cursorIndex;
-                let charClass = settings.highContrast
-                  ? 'text-slate-700'
-                  : isDark
-                  ? 'text-slate-400/90'
-                  : 'text-slate-500';
-
+                let charClass = 'text-[var(--kc-text-secondary)]';
                 if (status === 'correct') {
-                  charClass = settings.highContrast
-                    ? 'text-emerald-800 font-bold'
-                    : isDark
-                    ? 'text-emerald-300'
-                    : 'text-emerald-700';
+                  charClass = 'text-[var(--kc-success)]';
                 } else if (status === 'corrected') {
-                  charClass = isDark ? 'text-amber-300' : 'text-amber-700';
+                  charClass = 'text-[var(--kc-warning)]';
                 } else if (status === 'wrong' || status === 'error') {
-                  charClass = isDark
-                    ? 'text-rose-300 bg-rose-500/25 rounded-[3px] underline decoration-rose-400'
-                    : 'text-rose-700 bg-rose-100 rounded-[3px] underline decoration-rose-500';
+                  charClass = 'text-[var(--kc-danger)] bg-[var(--kc-danger-soft)] rounded-[3px] underline';
                 }
 
                 return (
@@ -912,9 +987,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
                       'relative transition-colors duration-75',
                       charClass,
                       isCurrent &&
-                        (isDark
-                          ? 'bg-[#E3B66F]/25 text-[#F4F3EE] rounded-[4px] border-b-[2.5px] border-[#E3B66F]'
-                          : 'bg-primary/15 text-foreground rounded-[4px] border-b-[2.5px] border-primary')
+                        'bg-[var(--kc-accent-soft)] text-foreground rounded-[4px] border-b-2 border-foreground'
                     )}
                   >
                     {char === ' ' && (status === 'wrong' || status === 'error') ? '·' : char}
@@ -924,7 +997,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
             </div>
 
             {suspended && isPlaying && (
-              <div className="absolute inset-0 backdrop-blur-[2px] bg-background/60 flex items-center justify-center z-10">
+              <div className="absolute inset-0 bg-background/85 flex items-center justify-center z-10">
                 <Button
                   type="button"
                   onClick={(e) => {
@@ -933,7 +1006,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
                     setIsPaused(false);
                     mobileInputRef.current?.focus();
                   }}
-                  className="gap-2 rounded-full px-6"
+                  className="gap-2 rounded-lg min-h-10 px-5"
                 >
                   <Play className="w-4 h-4" />
                   <span>Click to Resume Passage</span>
@@ -960,24 +1033,24 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
         </div>
       ) : (
         /* Post-Test Result, Analysis & Personalized Improvement Tips */
-        <div className={cn('w-full max-w-[880px] rounded-3xl p-5 sm:p-7 flex flex-col gap-5 animate-scaleUp', cardSurface)}>
+        <div className={cn('w-full max-w-[880px] rounded-xl p-5 sm:p-7 flex flex-col gap-5 ', cardSurface)}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="size-12 rounded-2xl kc-badge-accent flex items-center justify-center shrink-0">
+              <div className="size-12 rounded-xl kc-badge-accent flex items-center justify-center shrink-0">
                 <Award className="w-6 h-6" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="secondary" className="text-[11px] font-bold">
+                  <Badge variant="secondary" className="text-[11px] font-medium">
                     {getPerformanceRating(analysisResult.netWpm, analysisResult.accuracy).title}
                   </Badge>
                   {earnedXp > 0 && (
-                    <Badge className="text-[11px] font-bold gap-1">
+                    <Badge className="text-[11px] font-medium gap-1">
                       <Sparkles className="w-3 h-3" />+{earnedXp} XP
                     </Badge>
                   )}
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold kc-title mt-1">
+                <h2 className="text-xl sm:text-2xl font-semibold kc-title mt-1">
                   Passage Analysis &amp; Coaching
                 </h2>
               </div>
@@ -990,25 +1063,25 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
 
           {/* Core Summary Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            <div className="rounded-2xl kc-subpanel p-3.5 text-center">
+            <div className="rounded-xl kc-subpanel p-3.5 text-center">
               <div className="text-[11px] font-semibold kc-muted">Net WPM</div>
-              <div className="text-2xl font-extrabold kc-accent-text tabular-nums">{analysisResult.netWpm}</div>
+              <div className="text-2xl font-semibold kc-accent-text tabular-nums">{analysisResult.netWpm}</div>
             </div>
-            <div className="rounded-2xl kc-subpanel p-3.5 text-center">
+            <div className="rounded-xl kc-subpanel p-3.5 text-center">
               <div className="text-[11px] font-semibold kc-muted">Raw WPM</div>
-              <div className="text-2xl font-extrabold kc-title tabular-nums">{analysisResult.rawWpm}</div>
+              <div className="text-2xl font-semibold kc-title tabular-nums">{analysisResult.rawWpm}</div>
             </div>
-            <div className="rounded-2xl kc-subpanel p-3.5 text-center">
+            <div className="rounded-xl kc-subpanel p-3.5 text-center">
               <div className="text-[11px] font-semibold kc-muted">CPM</div>
-              <div className="text-2xl font-extrabold kc-title tabular-nums">{analysisResult.cpm}</div>
+              <div className="text-2xl font-semibold kc-title tabular-nums">{analysisResult.cpm}</div>
             </div>
-            <div className="rounded-2xl kc-subpanel p-3.5 text-center">
+            <div className="rounded-xl kc-subpanel p-3.5 text-center">
               <div className="text-[11px] font-semibold kc-muted">Accuracy</div>
-              <div className="text-2xl font-extrabold text-emerald-500 tabular-nums">{analysisResult.accuracy}%</div>
+              <div className="text-2xl font-semibold text-[var(--kc-success)] tabular-nums">{analysisResult.accuracy}%</div>
             </div>
-            <div className="rounded-2xl kc-subpanel p-3.5 text-center col-span-2 sm:col-span-1">
+            <div className="rounded-xl kc-subpanel p-3.5 text-center col-span-2 sm:col-span-1">
               <div className="text-[11px] font-semibold kc-muted">Mistakes</div>
-              <div className={cn('text-2xl font-extrabold tabular-nums', analysisResult.errorCount > 0 ? 'text-rose-500' : 'kc-title')}>
+              <div className={cn('text-2xl font-semibold tabular-nums', analysisResult.errorCount > 0 ? 'text-[var(--kc-danger)]' : 'kc-title')}>
                 {analysisResult.errorCount}
               </div>
             </div>
@@ -1016,10 +1089,10 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Troubled Keys & Row Distribution */}
-            <div className="rounded-2xl kc-subpanel p-4 flex flex-col gap-3">
+            <div className="rounded-xl kc-subpanel p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold kc-title flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-rose-500" />
+                <h3 className="text-sm font-medium kc-title flex items-center gap-1.5">
+                  <Flame className="w-4 h-4 text-[var(--kc-danger)]" />
                   <span>Mistake Breakdown</span>
                 </h3>
                 <span className="text-[11px] kc-muted">{analysisResult.wordsCompleted} words typed</span>
@@ -1032,13 +1105,13 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
                       key={item.char}
                       className="px-2.5 py-1.5 rounded-xl border border-border bg-background/70 flex items-center gap-2 text-xs"
                     >
-                      <span className="font-mono font-extrabold text-rose-500">{item.displayLabel}</span>
+                      <span className="font-mono font-semibold text-[var(--kc-danger)]">{item.displayLabel}</span>
                       <span className="kc-muted text-[11px]">×{item.errors} · {item.fingerName}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-xs font-semibold text-emerald-500 flex items-center gap-1.5 py-1">
+                <div className="text-xs font-semibold text-[var(--kc-success)] flex items-center gap-1.5 py-1">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Zero mistakes recorded in this passage run!</span>
                 </div>
@@ -1065,7 +1138,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
                       <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
                         <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
                       </div>
-                      <span className="w-8 text-right font-mono font-bold kc-title">{count}</span>
+                      <span className="w-8 text-right font-mono font-medium kc-title">{count}</span>
                     </div>
                   );
                 })}
@@ -1073,15 +1146,15 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
             </div>
 
             {/* Improvement Tips */}
-            <div className="rounded-2xl kc-subpanel p-4 flex flex-col gap-2.5">
-              <h3 className="text-sm font-bold kc-title flex items-center gap-1.5">
+            <div className="rounded-xl kc-subpanel p-4 flex flex-col gap-2.5">
+              <h3 className="text-sm font-medium kc-title flex items-center gap-1.5">
                 <Lightbulb className="w-4 h-4 kc-accent-text" />
                 <span>Personalized Improvement Tips</span>
               </h3>
               <ul className="flex flex-col gap-2">
                 {analysisResult.tips.map((tip, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-xs leading-relaxed kc-text">
-                    <span className="size-5 rounded-full bg-primary/15 kc-accent-text font-bold text-[10px] grid place-items-center shrink-0 mt-0.5">
+                    <span className="size-5 rounded-full bg-primary/15 kc-accent-text font-medium text-xs grid place-items-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <span>{tip}</span>

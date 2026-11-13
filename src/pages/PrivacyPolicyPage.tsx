@@ -19,13 +19,13 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
       <a
         href={getPathForTab('practice')}
         onClick={(e) => go(e, 'practice')}
-        className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition"
+        className="mb-6 inline-flex min-h-10 items-center gap-2 px-3.5 py-2 rounded-lg kc-btn-secondary text-xs font-semibold border transition"
       >
         <ArrowLeft className="w-4 h-4 kc-accent-text" />
         <span>Back to Practice</span>
       </a>
 
-      <article className="p-6 sm:p-10 rounded-[32px] glass-card border space-y-5">
+      <article className="p-6 sm:p-10 rounded-xl glass-card border space-y-5">
         <div className="flex items-center gap-2 text-xs font-bold kc-accent-text">
           <Shield className="w-4 h-4" />
           <span>Privacy &amp; Data Protection</span>

@@ -25,9 +25,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <span>Back to Practice</span>
       </a>
 
-      <article className="p-6 sm:p-10 rounded-[32px] glass-card border space-y-6">
+      <article className="p-6 sm:p-10 rounded-xl glass-card border space-y-6">
         <div>
-          <span className="inline-block px-3 py-1 rounded-full kc-badge-accent border text-xs font-bold mb-3">
+          <span className="inline-block px-3 py-1 rounded-lg kc-badge-accent border text-xs font-semibold mb-3">
             About KeyCraft
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold kc-title tracking-tight mb-3">
@@ -75,8 +75,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </div>
             <p className="text-xs kc-muted leading-relaxed">
               KeyCraft includes 5 synthesized mechanical sound profiles built with Web Audio,
-              customizable display font scaling, WCAG High Contrast mode, dyslexia-friendly letter
-              spacing, 3 interface themes (Obsidian Gold, Soft Clay, and Porcelain Violet), and 3 keyboard chassis styles (Glass, Marble, Classic).
+              customizable practice font scaling, WCAG High Contrast mode, dyslexia-friendly letter
+              spacing, synchronized light and dark interface modes, and 3 keyboard chassis styles (Glass, Marble, Classic).
             </p>
           </div>
 

@@ -102,24 +102,18 @@ export function resolveLessonFontStyle(
   wordSpacing?: string;
 } {
   const resolved = normalizeFontFamily(fontFamily);
-  if (resolved !== 'default') {
-    const meta = getFontOption(resolved);
-    return dyslexicFont || resolved === 'opendyslexic'
-      ? {
-          fontFamily: meta.cssFamily,
-          letterSpacing: '0.05em',
-          wordSpacing: '0.12em'
-        }
-      : {
-          fontFamily: meta.cssFamily
-        };
+  if (dyslexicFont || resolved === 'opendyslexic') {
+    return {
+      fontFamily: "'OpenDyslexic', sans-serif",
+      letterSpacing: '0.05em',
+      wordSpacing: '0.12em'
+    };
   }
 
-  if (dyslexicFont) {
+  if (resolved !== 'default') {
+    const meta = getFontOption(resolved);
     return {
-      fontFamily: "'OpenDyslexic', 'Lexend', system-ui, sans-serif",
-      letterSpacing: '0.06em',
-      wordSpacing: '0.14em'
+      fontFamily: meta.cssFamily
     };
   }
 

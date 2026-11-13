@@ -1,68 +1,72 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AppTheme } from '../types';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { ColorMode } from '../types';
 import {
-  applyDocumentTheme,
-  getNextTheme,
-  getThemeOption,
-  getStoredTheme,
-  isProfessionalTheme,
-  normalizeAppTheme,
-  saveThemeToStorage
+  COLOR_MODE_STORAGE_KEY,
+  applyDocumentColorMode,
+  getStoredColorMode,
+  getSystemColorMode,
+  saveColorMode
 } from '../utils/themeStorage';
 
 interface ThemeContextValue {
-  theme: AppTheme;
-  isClay: boolean;
-  isProfessional: boolean;
+  mode: ColorMode;
   isDark: boolean;
-  setTheme: (nextTheme: AppTheme) => void;
-  toggleTheme: () => void;
+  setMode: (mode: ColorMode) => void;
+  toggleMode: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'obsidian-gold',
-  isClay: false,
-  isProfessional: true,
-  isDark: true,
-  setTheme: () => {},
-  toggleTheme: () => {}
+  mode: 'light',
+  isDark: false,
+  setMode: () => {},
+  toggleMode: () => {}
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<AppTheme>(() => getStoredTheme());
+  const [initialPreference] = useState(getStoredColorMode);
+  const [mode, setModeState] = useState<ColorMode>(() => initialPreference ?? getSystemColorMode());
+  const hasExplicitPreference = useRef(initialPreference !== null);
 
   useEffect(() => {
-    applyDocumentTheme(theme);
-    saveThemeToStorage(theme);
-  }, [theme]);
+    applyDocumentColorMode(mode);
+  }, [mode]);
 
-  const setTheme = useCallback((nextTheme: AppTheme) => {
-    const resolved = normalizeAppTheme(nextTheme);
-    setThemeState(resolved);
-    applyDocumentTheme(resolved);
-    saveThemeToStorage(resolved);
+  useEffect(() => {
+    const media = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+    const followDevice = () => {
+      if (!hasExplicitPreference.current) {
+        const next = getSystemColorMode();
+        setModeState(next);
+        applyDocumentColorMode(next);
+      }
+    };
+    const syncOtherTab = (event: StorageEvent) => {
+      if (event.key !== COLOR_MODE_STORAGE_KEY && event.key !== null) return;
+      const preference = getStoredColorMode();
+      hasExplicitPreference.current = preference !== null;
+      const next = preference ?? getSystemColorMode();
+      setModeState(next);
+      applyDocumentColorMode(next);
+    };
+    followDevice();
+    media?.addEventListener('change', followDevice);
+    window.addEventListener('storage', syncOtherTab);
+    return () => {
+      media?.removeEventListener('change', followDevice);
+      window.removeEventListener('storage', syncOtherTab);
+    };
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next = getNextTheme(prev);
-      applyDocumentTheme(next);
-      saveThemeToStorage(next);
-      return next;
-    });
+  const setMode = useCallback((next: ColorMode) => {
+    hasExplicitPreference.current = true;
+    setModeState(next);
+    applyDocumentColorMode(next);
+    saveColorMode(next);
   }, []);
-
-  const value = useMemo(
-    () => ({
-      theme,
-      isClay: theme === 'claymorphism',
-      isProfessional: isProfessionalTheme(theme),
-      isDark: getThemeOption(theme).colorScheme === 'dark',
-      setTheme,
-      toggleTheme
-    }),
-    [theme, setTheme, toggleTheme]
-  );
+  const toggleMode = useCallback(() => setMode(mode === 'dark' ? 'light' : 'dark'), [mode, setMode]);
+  const value = useMemo(() => ({ mode, isDark: mode === 'dark', setMode, toggleMode }), [mode, setMode, toggleMode]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };

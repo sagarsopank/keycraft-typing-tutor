@@ -8,7 +8,6 @@ import {
   Check
 } from 'lucide-react';
 import { Lesson, PracticeMode, TimeLimit } from '../types';
-import { useTheme } from '../context/ThemeContext';
 
 interface PracticeToolbarProps {
   currentLesson: Lesson;
@@ -39,7 +38,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   onOpenLessonsModal,
   onMenuOpenChange
 }) => {
-  const { isClay } = useTheme();
+  
   const [isLessonMenuOpen, setIsLessonMenuOpen] = useState(false);
   const [isLevelMenuOpen, setIsLevelMenuOpen] = useState(false);
   const [isTimeMenuOpen, setIsTimeMenuOpen] = useState(false);
@@ -105,43 +104,21 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   const levels = currentLesson.levels || [];
   const activeLevel = levels[currentLevelIdx] || levels[0];
 
-  const getPillClass = (clayBgClass: string) =>
-    'kc-toolbar-control ' + (isClay
-      ? `clay-pill-press flex items-center gap-2 px-3.5 py-2 rounded-2xl ${clayBgClass} border-[3px] border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.12)] text-[#1F2937] font-bold text-xs sm:text-sm`
-      : 'flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(8,123,238,0.08)] hover:shadow-[0_6px_20px_rgba(8,123,238,0.14)] text-[#15345C] font-semibold text-xs sm:text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#168bff]');
+  const pillClass =
+    'kc-toolbar-control flex items-center gap-2 min-h-10 px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm focus:outline-none';
 
-  const dropdownCardClass = 'kc-toolbar-menu ' + (isClay
-    ? 'bg-[#E6E6FA] rounded-3xl border-[4px] border-white/65 shadow-[inset_-4px_-4px_8px_rgba(0,0,0,0.1),8px_8px_18px_rgba(0,0,0,0.16)] z-40 p-2 animate-scaleUp text-[#374151]'
-    : 'bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_16px_36px_rgba(8,37,75,0.16)] border border-white/90 z-40 p-1.5 animate-fadeIn text-[#15345C]');
+  const dropdownCardClass = 'kc-toolbar-menu z-40 p-1.5 animate-fadeIn';
 
-  const dropdownHeaderClass = 'kc-toolbar-menu-heading ' + (isClay
-    ? 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#4B5563] border-b border-[#6D28D9]/15 mb-1'
-    : 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71839d] border-b border-slate-100');
+  const dropdownHeaderClass = 'kc-toolbar-menu-heading px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border-b';
 
   const getOptionClass = (isActive: boolean) =>
-    `kc-toolbar-option ${isActive ? 'is-selected' : ''} ` + (isClay
-      ? isActive
-        ? 'bg-[#FDBCB4] text-[#1F2937] font-bold border-2 border-white/80 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),3px_3px_8px_rgba(0,0,0,0.1)]'
-        : 'text-[#374151] hover:bg-[#ADD8E6]/55 border-2 border-transparent font-semibold'
-      : isActive
-      ? 'bg-[#dceeff] text-[#0369A1]'
-      : 'text-[#15345c] hover:bg-slate-50');
+    `kc-toolbar-option ${isActive ? 'is-selected' : ''}`;
 
-  const iconPrimaryClass = 'kc-toolbar-accent ' + (isClay
-    ? 'w-4 h-4 text-[#6D28D9]'
-    : 'w-4 h-4 text-[#0369A1]');
-  const iconMutedClass = 'kc-toolbar-muted ' + (isClay
-    ? 'w-4 h-4 text-[#374151]'
-    : 'w-4 h-4 text-[#475569]');
-  const chevronClass = 'kc-toolbar-muted ' + (isClay
-    ? 'w-3.5 h-3.5 text-[#374151]'
-    : 'w-3.5 h-3.5 text-[#475569]');
-  const checkClass = 'kc-toolbar-accent ' + (isClay
-    ? 'w-3.5 h-3.5 text-[#065F46] shrink-0'
-    : 'w-3.5 h-3.5 text-[#0369A1] shrink-0');
-  const subtitleClass = 'kc-toolbar-muted ' + (isClay
-    ? 'text-[#4B5563]'
-    : 'text-[#475569]');
+  const iconPrimaryClass = 'kc-toolbar-accent w-4 h-4 shrink-0';
+  const iconMutedClass = 'kc-toolbar-muted w-4 h-4 shrink-0';
+  const chevronClass = 'kc-toolbar-muted w-3.5 h-3.5 shrink-0';
+  const checkClass = 'kc-toolbar-accent w-3.5 h-3.5 shrink-0';
+  const subtitleClass = 'kc-toolbar-muted';
 
   return (
     <div
@@ -155,7 +132,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsLessonMenuOpen(!isLessonMenuOpen)}
-            className={getPillClass('bg-[#E6E6FA]')}
+            className={pillClass}
           >
             <FileText className={iconPrimaryClass} />
             <span>
@@ -198,11 +175,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                 );
               })}
               <div
-                className={`kc-toolbar-divider p-1 border-t mt-1 ${
-                  (isClay
-                    ? 'border-[#6D28D9]/15'
-                    : 'border-slate-100')
-                }`}
+                className="kc-toolbar-divider p-1 border-t mt-1"
               >
                 <button
                   type="button"
@@ -210,9 +183,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                     setIsLessonMenuOpen(false);
                     onOpenLessonsModal();
                   }}
-                  className={`kc-toolbar-accent w-full text-center py-1.5 text-xs font-bold hover:underline ${
-                    (isClay ? 'text-[#6D28D9]' : 'text-[#087bee]')
-                  }`}
+                  className="kc-toolbar-accent w-full text-center py-1.5 text-xs font-semibold hover:underline"
                 >
                   View All Sections & Levels →
                 </button>
@@ -226,7 +197,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsLevelMenuOpen(!isLevelMenuOpen)}
-            className={getPillClass('bg-[#ADD8E6]')}
+            className={pillClass}
           >
             <Layers className={iconPrimaryClass} />
             <span>
@@ -277,7 +248,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsTimeMenuOpen(!isTimeMenuOpen)}
-            className={getPillClass('bg-[#B5EAD7]')}
+            className={pillClass}
           >
             <Clock className={iconMutedClass} />
             <span>Time: {formatTimeLabel(timeLimit)}</span>
@@ -294,7 +265,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                     onSelectTimeLimit(sec as TimeLimit);
                     setIsTimeMenuOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
+                  className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between transition ${getOptionClass(
                     timeLimit === sec
                   )}`}
                 >
@@ -311,7 +282,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           <button
             type="button"
             onClick={() => setIsModeMenuOpen(!isModeMenuOpen)}
-            className={getPillClass('bg-[#FFD1DC]')}
+            className={pillClass}
           >
             <Keyboard className={iconMutedClass} />
             <span>Mode: {formatModeLabel(practiceMode)}</span>

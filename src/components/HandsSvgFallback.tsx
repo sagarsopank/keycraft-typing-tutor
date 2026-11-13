@@ -1,7 +1,6 @@
 import React, { useId, useMemo } from 'react';
 import { ActiveKeyInfo, HandSkinTone } from '../types';
 import { SKIN_TONE_PALETTES } from '../data/keyboard';
-import { useTheme } from '../context/ThemeContext';
 import { computeHandRigPose, HandRigSide } from '../utils/handRig';
 
 export interface HandsSvgFallbackProps {
@@ -21,7 +20,6 @@ export const HandsSvgFallback: React.FC<HandsSvgFallbackProps> = React.memo(({
   visible = true
 }) => {
   const uid = useId().replace(/:/g, '');
-  const { isClay } = useTheme();
   const palette = SKIN_TONE_PALETTES[skinTone] || SKIN_TONE_PALETTES['medium-light'];
 
   const pose = useMemo(
@@ -38,8 +36,8 @@ export const HandsSvgFallback: React.FC<HandsSvgFallbackProps> = React.memo(({
     fingerAura: `kc-finger-aura-${uid}`
   };
 
-  const highlightHex = (isClay ? '#EC4899' : '#1ca0f2');
-  const spotlightOpacity = (isClay ? 0.34 : 0.3);
+  const highlightHex = '#1ca0f2';
+  const spotlightOpacity = 0.3;
 
   const renderHandSide = (hand: HandRigSide) => {
     const skinFill = `url(#${hand.side === 'left' ? ids.skinLeft : ids.skinRight})`;
@@ -307,15 +305,15 @@ export const HandsSvgFallback: React.FC<HandsSvgFallbackProps> = React.memo(({
           <linearGradient id={ids.fingerAura} x1="0%" y1="0%" x2="0%" y2="100%">
             <stop
               offset="0%"
-              stopColor={(isClay ? '#EC4899' : '#1ca0f2')}
-              stopOpacity={(isClay ? '0.48' : '0.52')}
+              stopColor="#1ca0f2"
+              stopOpacity="0.52"
             />
             <stop
               offset="65%"
-              stopColor={(isClay ? '#FDBCB4' : '#38b2f8')}
+              stopColor="#38b2f8"
               stopOpacity={'0.24'}
             />
-            <stop offset="100%" stopColor={isClay ? '#FDBCB4' : '#38b2f8'} stopOpacity="0.0" />
+            <stop offset="100%" stopColor="#38b2f8" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 

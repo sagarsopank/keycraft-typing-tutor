@@ -108,4 +108,10 @@ test('resolveLessonFontStyle applies selected Font Face cleanly across typing le
   const openDysStyle = resolveLessonFontStyle('opendyslexic', true);
   assert.equal(openDysStyle.fontFamily, "'OpenDyslexic', sans-serif");
   assert.equal(openDysStyle.letterSpacing, '0.05em');
+
+  // Dyslexia override takes precedence over non-default practice fonts
+  const overrideStyle = resolveLessonFontStyle('droid-sans-mono', true);
+  assert.equal(overrideStyle.fontFamily, "'OpenDyslexic', sans-serif");
+  assert.equal(overrideStyle.letterSpacing, '0.05em');
+  assert.equal(overrideStyle.wordSpacing, '0.12em');
 });

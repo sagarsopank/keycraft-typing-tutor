@@ -1,35 +1,16 @@
-import React from 'react';
-import {
-  Keyboard,
-  Home,
-  BookOpen,
-  FileText,
-  Gauge,
-  BarChart2,
-  Settings,
-  Trophy,
-  Zap,
-  Shield
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Keyboard, Menu, Settings, Shield } from 'lucide-react';
 import { CloudSyncStatus, NavTab, TypingStats, UserProfile } from '../types';
 import { getPathForTab } from '../utils/seo';
-import { useTheme } from '../context/ThemeContext';
 import { AccountMenu } from './auth/AccountMenu';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from './ui/dialog';
 
-const PRIMARY_NAV_ITEMS: ReadonlyArray<{
-  tab: Extract<NavTab, 'practice' | 'lessons' | 'passages' | 'typing-test' | 'stats' | 'settings'>;
-  label: string;
-  Icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { tab: 'practice', label: 'Practice', Icon: Home },
-  { tab: 'lessons', label: 'Lessons', Icon: BookOpen },
-  { tab: 'passages', label: 'Passages', Icon: FileText },
-  { tab: 'typing-test', label: 'Speed Test', Icon: Gauge },
-  { tab: 'stats', label: 'Stats', Icon: BarChart2 },
-  { tab: 'settings', label: 'Settings', Icon: Settings }
+const NAV_ITEMS: Array<{ tab: NavTab; label: string }> = [
+  { tab: 'practice', label: 'Practice' }, { tab: 'lessons', label: 'Lessons' },
+  { tab: 'passages', label: 'Passages' }, { tab: 'typing-test', label: 'Speed Test' },
+  { tab: 'stats', label: 'Stats' }
 ];
-
 interface HeaderProps {
   activeTab: NavTab;
   onTabChange: (tab: NavTab) => void;
@@ -44,224 +25,59 @@ interface HeaderProps {
   onSignOut?: () => Promise<void> | void;
   onSyncNow?: () => Promise<void> | void;
   onUpdateDisplayName?: (name: string) => Promise<{ error: string | null }>;
-  onThemeMenuOpenChange?: (isOpen: boolean) => void;
+  onNavigationMenuOpenChange?: (isOpen: boolean) => void;
 }
-
-const DEFAULT_SYNC_STATUS: CloudSyncStatus = {
-  state: 'idle',
-  pendingCount: 0,
-  lastSyncedAt: null,
-  lastError: null
-};
-
-export const Header: React.FC<HeaderProps> = ({
-  activeTab,
-  onTabChange,
-  stats,
-  xpBonusAnim,
-  showLiveHud = false,
-  isAuthenticated = false,
-  isAuthLoading = false,
-  profile = null,
-  syncStatus = DEFAULT_SYNC_STATUS,
-  onOpenAuthModal,
-  onSignOut,
-  onSyncNow,
-  onUpdateDisplayName,
-  onThemeMenuOpenChange
-}) => {
-  const { isClay } = useTheme();
-
-  return (
-    <header
-      role="banner"
-      className="kc-app-header w-full max-w-[1240px] mx-auto mt-2 sm:mt-3 px-2.5 sm:px-6 py-1.5 sm:py-2 rounded-[22px] sm:rounded-[26px] glass-header flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 z-30 select-none transition-all"
-    >
-      {/* Left: Brand Logo & Tagline */}
-      <a href="/" aria-label="KeyCraft home" className="flex items-center gap-1.5 sm:gap-3 order-1" onClick={(event) => {
+const DEFAULT_SYNC: CloudSyncStatus = { state: 'idle', pendingCount: 0, lastSyncedAt: null, lastError: null };
+export function Header({ activeTab, onTabChange, stats, showLiveHud = false, isAuthenticated = false,
+  isAuthLoading = false, profile = null, syncStatus = DEFAULT_SYNC, onOpenAuthModal,
+  onSignOut, onSyncNow, onUpdateDisplayName, onNavigationMenuOpenChange }: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { onNavigationMenuOpenChange?.(menuOpen); return () => onNavigationMenuOpenChange?.(false); }, [menuOpen, onNavigationMenuOpenChange]);
+  useEffect(() => { setMenuOpen(false); }, [activeTab]);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const close = () => { if (media.matches) setMenuOpen(false); };
+    media.addEventListener('change', close);
+    return () => media.removeEventListener('change', close);
+  }, []);
+  const navLink = (tab: NavTab, label: string) => <a key={tab} href={getPathForTab(tab)}
+    aria-current={activeTab === tab ? 'page' : undefined}
+    className="kc-nav-link" onClick={(event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault(); setMenuOpen(false); onTabChange(tab);
+    }}>{label}</a>;
+  return <header className="kc-topbar">
+    <div className="kc-topbar-inner">
+      <a className="kc-brand" href="/" aria-label="KeyCraft home" onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); onTabChange('home');
-      }}>
-        <div
-          className={`kc-header-mark w-7 h-7 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 ${
-            (isClay
-              ? 'text-[#1F2937] bg-[#FDBCB4] border-2 sm:border-[3px] border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.1),5px_5px_12px_rgba(0,0,0,0.14)]'
-              : 'text-white bg-gradient-to-br from-[#168bff] to-[#087bee] shadow-[0_4px_14px_rgba(22,139,255,0.45)] border border-white/20')
-          }`}
-        >
-          <Keyboard className="w-3.5 h-3.5 sm:w-5 sm:h-5 drop-shadow-sm" />
-        </div>
-        <div className="flex flex-col justify-center">
-          <div className="kc-header-brand flex items-center gap-1 leading-none font-display">
-            <span
-              className={`font-extrabold text-[14px] sm:text-[18px] tracking-tight ${
-                isClay ? 'text-[#1F2937]' : 'text-white'
-              }`}
-            >
-              Keycraft
-            </span>
-            <span
-              className={`font-extrabold text-[14px] sm:text-[18px] tracking-tight ${
-                (isClay ? 'text-[#6D28D9]' : 'text-[#38bdf8]')
-              }`}
-            >
-              Typing
-            </span>
-          </div>
-          <span
-            className={`kc-header-tagline text-[11px] font-medium tracking-wide mt-0.5 hidden sm:inline ${
-              (isClay
-                ? 'text-[#4B5563] font-semibold'
-                : 'text-sky-200/70')
-            }`}
-          >
-            Type • Learn • Improve
-          </span>
-        </div>
-      </a>
-
-      {/* Center: Segmented Navigation Pills + Themes Switcher right of Settings */}
-      <nav
-        aria-label="Main Navigation"
-        className="order-3 w-full md:w-auto md:order-2 flex items-center justify-center"
-      >
-        <div
-          className={`kc-header-nav w-full md:w-auto max-w-full flex flex-wrap sm:flex-nowrap items-center justify-center gap-0.5 sm:gap-1 p-1 sm:p-1 rounded-2xl sm:rounded-full backdrop-blur-md ${
-            (isClay
-              ? 'bg-white/55 border-2 border-white/70 shadow-[inset_2px_2px_6px_rgba(0,0,0,0.06)]'
-              : 'bg-[#04142b]/70 border border-white/10')
-          }`}
-        >
-          {PRIMARY_NAV_ITEMS.map(({ tab, label, Icon }) => {
-            const isActive = activeTab === tab;
-            return (
-              <a
-                key={tab}
-                href={getPathForTab(tab)}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                  e.preventDefault();
-                  onTabChange(tab);
-                }}
-                className={`kc-header-nav-link flex items-center gap-1 sm:gap-1.5 px-2 min-[480px]:px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10.5px] min-[480px]:text-[11px] sm:text-xs font-semibold transition-all duration-150 whitespace-nowrap ${
-                  (isClay
-                    ? isActive
-                      ? 'clay-pill-press bg-[#FDBCB4] text-[#1F2937] font-bold border-2 border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.12)]'
-                      : 'clay-pill-press text-[#374151] hover:text-[#1F2937] hover:bg-[#ADD8E6]/65 border-2 border-transparent font-bold'
-                    : isActive
-                    ? 'bg-gradient-to-r from-[#168bff] to-[#087bee] text-white shadow-[0_2px_12px_rgba(22,139,255,0.6)] border border-blue-400/30'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5')
-                }`}
-              >
-                <Icon className="hidden min-[480px]:inline w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span>{label}</span>
-              </a>
-            );
-          })}
-
-          {/* Themes Switcher Button (Right side of Settings) */}
-          <ThemeSwitcher onMenuOpenChange={onThemeMenuOpenChange} />
-
-          {/* Admin Tab (Only visible for verified admins; backend always re-verifies) */}
-          {profile?.role === 'admin' && (
-            <button
-              type="button"
-              onClick={() => onTabChange('admin')}
-              aria-current={activeTab === 'admin' ? 'page' : undefined}
-              className={`kc-header-nav-link flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
-                activeTab === 'admin'
-                  ? isClay
-                    ? 'bg-[#B5EAD7] text-[#1F2937] font-bold border-[3px] border-white/75 shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.12)]'
-                    : 'bg-gradient-to-r from-[#8B35FF] to-indigo-600 text-white shadow-[0_0_16px_rgba(139,53,255,0.6)] border border-purple-300/40'
-                  : isClay
-                  ? 'text-[#6D28D9] hover:bg-[#FFD1DC]/70 font-bold border-[3px] border-transparent'
-                  : 'text-indigo-200 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Admin</span>
-            </button>
-          )}
-        </div>
-      </nav>
-
-      {/* Right: Live HUD (optional), Gamification XP & Account Menu */}
-      <div className="flex items-center gap-2 sm:gap-2.5 order-2 md:order-3">
-        {showLiveHud && activeTab === 'practice' && (
-          <div
-            title="Live WPM and Accuracy"
-            className={`kc-header-hud hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-sm shadow-sm text-xs font-bold ${
-              (isClay
-                ? 'bg-[#ADD8E6] border-[3px] border-white/75 text-[#1F2937] shadow-[inset_-2px_-2px_5px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.1)]'
-                : 'bg-white/10 border border-white/15 text-white')
-            }`}
-          >
-            <Zap
-              className={`w-3.5 h-3.5 shrink-0 ${
-                (isClay ? 'text-[#6D28D9]' : 'text-sky-300')
-              }`}
-            />
-            <span>{stats.wpm} WPM</span>
-            <span className={isClay ? 'text-[#4B5563]' : 'text-white/40'}>•</span>
-            <span
-              className={
-                (isClay ? 'text-[#065F46]' : 'text-emerald-300')
-              }
-            >
-              {stats.accuracy}%
-            </span>
-          </div>
-        )}
-
-        {/* XP Pill Badge */}
-        <div
-          title="Experience Points earned through practice and accuracy"
-          className={`kc-header-xp flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full backdrop-blur-sm shadow-sm transition-transform ${
-            (isClay
-              ? 'bg-[#FFD1DC] border-2 sm:border-[3px] border-white/75 shadow-[inset_-2px_-2px_5px_rgba(0,0,0,0.08),4px_4px_10px_rgba(0,0,0,0.1)]'
-              : 'bg-white/5 border border-white/15')
-          } ${xpBonusAnim ? 'scale-110 ring-2 ring-[#EC4899]' : ''}`}
-        >
-          <Trophy
-            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 drop-shadow-sm ${
-              (isClay
-                ? 'text-[#B45309] fill-[#FBBF24]'
-                : 'text-amber-400 fill-amber-400')
-            }`}
-          />
-          <span
-            className={`text-[11px] sm:text-xs font-bold tracking-tight ${
-              isClay ? 'text-[#1F2937]' : 'text-white'
-            }`}
-          >
-            XP{' '}
-            <span
-              className={`font-extrabold ${
-                (isClay ? 'text-[#831843]' : 'text-amber-300')
-              }`}
-            >
-              {stats.xp}
-            </span>
-          </span>
-        </div>
-
-        {/* Account Menu / Sign In Trigger */}
-        <AccountMenu
-          isAuthenticated={isAuthenticated}
-          isLoading={isAuthLoading}
-          profile={profile}
-          syncStatus={syncStatus}
-          onOpenAuthModal={(mode) => onOpenAuthModal?.(mode)}
-          onNavigate={onTabChange}
-          onSignOut={() => onSignOut?.()}
-          onSyncNow={() => onSyncNow?.()}
-          onUpdateDisplayName={
-            onUpdateDisplayName ?? (async () => ({ error: 'Not available' }))
-          }
-        />
+      }}><Keyboard size={23} strokeWidth={1.7} /><span>keycraft<span className="kc-brand-dot">.</span></span></a>
+      <nav className="kc-desktop-nav" aria-label="Main navigation">{NAV_ITEMS.map(({ tab, label }) => navLink(tab, label))}</nav>
+      <div className="kc-topbar-actions">
+        {showLiveHud && activeTab === 'practice' && <span className="kc-header-live" aria-label="Live typing metrics">{stats.wpm} <span>WPM</span><i />{stats.accuracy}<span>%</span></span>}
+        <a className="kc-icon-button kc-desktop-setting" href="/settings" aria-label="Settings" aria-current={activeTab === 'settings' ? 'page' : undefined} onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault(); onTabChange('settings');
+        }}><Settings size={18} /></a>
+        <ThemeSwitcher />
+        <AccountMenu isAuthenticated={isAuthenticated} isLoading={isAuthLoading} profile={profile}
+          syncStatus={syncStatus} onOpenAuthModal={(mode) => onOpenAuthModal?.(mode)} onNavigate={onTabChange}
+          onSignOut={() => onSignOut?.()} onSyncNow={() => onSyncNow?.()}
+          onUpdateDisplayName={onUpdateDisplayName ?? (async () => ({ error: 'Not available' }))} />
+        <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+          <DialogTrigger asChild><button type="button" className="kc-mobile-menu-button" aria-label="Open navigation menu"><Menu size={18} /><span>Menu</span></button></DialogTrigger>
+          <DialogContent className="kc-nav-drawer">
+            <DialogTitle>Explore KeyCraft</DialogTitle>
+            <DialogDescription>Build your typing skills, one session at a time.</DialogDescription>
+            <nav aria-label="Mobile navigation">{NAV_ITEMS.map(({ tab, label }) => navLink(tab, label))}{navLink('settings', 'Settings')}
+              {profile?.role === 'admin' && navLink('admin', 'Admin dashboard')}
+            </nav>
+            <p className="kc-nav-progress">{stats.xp.toLocaleString()} XP earned</p>
+          </DialogContent>
+        </Dialog>
+        {profile?.role === 'admin' && <a className="kc-icon-button kc-desktop-setting" href="/admin" aria-label="Admin dashboard" onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onTabChange('admin'); }}><Shield size={18} /></a>}
       </div>
-    </header>
-  );
-};
+    </div>
+  </header>;
+}
 

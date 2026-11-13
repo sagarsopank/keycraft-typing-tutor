@@ -10,3 +10,5 @@ coverage/
 public/assets/aistudio/
 bun.lock
 .wrangler/
+supabase/.temp/
+

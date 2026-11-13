@@ -16,11 +16,11 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="w-full max-w-lg mx-auto px-4 py-16 animate-fadeIn select-text">
-      <div className="p-8 rounded-[28px] glass-card border text-center space-y-4">
-        <div className="w-14 h-14 mx-auto rounded-2xl kc-badge-accent border flex items-center justify-center">
-          <Compass className="w-7 h-7" />
+      <div className="p-8 rounded-xl glass-card border text-center space-y-4">
+        <div className="w-12 h-12 mx-auto rounded-xl kc-badge-accent border flex items-center justify-center">
+          <Compass className="w-6 h-6" />
         </div>
-        <h1 className="text-2xl font-extrabold kc-title">Page Not Found (404)</h1>
+        <h1 className="text-2xl font-bold kc-title">Page Not Found (404)</h1>
         <p className="text-xs kc-muted leading-relaxed">
           That URL doesn&apos;t match a KeyCraft lesson or guide page. Jump back into touch typing
           practice or explore all 11 lessons below.
@@ -29,7 +29,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
           <a
             href={getPathForTab('practice')}
             onClick={(e) => go(e, 'practice')}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl kc-btn-primary text-xs font-bold shadow-md transition"
+            className="inline-flex min-h-10 items-center gap-1.5 px-5 py-2 rounded-lg kc-btn-primary text-xs font-semibold transition"
           >
             <Home className="w-3.5 h-3.5" />
             <span>Start Typing Practice</span>

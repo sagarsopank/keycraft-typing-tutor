@@ -1,11 +1,39 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  SPEED_TEST_PASSAGES,
   SPEED_TEST_WORD_POOL,
   evaluateSpeedTestWords,
+  generateSpeedTestLines,
   generateSpeedTestWords,
   getSpeedTier
 } from './speedTestWords';
+
+test('SPEED_TEST_PASSAGES and generateSpeedTestLines produce unique non-repeating lines', () => {
+  assert.ok(SPEED_TEST_PASSAGES.length >= 25);
+  const seenIds = new Set(SPEED_TEST_PASSAGES.map((p) => p.id));
+  assert.equal(seenIds.size, SPEED_TEST_PASSAGES.length);
+
+  const firstRun = generateSpeedTestLines({
+    targetWordCount: 160,
+    punctuation: false
+  });
+  assert.ok(firstRun.words.length >= 160);
+  for (const w of firstRun.words) {
+    assert.ok(/^[a-z0-9]+$/.test(w), `Expected stripped lowercase word, got "${w}"`);
+  }
+
+  const excludedAllButLast = SPEED_TEST_PASSAGES.slice(0, -1).map((p) => p.id);
+  const expectedLast = SPEED_TEST_PASSAGES[SPEED_TEST_PASSAGES.length - 1];
+  const uniquePick = generateSpeedTestLines({
+    targetWordCount: 150,
+    punctuation: true,
+    recentIds: excludedAllButLast
+  });
+  assert.equal(uniquePick.leadPassageId, expectedLast.id);
+  assert.equal(uniquePick.leadTopic, expectedLast.topic);
+  assert.ok(uniquePick.words.some((w) => /[A-Z.,]/.test(w)));
+});
 
 test('generateSpeedTestWords generates non-empty words and respects punctuation toggle', () => {
   assert.ok(SPEED_TEST_WORD_POOL.length >= 100);

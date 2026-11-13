@@ -2,8 +2,10 @@ import React, { memo } from 'react';
 import { Settings } from 'lucide-react';
 import { ActiveKeyInfo, AppSettings, KeyDefinition, KeyboardStyle } from '../types';
 import { KEYBOARD_ROWS, FINGER_ZONE_COLORS, FINGER_ZONE_COLORS_HIGH_CONTRAST, FINGER_ZONE_COLORS_CLAY } from '../data/keyboard';
-import { useTheme } from '../context/ThemeContext';
 import { HandsOverlay } from './HandsOverlay';
+
+// The keyboard keeps its established non-Clay rendering independently of app mode.
+const isClay = false;
 
 interface KeyboardChassisProps {
   activeKeyInfo: ActiveKeyInfo;
@@ -287,7 +289,6 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
   onKeyClick,
   onOpenSettings
 }) => {
-  const { isClay } = useTheme();
   const keyboardRootRef = React.useRef<HTMLDivElement | null>(null);
   const modifierTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [scale, setScale] = React.useState(1);

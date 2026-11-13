@@ -30,10 +30,37 @@ import { formatMistakeCharLabel } from '../utils/passageAnalysis';
 import {
   SpeedTestScoreSummary,
   evaluateSpeedTestWords,
+  generateSpeedTestLines,
   generateSpeedTestWords
 } from '../utils/speedTestWords';
 
 const TEST_DURATION_SECONDS = 60;
+const RECENT_LINES_STORAGE_KEY = 'keycraft_speedtest_recent_lines_v1';
+const MAX_RECENT_LINE_HISTORY = 16;
+
+function readRecentLineIds(): string[] {
+  try {
+    if (typeof sessionStorage === 'undefined') return [];
+    const raw = sessionStorage.getItem(RECENT_LINES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordRecentLineId(prevIds: string[], id: string): string[] {
+  const next = [id, ...prevIds.filter((item) => item !== id)].slice(0, MAX_RECENT_LINE_HISTORY);
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(RECENT_LINES_STORAGE_KEY, JSON.stringify(next));
+    }
+  } catch {
+    // Ignore storage write restriction
+  }
+  return next;
+}
 const RING_RADIUS = 44;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
@@ -68,12 +95,24 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
   onPracticeWeakKeys,
   onNavigate
 }) => {
-  const { isClay, isDark } = useTheme();
+  const { isDark } = useTheme();
   const [usePunctuation, setUsePunctuation] = useState(false);
+  const [contentMode, setContentMode] = useState<'lines' | 'words'>('lines');
 
-  const [words, setWords] = useState<string[]>(() =>
-    generateSpeedTestWords(160, { punctuation: false })
-  );
+  const recentLineIdsRef = useRef<string[]>(readRecentLineIds());
+  const initialLineBatchRef = useRef<{ words: string[]; leadPassageId: string; leadTopic: string } | null>(null);
+  if (!initialLineBatchRef.current) {
+    const batch = generateSpeedTestLines({
+      targetWordCount: 190,
+      punctuation: false,
+      recentIds: recentLineIdsRef.current
+    });
+    recentLineIdsRef.current = recordRecentLineId(recentLineIdsRef.current, batch.leadPassageId);
+    initialLineBatchRef.current = batch;
+  }
+
+  const [leadTopic, setLeadTopic] = useState<string>(initialLineBatchRef.current.leadTopic);
+  const [words, setWords] = useState<string[]>(initialLineBatchRef.current.words);
   const [committedWords, setCommittedWords] = useState<string[]>([]);
   const [activeTyped, setActiveTyped] = useState('');
   const [totalKeystrokes, setTotalKeystrokes] = useState(0);
@@ -115,8 +154,22 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
   }, [interactionBlocked]);
 
   const resetTest = useCallback(
-    (nextPunctuation = usePunctuation) => {
-      const nextWords = generateSpeedTestWords(160, { punctuation: nextPunctuation });
+    (nextPunctuation = usePunctuation, nextContentMode = contentMode) => {
+      let nextWords: string[];
+      if (nextContentMode === 'lines') {
+        const batch = generateSpeedTestLines({
+          targetWordCount: 190,
+          punctuation: nextPunctuation,
+          recentIds: recentLineIdsRef.current
+        });
+        recentLineIdsRef.current = recordRecentLineId(recentLineIdsRef.current, batch.leadPassageId);
+        nextWords = batch.words;
+        setLeadTopic(batch.leadTopic);
+      } else {
+        nextWords = generateSpeedTestWords(160, { punctuation: nextPunctuation });
+        setLeadTopic('Word Sprint');
+      }
+
       wordsRef.current = nextWords;
       committedWordsRef.current = [];
       activeTypedRef.current = '';
@@ -143,16 +196,20 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
         hiddenInputRef.current.value = '';
       }
     },
-    [usePunctuation]
+    [contentMode, usePunctuation]
   );
 
   const handleTogglePunctuation = useCallback(() => {
-    setUsePunctuation((prev) => {
-      const next = !prev;
-      resetTest(next);
-      return next;
-    });
-  }, [resetTest]);
+    const next = !usePunctuation;
+    setUsePunctuation(next);
+    resetTest(next, contentMode);
+  }, [contentMode, resetTest, usePunctuation]);
+
+  const handleToggleContentMode = useCallback(() => {
+    const nextMode: 'lines' | 'words' = contentMode === 'lines' ? 'words' : 'lines';
+    setContentMode(nextMode);
+    resetTest(usePunctuation, nextMode);
+  }, [contentMode, resetTest, usePunctuation]);
 
   const finalizeTest = useCallback(
     (finalElapsedSec: number) => {
@@ -241,15 +298,22 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
     return () => clearInterval(interval);
   }, [isRunning, finalResult, suspended, finalizeTest]);
 
-  // Append extra words if user nears the end of the word queue
+  // Append extra lines/words if user nears the end of the queue
   useEffect(() => {
     if (committedWords.length + 35 >= words.length) {
-      const extra = generateSpeedTestWords(80, { punctuation: usePunctuation });
+      const extra =
+        contentMode === 'lines'
+          ? generateSpeedTestLines({
+              targetWordCount: 100,
+              punctuation: usePunctuation,
+              recentIds: recentLineIdsRef.current
+            }).words
+          : generateSpeedTestWords(80, { punctuation: usePunctuation });
       const merged = [...wordsRef.current, ...extra];
       wordsRef.current = merged;
       setWords(merged);
     }
-  }, [committedWords.length, words.length, usePunctuation]);
+  }, [committedWords.length, contentMode, words.length, usePunctuation]);
 
   const processCharInput = useCallback(
     (char: string) => {
@@ -437,13 +501,8 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
       .slice(0, 6);
   }, [troubledKeys]);
 
-  const surfaceCardClass = isClay
-    ? 'bg-[#e6e1de] shadow-[8px_8px_18px_#cfc8c3,-8px_-8px_18px_#ffffff] border border-white/60 text-stone-800'
-    : 'glass-card';
-
-  const subtleCardClass = isClay
-    ? 'bg-[#efeae6] border border-white/70 text-stone-800 shadow-[inset_3px_3px_7px_#d8d1cc,inset_-3px_-3px_7px_#ffffff]'
-    : 'kc-subpanel';
+  const surfaceCardClass = 'glass-card';
+  const subtleCardClass = 'kc-subpanel';
 
   const renderWord = (word: string, idx: number) => {
     const activeIndex = committedWords.length;
@@ -459,7 +518,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
               ? isDark
                 ? 'text-emerald-400/75'
                 : 'text-emerald-600/80'
-              : 'text-rose-500 line-through decoration-rose-400/80'
+              : 'text-[var(--kc-danger)] line-through decoration-rose-400/80'
           }`}
         >
           {word}
@@ -482,7 +541,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                   ? isDark
                     ? 'text-emerald-300'
                     : 'text-emerald-600'
-                  : 'text-rose-500 underline decoration-rose-400'
+                  : 'text-[var(--kc-danger)] underline decoration-rose-400'
               }
             >
               {expected ?? typed}
@@ -541,38 +600,14 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
   };
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto flex flex-col gap-5 sm:gap-6 animate-fade-in pb-12 overflow-hidden sm:overflow-visible">
-      {/* Subtle floating typography glyphs in background (100% decorative, non-interactive) */}
-      <div
-        aria-hidden="true"
-        className={`hidden md:block pointer-events-none select-none ${
-          isDark ? 'text-amber-300/[0.07]' : 'text-violet-900/[0.07]'
-        }`}
-      >
-        <span className="absolute -left-2 top-10 text-2xl font-mono -rotate-12">A</span>
-        <span className="absolute right-6 top-8 text-xl font-mono rotate-12">K</span>
-        <span className="absolute left-12 top-52 text-lg font-mono rotate-6">W</span>
-        <span className="absolute right-12 top-56 text-2xl font-mono -rotate-12">P</span>
-      </div>
-
-      {/* Hero Title Block */}
-      <header className="relative z-10 text-center flex flex-col items-center gap-2 pt-1">
-        <div
-          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] ${
-            isClay
-              ? 'bg-[#e6e1de] text-stone-700 shadow-sm'
-              : 'kc-badge-accent border'
-          }`}
-        >
-          <Gauge className="w-3.5 h-3.5" />
-          <span>60-Second Speed Benchmark</span>
+    <div className="relative w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex flex-col gap-5 sm:gap-6 pb-12 overflow-hidden sm:overflow-visible">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="kc-muted text-xs font-medium mb-2">One minute. Find your rhythm.</p>
+          <h1 className="kc-title text-2xl sm:text-3xl font-semibold tracking-tight">Typing speed test</h1>
+          <p className="kc-muted text-sm mt-2">Measure your speed and accuracy. The timer starts with your first keystroke.</p>
         </div>
-        <h1 className="kc-title text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
-          Test your typing speed
-        </h1>
-        <p className="kc-muted text-sm max-w-xl">
-          Measure live WPM, CPM, and accuracy in one clean 60-second sprint. Start typing anywhere to begin the countdown.
-        </p>
+        <span className="kc-badge-muted rounded-lg px-3 py-2 text-xs font-medium">{contentMode === 'lines' ? leadTopic : 'Word sprint'}</span>
       </header>
 
       {/* Main Content */}
@@ -581,7 +616,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
           {/* Circular Countdown Ring + Metric Cards Row */}
           <section
             aria-label="Live Speed Metrics"
-            className="relative z-10 flex flex-wrap items-center justify-center gap-4 sm:gap-6"
+            className="relative z-10 flex flex-wrap items-center justify-start gap-4 sm:gap-6"
           >
             {/* Circular 60s Countdown Ring */}
             <div className="relative flex items-center justify-center w-28 h-28 shrink-0">
@@ -595,8 +630,8 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                   cx="50"
                   cy="50"
                   r={RING_RADIUS}
-                  fill={isClay ? '#efebe8' : isDark ? 'rgba(20, 22, 30, 0.8)' : 'rgba(255,255,255,0.9)'}
-                  stroke={isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.1)'}
+                  fill="var(--kc-bg-card)"
+                  stroke="var(--kc-border-color)"
                   strokeWidth="6"
                 />
                 <circle
@@ -606,10 +641,8 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                   fill="transparent"
                   stroke={
                     remainingSeconds <= 10 && isRunning
-                      ? '#f59e0b'
-                      : isDark
-                      ? '#eab308'
-                      : '#7c3aed'
+                      ? 'var(--kc-warning)'
+                      : 'var(--kc-text-primary)'
                   }
                   strokeWidth="6"
                   strokeLinecap="round"
@@ -619,7 +652,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="kc-title text-3xl font-black leading-none tabular-nums">
+                <span className="kc-title text-3xl font-semibold leading-none tabular-nums">
                   {remainingSeconds}
                 </span>
                 <span className="kc-muted text-[11px] font-semibold mt-0.5">seconds</span>
@@ -628,31 +661,31 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
 
             {/* WPM / CPM / Accuracy / Mistakes Tiles */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full sm:w-auto">
-              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
-                <div className="kc-title text-2xl sm:text-3xl font-black tabular-nums leading-tight">
+              <div className={`${surfaceCardClass} rounded-xl px-5 py-3.5 min-w-[112px] text-center`}>
+                <div className="kc-title text-2xl sm:text-3xl font-semibold tabular-nums leading-tight">
                   {liveSummary.wpm}
                 </div>
                 <div className="kc-muted text-[11px] font-semibold mt-1">words/min</div>
               </div>
 
-              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
-                <div className="kc-title text-2xl sm:text-3xl font-black tabular-nums leading-tight">
+              <div className={`${surfaceCardClass} rounded-xl px-5 py-3.5 min-w-[112px] text-center`}>
+                <div className="kc-title text-2xl sm:text-3xl font-semibold tabular-nums leading-tight">
                   {liveSummary.cpm}
                 </div>
                 <div className="kc-muted text-[11px] font-semibold mt-1">chars/min</div>
               </div>
 
-              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
-                <div className="kc-title text-2xl sm:text-3xl font-black tabular-nums leading-tight">
+              <div className={`${surfaceCardClass} rounded-xl px-5 py-3.5 min-w-[112px] text-center`}>
+                <div className="kc-title text-2xl sm:text-3xl font-semibold tabular-nums leading-tight">
                   {liveSummary.accuracy}
                 </div>
                 <div className="kc-muted text-[11px] font-semibold mt-1">% accuracy</div>
               </div>
 
-              <div className={`${surfaceCardClass} rounded-2xl px-5 py-3.5 min-w-[112px] text-center`}>
+              <div className={`${surfaceCardClass} rounded-xl px-5 py-3.5 min-w-[112px] text-center`}>
                 <div
-                  className={`text-2xl sm:text-3xl font-black tabular-nums leading-tight ${
-                    errorCount > 0 ? 'text-rose-500' : 'kc-title'
+                  className={`text-2xl sm:text-3xl font-semibold tabular-nums leading-tight ${
+                    errorCount > 0 ? 'text-[var(--kc-danger)]' : 'kc-title'
                   }`}
                 >
                   {errorCount}
@@ -663,38 +696,16 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
           </section>
 
           {/* Horizontal Word-Stream Tape */}
-          <section className="relative z-10 mt-3 pt-4">
-            {/* Anchored Start Typing Pill Badge */}
-            {!isRunning && (
-              <div
-                aria-hidden="true"
-                style={{ left: '44%' }}
-                className="absolute -top-3 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none animate-bounce"
-              >
-                <span
-                  className={`px-3.5 py-1 rounded-lg text-xs font-extrabold tracking-wide shadow-md ${
-                    isDark
-                      ? 'bg-amber-400 text-zinc-950'
-                      : 'bg-violet-600 text-white'
-                  }`}
-                >
-                  Start typing
-                </span>
-                <span
-                  className={`w-2.5 h-2.5 rotate-45 -mt-1.5 ${
-                    isDark ? 'bg-amber-400' : 'bg-violet-600'
-                  }`}
-                />
-              </div>
-            )}
+          <section className="relative z-10 mt-1">
+            <p className="kc-muted text-xs mb-3" role="status">
+              {!isRunning ? 'Start typing to begin' : suspended ? 'Paused — click the text to resume' : 'Press Space after each word'}
+            </p>
 
             <div
               onClick={focusHiddenInput}
-              className={`relative rounded-2xl border overflow-hidden cursor-text transition-all ${surfaceCardClass} ${
+              className={`relative rounded-xl border overflow-hidden cursor-text transition-all ${surfaceCardClass} ${
                 isFocused
-                  ? isDark
-                    ? 'ring-2 ring-amber-400/40 border-amber-400/40'
-                    : 'ring-2 ring-violet-500/35 border-violet-400/50'
+                  ? 'ring-1 ring-[var(--kc-text-primary)]'
                   : 'opacity-90'
               }`}
             >
@@ -736,40 +747,18 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                 className="sr-only"
               />
 
-              {/* Left and right fade masks so words glide gracefully */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 z-10 ${
-                  isDark
-                    ? 'bg-gradient-to-r from-[#0e1017]/95 to-transparent'
-                    : isClay
-                    ? 'bg-gradient-to-r from-[#e6e1de] to-transparent'
-                    : 'bg-gradient-to-r from-white/95 to-transparent'
-                }`}
-              />
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 z-10 ${
-                  isDark
-                    ? 'bg-gradient-to-l from-[#0e1017]/95 to-transparent'
-                    : isClay
-                    ? 'bg-gradient-to-l from-[#e6e1de] to-transparent'
-                    : 'bg-gradient-to-l from-white/95 to-transparent'
-                }`}
-              />
-
               {/* Single-Line Scrolling Viewport */}
               <div
                 ref={tickerViewportRef}
-                className="relative h-24 sm:h-28 flex items-center overflow-hidden px-4"
+                className="relative h-28 sm:h-36 flex items-center overflow-hidden px-4"
               >
                 {/* Fixed Caret Line at 44% horizontal anchor */}
                 <span
                   aria-hidden="true"
                   style={{ left: '44%' }}
                   className={`pointer-events-none absolute top-5 bottom-5 w-[2.5px] rounded-full z-20 ${
-                    isDark ? 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.65)]' : 'bg-violet-600'
-                  } ${isRunning ? '' : 'animate-pulse'}`}
+                    'bg-[var(--kc-text-primary)]'
+                  }`}
                 />
 
                 {/* Moving Word Tape */}
@@ -794,34 +783,36 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
               <button
                 type="button"
                 onClick={() => resetTest()}
-                className="kc-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+                className="kc-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Restart Test</span>
+                <span>{contentMode === 'lines' ? 'New lines / Restart' : 'Restart test'}</span>
               </button>
 
               <button
                 type="button"
+                onClick={handleToggleContentMode}
+                aria-pressed={contentMode === 'lines'}
+                className="kc-btn-secondary inline-flex min-h-10 items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>{contentMode === 'lines' ? 'Passage lines' : 'Random words'}</span>
+              </button>
+              <button
+                type="button"
                 onClick={handleTogglePunctuation}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  usePunctuation
-                    ? isDark
-                      ? 'bg-amber-400/15 border-amber-400/50 text-amber-300'
-                      : 'bg-violet-600/12 border-violet-500/45 text-violet-700'
-                    : isDark
-                    ? 'bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white'
-                    : 'bg-white/70 border-stone-200 text-stone-600 hover:text-stone-900'
-                }`}
+                aria-pressed={usePunctuation}
+                className={`inline-flex min-h-10 items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border ${usePunctuation ? 'kc-badge-accent' : 'kc-btn-secondary'}`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Punctuation & Capitals: {usePunctuation ? 'On' : 'Off'}</span>
+                <span>Punctuation &amp; capitals: {usePunctuation ? 'On' : 'Off'}</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => onNavigate('passages')}
-              className="kc-muted hover:text-amber-400 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
+              className="kc-muted hover:text-foreground inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Want 5, 10, or 15 min Passage Tests?</span>
@@ -830,9 +821,9 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
           </section>
 
           {/* Reference Speed Scale */}
-          <section className={`${surfaceCardClass} rounded-2xl p-4 sm:p-5`}>
+          <section className={`${surfaceCardClass} rounded-xl p-4 sm:p-5`}>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="kc-title text-xs font-extrabold uppercase tracking-[0.14em]">
+              <span className="kc-title text-xs font-semibold uppercase tracking-[0.14em]">
                 General Typing Speed Benchmarks
               </span>
               <span className="kc-muted text-xs">
@@ -852,9 +843,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                     key={tier.label}
                     className={`rounded-xl px-3 py-2 border text-center transition-colors ${
                       isActiveTier
-                        ? isDark
-                          ? 'bg-amber-400/15 border-amber-400/50'
-                          : 'bg-violet-600/10 border-violet-500/45'
+                        ? 'bg-[var(--kc-accent-soft)] border-[var(--kc-text-primary)]'
                         : subtleCardClass
                     }`}
                   >
@@ -870,90 +859,86 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
         /* Post-Test Results Screen */
         <section
           aria-label="60-Second Typing Test Results"
-          className={`${surfaceCardClass} rounded-3xl p-6 sm:p-8 flex flex-col gap-6`}
+          className={`${surfaceCardClass} rounded-xl p-6 sm:p-8 flex flex-col gap-6`}
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex flex-col gap-1.5">
               <div
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.15em] w-fit ${
-                  isDark
-                    ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/30'
-                    : 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/30'
-                }`}
+                className="kc-status-success inline-flex items-center gap-2 px-3 py-1 rounded-lg border text-[11px] font-semibold uppercase tracking-[0.12em] w-fit"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>60s Sprint Complete</span>
               </div>
-              <h2 className="kc-title text-2xl sm:text-3xl font-black tracking-tight">
+              <h2 className="kc-title text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
                 {finalResult.tierLabel} — {finalResult.wpm} WPM
               </h2>
               <p className="kc-muted text-sm max-w-2xl">{finalResult.tierHint}</p>
             </div>
 
             {earnedXp > 0 && (
-              <div className="kc-badge-accent border rounded-2xl px-4 py-2.5 flex items-center gap-2">
+              <div className="kc-badge-accent border rounded-xl px-4 py-2.5 flex items-center gap-2">
                 <Award className="w-4 h-4" />
-                <span className="text-sm font-extrabold">+{earnedXp} XP Earned</span>
+                <span className="text-sm font-semibold">+{earnedXp} XP Earned</span>
               </div>
             )}
           </div>
 
           {/* Result Metric Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+            <div className={`${subtleCardClass} rounded-xl p-4`}>
               <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
                 <Zap className="w-3.5 h-3.5" />
                 <span>Net WPM</span>
               </div>
-              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">{finalResult.wpm}</div>
-              <div className="kc-muted text-[11px] mt-0.5">Raw {finalResult.rawWpm} WPM</div>
+              <div className="kc-title text-2xl sm:text-3xl font-semibold mt-1 tabular-nums">{finalResult.wpm}</div>
+              <div className="kc-muted text-[11px] mt-0.5 tabular-nums">Raw {finalResult.rawWpm} WPM</div>
             </div>
 
-            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+            <div className={`${subtleCardClass} rounded-xl p-4`}>
               <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
                 <Gauge className="w-3.5 h-3.5" />
                 <span>CPM</span>
               </div>
-              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">{finalResult.cpm}</div>
+              <div className="kc-title text-2xl sm:text-3xl font-semibold mt-1 tabular-nums">{finalResult.cpm}</div>
               <div className="kc-muted text-[11px] mt-0.5">Chars per minute</div>
             </div>
 
-            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+            <div className={`${subtleCardClass} rounded-xl p-4`}>
               <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
                 <Target className="w-3.5 h-3.5" />
                 <span>Accuracy</span>
               </div>
-              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">
+              <div className="kc-title text-2xl sm:text-3xl font-semibold mt-1 tabular-nums">
                 {finalResult.accuracy}%
               </div>
-              <div className="kc-muted text-[11px] mt-0.5">
+              <div className="kc-muted text-[11px] mt-0.5 tabular-nums">
                 {finalResult.correctChars}/{Math.max(1, finalResult.totalKeystrokes)} keys
               </div>
             </div>
 
-            <div className={`${subtleCardClass} rounded-2xl p-4`}>
+            <div className={`${subtleCardClass} rounded-xl p-4`}>
               <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>Mistakes</span>
               </div>
               <div
-                className={`text-2xl sm:text-3xl font-black mt-1 ${
-                  finalResult.mistakes > 0 ? 'text-rose-500' : 'kc-title'
+                className={`text-2xl sm:text-3xl font-semibold mt-1 tabular-nums ${
+                  finalResult.mistakes > 0 ? 'text-[var(--kc-danger)]' : 'kc-title'
                 }`}
               >
                 {finalResult.mistakes}
               </div>
-              <div className="kc-muted text-[11px] mt-0.5">
+              <div className="kc-muted text-[11px] mt-0.5 tabular-nums">
                 {finalResult.mistypedWords} mistyped words
               </div>
             </div>
 
-            <div className={`${subtleCardClass} rounded-2xl p-4 col-span-2 sm:col-span-1`}>
+            <div className={`${subtleCardClass} rounded-xl p-4 col-span-2 sm:col-span-1`}>
               <div className="flex items-center gap-1.5 kc-muted text-xs font-semibold">
                 <Timer className="w-3.5 h-3.5" />
                 <span>Words Typed</span>
               </div>
-              <div className="kc-title text-2xl sm:text-3xl font-black mt-1">
+              <div className="kc-title text-2xl sm:text-3xl font-semibold mt-1 tabular-nums">
                 {finalResult.correctWords}
               </div>
               <div className="kc-muted text-[11px] mt-0.5">Exact word matches</div>
@@ -962,8 +947,8 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
 
           {/* Troubled Keys if any */}
           {topTroubledEntries.length > 0 && (
-            <div className={`${subtleCardClass} rounded-2xl p-4 flex flex-col gap-2.5`}>
-              <h3 className="kc-title text-xs font-extrabold uppercase tracking-[0.14em]">
+            <div className={`${subtleCardClass} rounded-xl p-4 flex flex-col gap-2.5`}>
+              <h3 className="kc-title text-xs font-semibold uppercase tracking-[0.14em]">
                 Keys That Slowed You Down
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -989,7 +974,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
             <button
               type="button"
               onClick={() => resetTest()}
-              className="kc-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
+              className="kc-btn-primary inline-flex min-h-10 items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Retake 60s Test</span>
@@ -999,7 +984,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
               <button
                 type="button"
                 onClick={onPracticeWeakKeys}
-                className="kc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
+                className="kc-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
               >
                 <Target className="w-4 h-4" />
                 <span>Practice Weak Keys</span>
@@ -1009,7 +994,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('passages')}
-              className="kc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
+              className="kc-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
               <span>Try 5–15 min Passage Test</span>

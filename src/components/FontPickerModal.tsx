@@ -76,17 +76,17 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-[760px] max-h-[88vh] flex flex-col gap-3.5 rounded-3xl border border-border p-4 sm:p-5 overflow-hidden">
+      <DialogContent className="sm:max-w-[760px] max-h-[90dvh] flex flex-col gap-5 rounded-2xl border border-border p-5 sm:p-6 overflow-hidden">
         <DialogHeader className="flex-row items-center gap-3 pb-3 border-b border-border text-left">
           <div className="size-9 rounded-xl bg-accent text-accent-foreground border border-border flex items-center justify-center shrink-0">
             <Type className="size-4" />
           </div>
           <div className="flex flex-col gap-0.5 min-w-0 pr-6">
-            <DialogTitle className="text-sm sm:text-base font-extrabold text-foreground truncate">
-              Font Face
+            <DialogTitle className="text-lg sm:text-xl font-semibold text-foreground truncate">
+              Practice font
             </DialogTitle>
-            <DialogDescription className="text-[11px] font-semibold text-muted-foreground">
-              {FONT_OPTIONS.length - 1} fonts available • Default: Raleway
+            <DialogDescription className="text-sm text-muted-foreground leading-relaxed mt-1">
+              Choose how typing text looks. Menus and navigation keep their standard font.
             </DialogDescription>
           </div>
         </DialogHeader>
@@ -98,15 +98,15 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search fonts (e.g. Space Mono, OpenDyslexic, Comfortaa)..."
+            placeholder="Search fonts, such as Space Mono or OpenDyslexic"
             aria-label="Search fonts"
-            className="pl-9 h-9 text-xs font-medium"
+            className="pl-9 h-11 text-sm"
           />
         </div>
 
         {/* Live Font Preview Strip */}
-        <div className="px-3.5 py-2.5 rounded-xl border border-border bg-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-          <Badge variant="outline" className="w-fit text-[10px] font-bold uppercase tracking-wider">
+        <div className="px-4 py-4 rounded-xl border border-border bg-muted/40 flex flex-col justify-between gap-3">
+          <Badge variant="outline" className="w-fit text-xs font-medium">
             Preview: {previewMeta.label}
           </Badge>
           <span
@@ -114,7 +114,7 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
               fontFamily: previewMeta.cssFamily,
               fontSynthesisWeight: previewMeta.hasBold ? 'auto' : 'none'
             }}
-            className="text-sm sm:text-base text-foreground truncate"
+            className="text-lg sm:text-xl text-foreground leading-relaxed break-words"
           >
             Aa Bb Jj Ff 0123 !@# — Type smoothly
           </span>
@@ -130,7 +130,7 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
         >
           <TabsList className="w-full group-data-horizontal/tabs:h-auto flex-wrap justify-start gap-1 bg-muted/70 p-1">
             {FONT_PICKER_CATEGORIES.map((cat) => (
-              <TabsTrigger key={cat} value={cat} className="text-[11px] font-bold px-2.5 py-1 flex-initial">
+              <TabsTrigger key={cat} value={cat} className="text-sm font-medium px-3 py-2 min-h-10 flex-initial">
                 {cat}
               </TabsTrigger>
             ))}
@@ -139,14 +139,14 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
           {FONT_PICKER_CATEGORIES.map((cat) => (
             <TabsContent key={cat} value={cat} className="mt-0 flex-1 min-h-0">
               {activeCategory === cat && (
-                <ScrollArea className="h-[250px] sm:h-[300px] pr-2">
+                <ScrollArea className="h-[min(250px,32dvh)] sm:h-[300px] pr-2">
                   <div
-                    role="listbox"
+                    role="group"
                     aria-label="Available fonts"
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pb-1"
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2 pb-1"
                   >
                     {filteredFonts.length === 0 ? (
-                      <div className="col-span-full py-10 text-center text-xs font-semibold text-muted-foreground">
+                      <div className="col-span-full py-10 text-center text-sm font-medium text-muted-foreground">
                         No matching fonts for &ldquo;{searchQuery}&rdquo;.
                       </div>
                     ) : (
@@ -158,8 +158,7 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
                             key={opt.id}
                             type="button"
                             variant="outline"
-                            role="option"
-                            aria-selected={isSelected}
+                            aria-pressed={isSelected}
                             onMouseEnter={() => setHoveredFont(opt.id)}
                             onFocus={() => setHoveredFont(opt.id)}
                             onMouseLeave={() => setHoveredFont(null)}
@@ -168,7 +167,7 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
                               onClose();
                             }}
                             className={cn(
-                              'h-auto w-full justify-between gap-2 px-3 py-2.5 rounded-xl text-left font-normal',
+                              'min-h-16 h-auto w-full justify-between gap-2 px-4 py-3 rounded-xl text-left font-normal',
                               isSelected &&
                                 'border-primary bg-accent text-accent-foreground ring-1 ring-primary'
                             )}
@@ -183,7 +182,7 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
                               >
                                 {opt.label}
                               </span>
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mt-0.5 flex items-center gap-1.5">
+                              <span className="text-xs font-normal text-muted-foreground mt-1 flex items-center gap-1.5">
                                 <span>{opt.category}</span>
                                 {isDefaultFont && (
                                   <span className="px-1.5 py-0 rounded bg-primary/15 text-primary text-[9px] font-extrabold tracking-wide">

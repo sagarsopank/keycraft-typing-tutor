@@ -51,8 +51,6 @@ interface FallingGameStageProps {
   errorFlashIndex: number | null;
   scale: number;
   highContrast: boolean;
-  
-  isClay: boolean;
   fontFamilyStyle: React.CSSProperties;
   onGroundMiss: (expectedChar: string, targetGlobalIdx: number) => void;
   onGameOver: () => void;
@@ -68,7 +66,7 @@ const WAITING_LANE_HEIGHT = 24;
 const QUEUED_TILE_WIDTH = 34;
 const QUEUED_TILE_HEIGHT = 22;
 
-const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStates, cursorIndex, lessonId, levelNumber, isPlaying, isPaused, isScreenComplete, errorFlashIndex, scale, highContrast, isClay, fontFamilyStyle, onGroundMiss, onGameOver, onRetryGame, onHudUpdate }) => {
+const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStates, cursorIndex, lessonId, levelNumber, isPlaying, isPaused, isScreenComplete, errorFlashIndex, scale, highContrast, fontFamilyStyle, onGroundMiss, onGameOver, onRetryGame, onHudUpdate }) => {
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [bestCombo, setBestCombo] = useState(0);
@@ -294,9 +292,7 @@ const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStat
             className={`kc-game-lane absolute left-0 right-0 rounded-xl transition-colors ${
               highContrast
                 ? 'bg-slate-200 border border-slate-400'
-                : (isClay
-                ? 'bg-white/60 border-2 border-white/75'
-                : 'bg-[#f1f4f8] border border-slate-200/70')
+                : ('bg-[#f1f4f8] border border-slate-200/70')
             }`}
           />
         ))}
@@ -307,14 +303,10 @@ const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStat
           style={{ top: CATCH_LANE_Y, height: CATCH_LANE_HEIGHT }}
           className={`kc-game-catch-lane absolute left-0 right-0 rounded-xl border transition-colors duration-150 ${
             isDangerOrError
-              ? (isClay && !highContrast
-                ? 'bg-[#FFD1DC] border-[3px] border-white/80'
-                : 'bg-red-100/90 border-red-300')
+              ? ('bg-red-100/90 border-red-300')
               : highContrast
               ? 'bg-sky-100 border-2 border-slate-900'
-              : (isClay
-              ? 'bg-[#ADD8E6]/90 border-[3px] border-white/80 shadow-[inset_2px_2px_4px_rgba(0,0,0,0.06)]'
-              : 'bg-[#cde6fa] border-[#b4daf8]')
+              : ('bg-[#cde6fa] border-[#b4daf8]')
           }`}
         >
           {/* Crisp bottom Ground Line threshold inside Lane 4 */}
@@ -323,9 +315,7 @@ const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStat
             className={`kc-game-ground absolute bottom-0 left-0 right-0 h-[3px] rounded-b-xl transition-colors ${
               isDangerOrError
                 ? 'bg-rose-500'
-                : (isClay && !highContrast
-                ? 'bg-[#EC4899]/55'
-                : 'bg-[#087bee]/40')
+                : ('bg-[#087bee]/40')
             }`}
           />
         </div>
@@ -344,9 +334,7 @@ const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStat
               className={`kc-game-queued-tile pointer-events-none absolute top-0 left-0 rounded-lg border flex items-center justify-center leading-none select-none z-10 ${
                 highContrast
                   ? 'bg-white border-slate-900 text-slate-950'
-                  : (isClay
-                  ? 'bg-[#FFFDFD] border-2 border-white/85 text-[#374151] shadow-xs'
-                  : 'bg-white border-slate-300/90 text-[#1e293b] shadow-2xs')
+                  : ('bg-white border-slate-300/90 text-[#1e293b] shadow-2xs')
               }`}
             >
               <span className="text-[14px] font-semibold flex items-center justify-center">
@@ -365,13 +353,7 @@ const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStat
               width: FALLING_TILE_WIDTH,
               height: Math.round(138)
             }}
-            className={`kc-game-beam pointer-events-none absolute z-0 rounded-t-lg ${
-              isDangerOrError
-                ? 'bg-gradient-to-b from-rose-400/35 to-transparent'
-                : (isClay && !highContrast
-                ? 'bg-gradient-to-b from-[#EC4899]/32 via-[#FDBCB4]/16 to-transparent'
-                : 'bg-gradient-to-b from-[#1c92e6]/34 via-[#38bdf8]/16 to-transparent')
-            }`}
+            className="kc-game-beam pointer-events-none absolute z-0 rounded-t-lg"
           />
         )}
 
@@ -386,15 +368,7 @@ const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStat
               height: FALLING_TILE_HEIGHT,
               transform: `translate3d(${activeLeftX}px, ${FALLING_START_Y}px, 0)`
             }}
-            className={`kc-game-active-tile pointer-events-none absolute top-0 left-0 rounded-xl border flex flex-col items-center justify-center leading-none select-none z-20 ${
-              isDangerOrError
-                ? (isClay && !highContrast
-                  ? 'bg-[#FDA4AF] border-[3px] border-white/85 text-[#881337] shadow-md'
-                  : 'bg-red-500 border-red-600 text-white shadow-md')
-                : (isClay && !highContrast
-                ? 'bg-[#FDBCB4] border-[3px] border-white/90 text-[#1F2937] shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.08),5px_5px_12px_rgba(0,0,0,0.16)]'
-                : 'bg-[#1c92e6] border-[#0c7bd1] text-white shadow-[0_4px_14px_rgba(28,146,230,0.35)]')
-            }`}
+            className="kc-game-active-tile pointer-events-none absolute top-0 left-0 rounded-xl border flex flex-col items-center justify-center leading-none select-none z-20"
           >
             <span className="text-[18px] font-bold leading-none flex items-center justify-center">
               {renderTileGlyph(activeCharObj.char)}
@@ -409,16 +383,16 @@ const FallingGameStage: React.FC<FallingGameStageProps> = ({ flatChars, charStat
 
         {/* Inline Game-Over Retry Card */}
         {isGameOver && (
-          <div className="kc-game-over absolute inset-0 z-30 rounded-2xl flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-sm text-white px-4 text-center animate-fadeIn">
-            <div className="text-sm font-extrabold mb-1">Shields Down!</div>
-            <p className="text-xs text-slate-200 mb-3">
-              Score: <strong className="kc-game-result-score text-[#00F0FF]">{score}</strong> • Caught{' '}
+          <div className="kc-game-over absolute inset-0 z-30 rounded-xl border flex flex-col items-center justify-center px-4 text-center animate-fadeIn">
+            <div className="text-sm font-bold mb-1">Shields Down!</div>
+            <p className="text-xs mb-3">
+              Score: <strong className="kc-game-result-score">{score}</strong> • Caught{' '}
               <strong>{caughtCount}</strong> • Best Combo <strong>{bestCombo}x</strong>
             </p>
             <button
               type="button"
               onClick={onRetryGame}
-              className="kc-game-retry inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#00F0FF] to-[#087BFF] text-slate-950 text-xs font-extrabold shadow-md hover:brightness-110 transition"
+              className="kc-game-retry inline-flex min-h-10 items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Play Again</span>

@@ -69,44 +69,36 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
         <span>Back to Practice</span>
       </button>
 
-      <div className="rounded-[28px] glass-card border p-6 sm:p-8">
-        <div className="w-12 h-12 rounded-2xl kc-badge-accent border flex items-center justify-center mb-4">
+      <div className="rounded-xl glass-card border p-6 sm:p-8">
+        <div className="w-12 h-12 rounded-xl kc-badge-accent border flex items-center justify-center mb-4">
           <KeyRound className="w-6 h-6" />
         </div>
 
-        <h1 className="text-xl font-extrabold kc-title tracking-tight mb-1">Set a New Password</h1>
+        <h1 className="text-xl font-bold kc-title tracking-tight mb-1">Set a New Password</h1>
         <p className="text-xs kc-muted mb-6">
           Choose a strong password for your KeyCraft account (at least 8 characters with letters and
           numbers).
         </p>
 
         {isComplete ? (
-          <div
-            className={`kc-status-success p-4 rounded-2xl border space-y-3 ${
-              'bg-emerald-50 border-emerald-200 text-emerald-800'
-            }`}
-          >
-            <div className="flex items-center gap-2 font-bold text-sm">
-              <CheckCircle2 className={`w-5 h-5 ${'text-emerald-600'}`} />
+          <div className="kc-status-success p-4 rounded-xl border space-y-3">
+            <div className="flex items-center gap-2 font-semibold text-sm">
+              <CheckCircle2 className="w-5 h-5" />
               <span>Password Updated Successfully</span>
             </div>
-            <p className={`text-xs ${'text-emerald-700'}`}>
+            <p className="text-xs opacity-90">
               Your password has been changed and your session is active.
             </p>
             <button
               type="button"
               onClick={onSuccessComplete}
-              className="w-full py-2.5 rounded-xl kc-btn-primary text-xs font-bold shadow-md transition"
+              className="w-full min-h-10 py-2 rounded-lg kc-btn-primary text-xs font-semibold transition"
             >
               Continue to Practice
             </button>
           </div>
         ) : !isAuthenticated ? (
-          <div
-            className={`kc-status-warning p-4 rounded-2xl border space-y-3 ${
-              'bg-amber-50 border-amber-200 text-amber-900'
-            }`}
-          >
+          <div className="kc-status-warning p-4 rounded-xl border space-y-3">
             <p className="text-xs leading-relaxed">
               Your recovery session is missing or has expired. Request a new password reset link via
               Sign In &rarr; Forgot Password.
@@ -114,7 +106,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="px-4 py-2 rounded-xl kc-btn-primary text-xs font-bold transition"
+              className="min-h-10 px-4 py-2 rounded-lg kc-btn-primary text-xs font-semibold transition"
             >
               Open Sign In Dialog
             </button>
@@ -124,9 +116,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             {errorMsg && (
               <div
                 role="alert"
-                className={`kc-status-danger p-3 rounded-xl border text-xs flex items-start gap-2 ${
-                  'bg-rose-50 border-rose-200 text-rose-700'
-                }`}
+                className="kc-status-danger p-3 rounded-lg border text-xs flex items-start gap-2"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
@@ -134,11 +124,11 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             )}
 
             <div>
-              <label htmlFor="reset-new-pwd" className="block text-xs font-bold kc-title mb-1">
+              <label htmlFor="reset-new-pwd" className="block text-xs font-semibold kc-title mb-1">
                 New Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 kc-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="reset-new-pwd"
                   type={showNew ? 'text' : 'password'}
@@ -147,13 +137,13 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 8 chars (letter + number)"
-                  className="w-full pl-9 pr-10 py-2.5 rounded-xl border kc-input text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
+                  className="w-full min-h-10 pl-9 pr-10 py-2 rounded-lg border kc-input text-sm font-medium focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew((v) => !v)}
                   aria-label={showNew ? 'Hide new password' : 'Show new password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-[#6D28D9]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 kc-muted hover:text-foreground"
                 >
                   {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -161,11 +151,11 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             </div>
 
             <div>
-              <label htmlFor="reset-confirm-pwd" className="block text-xs font-bold kc-title mb-1">
+              <label htmlFor="reset-confirm-pwd" className="block text-xs font-semibold kc-title mb-1">
                 Confirm New Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 kc-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="reset-confirm-pwd"
                   type={showConfirm ? 'text' : 'password'}
@@ -174,13 +164,13 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your new password"
-                  className="w-full pl-9 pr-10 py-2.5 rounded-xl border kc-input text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#00B8FF]"
+                  className="w-full min-h-10 pl-9 pr-10 py-2 rounded-lg border kc-input text-sm font-medium focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm((v) => !v)}
                   aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-[#6D28D9]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 kc-muted hover:text-foreground"
                 >
                   {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -190,7 +180,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 rounded-xl kc-btn-primary text-xs font-bold shadow-md disabled:opacity-60 transition flex items-center justify-center gap-2"
+              className="w-full min-h-10 py-2 rounded-lg kc-btn-primary text-xs font-semibold disabled:opacity-60 transition flex items-center justify-center gap-2"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>{isSubmitting ? 'Updating Password...' : 'Update Password'}</span>

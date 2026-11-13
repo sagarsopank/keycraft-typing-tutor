@@ -13,7 +13,7 @@ export const LANDING_FAQ: ReadonlyArray<readonly [string, string]> = [
   ['Do I need to create an account?', 'No account is needed to start typing. Create an optional free account when you want to sync your practice history and preferences across devices.'],
   ['Where is my progress saved?', 'Guest practice is saved in this browser. Clearing browser storage removes that local history. With an account, your completed sessions can also sync to the cloud.'],
   ['What will I learn?', 'Start with J, F, and Space, then build your reach across the letter keys and selected punctuation. The curriculum includes 11 lessons and 110 levels, with learn, review, practice, play, and section-review steps.'],
-  ['Can I make practice more comfortable?', 'Yes. Choose Obsidian Gold, Soft Clay, or Porcelain Violet. You can also change your keyboard finish and sound profile, adjust the type size, or use high contrast and dyslexia-friendly typography in Settings.']
+  ['Can I make practice more comfortable?', 'Yes. Switch between light and dark mode anytime from the top bar, change your keyboard finish and sound profile, choose a practice font and size, or enable high contrast and dyslexia-friendly typography in Settings.']
 ];
 
 /** This preview never calls the real practice engine or persistence services. */

@@ -149,15 +149,9 @@ export const AdminVisitors: React.FC<AdminVisitorsProps> = ({
                           <span className="capitalize kc-text">{item.pagePath}</span>
                           <span className="kc-accent-text font-bold">{item.views} views</span>
                         </div>
-                        <div
-                          className={`w-full h-2.5 rounded-full overflow-hidden ${
-                            'kc-fill-secondary bg-slate-100'
-                          }`}
-                        >
+                        <div className="w-full h-2.5 rounded-full overflow-hidden kc-fill-secondary">
                           <div
-                            className={`h-full rounded-full ${
-                              'kc-action-accent bg-gradient-to-r from-[#168bff] to-[#087bee]'
-                            }`}
+                            className="h-full rounded-full kc-action-accent"
                             style={{ width: `${Math.max(4, pct)}%` }}
                           />
                         </div>

@@ -87,7 +87,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
         <span>Back to Practice</span>
       </a>
 
-      <div className="p-6 sm:p-10 rounded-[32px] glass-card border">
+      <div className="p-6 sm:p-10 rounded-xl glass-card border">
         <div className="flex items-center gap-2 text-xs font-bold kc-accent-text mb-2">
           <Mail className="w-4 h-4" />
           <span>Support &amp; Feedback</span>
