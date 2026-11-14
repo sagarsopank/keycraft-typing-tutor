@@ -28,6 +28,7 @@ import {
   DialogTitle
 } from '@/src/components/ui/dialog';
 import { Button } from '@/src/components/ui/button';
+import { returnFocusToActiveTyping } from '../../hooks/useActivityFocus';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
 import { Badge } from '@/src/components/ui/badge';
@@ -201,7 +202,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="kc-auth-dialog sm:max-w-md rounded-3xl border border-border p-0 gap-0 overflow-hidden select-text">
+      <DialogContent
+        className="kc-auth-dialog sm:max-w-md rounded-3xl border border-border p-0 gap-0 overflow-hidden select-text"
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          returnFocusToActiveTyping();
+        }}
+      >
         <DialogHeader className="px-6 pt-5 pb-4 bg-muted/50 border-b border-border gap-1.5 text-left">
           <Badge variant="secondary" className="w-fit gap-1.5">
             <Cloud className="size-3 kc-accent-text" />

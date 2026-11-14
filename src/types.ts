@@ -107,6 +107,7 @@ export interface AppSettings {
 }
 
 export type NavTab =
+  | 'student'
   | 'home'
   | 'practice'
   | 'lessons'

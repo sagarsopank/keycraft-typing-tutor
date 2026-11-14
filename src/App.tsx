@@ -1,4 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense, type SetStateAction } from 'react';
+import { useActivityFocus, returnFocusToActiveTyping } from './hooks/useActivityFocus';
+import { useMemo, useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense, type SetStateAction } from 'react';
 import { AppSettings, NavTab, PracticeSession } from './types';
 import { soundEngine } from './utils/soundEngine';
 import { CheckCircle2, Cloud, X } from 'lucide-react';
@@ -15,6 +16,9 @@ import { applyDocumentPage } from './utils/themeStorage';
 import { LandingPage } from './pages/LandingPage';
 import { applyPageSeo, getPathForTab, resolveTabFromLocation } from './utils/seo';
 import { initGA4, trackGA4PageView } from './services/ga4Service';
+import { StudentHome } from './pages/StudentHome';
+import { summarizeLessons, type LessonSummary } from './utils/lessonProgress';
+import { Dialog, DialogContent, DialogTitle } from './components/ui/dialog';
 import { Header } from './components/Header';
 import { PracticeToolbar } from './components/PracticeToolbar';
 import { TypingDisplay } from './components/TypingDisplay';
@@ -80,6 +84,9 @@ export default function App() {
   };
 
   const [activeTab, setActiveTabState] = useState<NavTab>(getInitialTab);
+  const isActivity = activeTab === 'practice' || activeTab === 'passages' || activeTab === 'typing-test';
+  const [activitySettingsOpen, setActivitySettingsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const isHome = activeTab === 'home';
   useLayoutEffect(() => { applyDocumentPage(activeTab); }, [activeTab]);
   
@@ -90,14 +97,16 @@ export default function App() {
   const [isToolbarMenuOpen, setIsToolbarMenuOpen] = useState<boolean>(false);
   const [analyticsSyncNonce, setAnalyticsSyncNonce] = useState<number>(0);
 
-  const setActiveTab = useCallback((tab: NavTab) => {
+  const setActiveTab = useCallback((tab: NavTab, replace = false) => {
+    setActivitySettingsOpen(false);
     applyDocumentPage(tab);
     setActiveTabState(tab);
     try {
       const targetPath = getPathForTab(tab);
       const currentFull = `${window.location.pathname}${window.location.hash}`;
       if (tab !== 'not-found' && currentFull !== targetPath) {
-        window.history.pushState({ tab }, '', targetPath);
+        if (replace) window.history.replaceState({ tab }, '', targetPath);
+        else window.history.pushState({ tab }, '', targetPath);
       }
       if (window.scrollY > 24) {
         window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -115,6 +124,7 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
+      setActivitySettingsOpen(false);
       try {
         setActiveTabState(
           resolveTabFromLocation(
@@ -131,6 +141,10 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    if (isHome && auth.isAuthenticated && !auth.isLoading && !auth.isRecoveryMode) setActiveTab('student', true);
+  }, [isHome, auth.isAuthenticated, auth.isLoading, auth.isRecoveryMode, setActiveTab]);
 
   useEffect(() => {
     initGA4();
@@ -203,6 +217,9 @@ export default function App() {
     void cloudSync.persistSettingsChange(next);
   }, [cloudSync.persistSettingsChange]);
 
+  const activityBlocked = authModalOpen || accountOpen || activitySettingsOpen;
+  useActivityFocus(activeTab, activityBlocked || isToolbarMenuOpen);
+
   const engine = useTypingEngine({
     activeTab,
     setActiveTab,
@@ -211,7 +228,7 @@ export default function App() {
     practiceHistory,
     xp,
     setXp,
-    authModalOpen,
+    authModalOpen: activityBlocked,
     isToolbarMenuOpen,
     isThemeMenuOpen,
     persistCompletedSession: cloudSync.persistCompletedSession
@@ -223,11 +240,35 @@ export default function App() {
     soundEngine.setVolume(DEFAULT_SETTINGS.soundVolume);
   }, [handleUpdateSettings]);
 
+  const summaries = useMemo(() => summarizeLessons(engine.lessonsList, practiceHistory, engine.completedLevels),
+    [engine.lessonsList, practiceHistory, engine.completedLevels]);
+  const activeIndex = engine.isPlaying && !engine.isScreenComplete && !engine.isGameOver ? engine.currentLessonIdx : null;
+  function chooseLevel(index: number, level: number) {
+    engine.loadLevel(index, level);
+    setActiveTab('practice');
+  }
+  function openLesson(item: LessonSummary) {
+    if (item.index === activeIndex) setActiveTab('practice');
+    else chooseLevel(item.index, item.next);
+  }
   const handleClearHistory = useCallback(() => {
     cloudSync.handleClearHistory();
     engine.resetProgressCaches();
   }, [cloudSync.handleClearHistory, engine.resetProgressCaches]);
 
+  const settingsView = <SettingsPage
+                key={analyticsSyncNonce}
+                embedded={isActivity}
+                settings={settings}
+                onUpdateSettings={handleUpdateSettings}
+                onResetSettings={handleResetSettings}
+                onNavigateToPractice={() => isActivity ? setActivitySettingsOpen(false) : setActiveTab('practice')}
+                onAnalyticsPreferenceChange={() => {
+                  if (auth.user) {
+                    cloudSync.persistSettingsChange({ ...settings }, true);
+                  }
+                }}
+              />;
   return (
     <div
       className={`kc-app min-h-screen w-full flex flex-col items-center overflow-x-hidden font-sans relative ${
@@ -244,6 +285,8 @@ export default function App() {
       />}
       {!isHome && <div className="w-full relative z-20">
         <Header
+          onActivitySettings={() => setActivitySettingsOpen(true)}
+          onAccountOpenChange={setAccountOpen}
           activeTab={activeTab}
           onTabChange={setActiveTab}
           stats={engine.stats}
@@ -298,6 +341,13 @@ export default function App() {
         </div>
       )}
 
+      {isActivity && <div className="kc-session-nav">
+        <a href={activeTab === 'practice' ? '/lessons' : '/student'} onClick={event => {
+          if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault(); setActiveTab(activeTab === 'practice' ? 'lessons' : 'student');
+        }}>← {activeTab === 'practice' ? 'Back to lessons' : 'Student Home'}</a>
+        {activeTab === 'practice' && settings.showLiveHud && <span>{engine.stats.wpm} WPM · {engine.stats.accuracy}% accuracy</span>}
+      </div>}
       {/* Primary Practice Workspace */}
       {activeTab === 'practice' && (
         <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-3 sm:px-4 pt-1 pb-2 relative z-10 animate-fadeIn">
@@ -339,7 +389,7 @@ export default function App() {
               fontFamily={settings.fontFamily}
               highContrast={settings.highContrast}
               dyslexicFont={settings.dyslexicFont}
-              isFocused={!authModalOpen && engine.isFocused}
+              isFocused={!activityBlocked && engine.isFocused}
               isPaused={engine.isPaused}
               isGameOver={engine.isGameOver}
               onFocusClick={engine.resumeTyping}
@@ -356,7 +406,7 @@ export default function App() {
               highlightBumps={engine.currentLevel.step === 'learn'}
               settings={settings}
               onKeyClick={engine.handleCharacterInput}
-              onOpenSettings={() => setActiveTab('settings')}
+              onOpenSettings={() => setActivitySettingsOpen(true)}
             />
           </div>
         </main>
@@ -377,7 +427,7 @@ export default function App() {
             {activeTab === 'passages' && (
               <PassagePracticePage
                 settings={settings}
-                interactionBlocked={authModalOpen || isThemeMenuOpen}
+                interactionBlocked={activityBlocked || isThemeMenuOpen}
                 setXp={setXp}
                 onReportTroubledKeys={engine.recordExternalTroubledKeys}
                 onCompleteSession={cloudSync.persistCompletedSession}
@@ -385,7 +435,7 @@ export default function App() {
                   engine.handlePracticeWeakKeys();
                   setActiveTab('practice');
                 }}
-                onNavigate={setActiveTab}
+                onNavigate={tab => tab === 'settings' ? setActivitySettingsOpen(true) : setActiveTab(tab)}
                 onMenuOpenChange={setIsToolbarMenuOpen}
               />
             )}
@@ -393,7 +443,7 @@ export default function App() {
             {activeTab === 'typing-test' && (
               <TypingSpeedTestPage
                 settings={settings}
-                interactionBlocked={authModalOpen || isThemeMenuOpen}
+                interactionBlocked={activityBlocked || isThemeMenuOpen}
                 setXp={setXp}
                 onReportTroubledKeys={engine.recordExternalTroubledKeys}
                 onCompleteSession={cloudSync.persistCompletedSession}
@@ -405,26 +455,12 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'lessons' && (
-              <LessonsPage
-                lessons={engine.lessonsList}
-                currentLessonIdx={engine.currentLessonIdx}
-                currentLevelIdx={engine.currentLevelIdx}
-                troubledKeys={engine.troubledKeys}
-                practiceHistory={practiceHistory}
-                completedLevels={engine.completedLevels}
-                onSelectScreen={(lessonIdx, levelIdx = 0) => {
-                  engine.loadLevel(lessonIdx, levelIdx);
-                  setActiveTab('practice');
-                }}
-                onSelectWeakKeysDrill={() => {
-                  engine.handlePracticeWeakKeys();
-                  setActiveTab('practice');
-                }}
-                onNavigateToPractice={() => setActiveTab('practice')}
-              />
-            )}
-
+            {activeTab === 'student' && <StudentHome summaries={summaries} activeIndex={activeIndex}
+              activeLevel={engine.currentLevelIdx} onOpen={openLesson} onNavigate={setActiveTab}/>}
+            {activeTab === 'lessons' && <LessonsPage summaries={summaries} activeIndex={activeIndex}
+              onOpen={openLesson} onChoose={chooseLevel} onWeakKeys={Object.keys(engine.troubledKeys).length ? () => {
+                engine.handlePracticeWeakKeys(); setActiveTab('practice');
+              } : undefined}/>}
             {activeTab === 'stats' && (
               <StatsPage
                 stats={engine.stats}
@@ -438,20 +474,7 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'settings' && (
-              <SettingsPage
-                key={analyticsSyncNonce}
-                settings={settings}
-                onUpdateSettings={handleUpdateSettings}
-                onResetSettings={handleResetSettings}
-                onNavigateToPractice={() => setActiveTab('practice')}
-                onAnalyticsPreferenceChange={() => {
-                  if (auth.user) {
-                    cloudSync.persistSettingsChange({ ...settings }, true);
-                  }
-                }}
-              />
-            )}
+            {activeTab === 'settings' && settingsView}
 
             {activeTab === 'admin' && (
               <AdminPage
@@ -522,13 +545,26 @@ export default function App() {
         </nav>
       </footer>}
 
+      {isActivity && <Dialog open={activitySettingsOpen} onOpenChange={setActivitySettingsOpen}>
+        <DialogContent
+          className="kc-session-settings"
+          aria-describedby={undefined}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            returnFocusToActiveTyping();
+          }}
+        >
+          <DialogTitle className="sr-only">Activity settings</DialogTitle>
+          <Suspense fallback={<p>Loading settings…</p>}>{settingsView}</Suspense>
+        </DialogContent>
+      </Dialog>}
       {/* Auth Modal */}
       <AuthModal
         isOpen={authModalOpen}
         initialMode={authModalMode}
         isConfigured={auth.isConfigured}
         onClose={() => setAuthModalOpen(false)}
-        onAuthSuccess={() => { if (isHome) setActiveTab('practice'); }}
+
       />
 
       {/* Completion Celebration Modal */}

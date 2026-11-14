@@ -15,7 +15,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 py-6 pb-20 animate-fadeIn select-text">
+    <div className="w-full max-w-[840px] mx-auto px-4 sm:px-6 py-6 pb-20 animate-fadeIn select-text">
       <a
         href={getPathForTab('practice')}
         onClick={(e) => go(e, 'practice')}
@@ -25,7 +25,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <span>Back to Practice</span>
       </a>
 
-      <article className="p-6 sm:p-10 rounded-xl glass-card border space-y-6">
+      <article className="p-6 sm:p-10 rounded-2xl glass-card border space-y-6">
         <div>
           <span className="inline-block px-3 py-1 rounded-lg kc-badge-accent border text-xs font-semibold mb-3">
             About KeyCraft

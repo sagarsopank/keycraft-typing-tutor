@@ -15,7 +15,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
   };
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 py-6 pb-20 animate-fadeIn select-text">
+    <div className="w-full max-w-[840px] mx-auto px-4 sm:px-6 py-6 pb-20 animate-fadeIn select-text">
       <a
         href={getPathForTab('practice')}
         onClick={(e) => go(e, 'practice')}
@@ -25,7 +25,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
         <span>Back to Practice</span>
       </a>
 
-      <article className="p-6 sm:p-10 rounded-xl glass-card border space-y-5">
+      <article className="p-6 sm:p-10 rounded-2xl glass-card border space-y-5">
         <div className="flex items-center gap-2 text-xs font-bold kc-accent-text">
           <Shield className="w-4 h-4" />
           <span>Privacy &amp; Data Protection</span>

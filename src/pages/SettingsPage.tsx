@@ -63,6 +63,7 @@ interface SettingsPageProps {
   onUpdateSettings: (updater: (prev: AppSettings) => AppSettings) => void;
   onResetSettings: () => void;
   onNavigateToPractice: () => void;
+  embedded?: boolean;
   onAnalyticsPreferenceChange?: () => void;
 }
 
@@ -140,7 +141,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   settings,
   onUpdateSettings,
   onResetSettings,
-  onNavigateToPractice,
+  onNavigateToPractice, embedded = false,
   onAnalyticsPreferenceChange
 }) => {
   const { isDark, setMode } = useTheme();
@@ -658,9 +659,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       )}
 
       <header className="mb-5">
-        <Button type="button" variant="ghost" onClick={onNavigateToPractice} aria-label="Back to practice" className="-ml-2 mb-6 px-2 gap-2 text-sm text-muted-foreground">
+        {!embedded && <Button type="button" variant="ghost" onClick={onNavigateToPractice} aria-label="Back to practice" className="-ml-2 mb-6 px-2 gap-2 text-sm text-muted-foreground">
           <ArrowLeft className="size-4" />Back to practice
-        </Button>
+        </Button>}
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="text-sm font-medium uppercase tracking-[0.14em] text-muted-foreground mb-2">Your workspace</p>
@@ -679,19 +680,19 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       >
         <TabsList variant="line" aria-label="Settings categories" className="w-full group-data-horizontal/tabs:h-auto flex-wrap justify-start gap-x-5 gap-y-2 px-0 py-2 border-b border-border rounded-none">
           <TabsTrigger value="all" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
-            All settings
+            All
+          </TabsTrigger>
+          <TabsTrigger value="behavior" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
+            Practice
           </TabsTrigger>
           <TabsTrigger value="guides" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
-            Guides
+            Hands
           </TabsTrigger>
           <TabsTrigger value="sound" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
             Sound
           </TabsTrigger>
           <TabsTrigger value="appearance" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
             Appearance
-          </TabsTrigger>
-          <TabsTrigger value="behavior" className="text-sm font-medium px-1 py-2 min-h-10 flex-initial">
-            Practice & accessibility
           </TabsTrigger>
         </TabsList>
 

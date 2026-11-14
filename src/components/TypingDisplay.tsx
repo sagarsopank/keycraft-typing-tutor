@@ -142,10 +142,12 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
   return (
     <div
       onClick={onFocusClick}
+      onFocus={onFocusClick}
       role="region"
       aria-label="Typing Practice Area"
       data-high-contrast={highContrast ? 'true' : undefined}
       data-paused={!isFocused || isPaused ? 'true' : undefined}
+      data-activity-input
       tabIndex={0}
       className={`kc-typing-display relative w-full max-w-[820px] rounded-xl transition-all duration-150 ${
         displayStyle === 'falling-game' ? 'z-10 pt-2.5 pb-2.5' : 'pt-3 pb-3.5'
@@ -287,22 +289,22 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
             const isEnter = tile.char === '\n';
 
             let tileStyle =
-              ('bg-white border-slate-200/90 text-[#1e293b] shadow-[0_2px_6px_rgba(15,23,42,0.04)]');
+              'bg-card border-border text-foreground shadow-sm';
 
             if (isCurrent) {
               if (isErrorFlash) {
                 tileStyle =
-                  ('bg-red-500 border-red-600 text-white shadow-[0_6px_16px_rgba(239,68,68,0.35)] scale-[1.03]');
+                  'bg-[var(--kc-danger)] border-[var(--kc-danger)] text-white shadow-md scale-[1.03] outline outline-2 outline-[var(--kc-danger)]';
               } else {
                 tileStyle =
-                  ('bg-[#1c92e6] border-[#0c7bd1] text-white shadow-[0_6px_18px_rgba(28,146,230,0.35)] scale-[1.03]');
+                  'bg-[var(--kc-accent-primary)] border-[var(--kc-accent-primary)] text-[var(--kc-on-accent)] shadow-md scale-[1.03] outline outline-2 outline-[var(--kc-on-accent)]';
               }
             } else if (status === 'correct' || status === 'corrected') {
               tileStyle =
-                ('bg-emerald-50 border-emerald-200 text-emerald-700');
+                'bg-[var(--kc-success-soft)] border-[var(--kc-success)] text-[var(--kc-success)]';
             } else if (status === 'wrong' || status === 'error') {
               tileStyle =
-                ('bg-red-100 border-red-300 text-red-700');
+                'bg-[var(--kc-danger-soft)] border-[var(--kc-danger)] text-[var(--kc-danger)] underline';
             }
 
             return (
@@ -318,8 +320,8 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                     aria-hidden="true"
                     className={`kc-practice-tile-arrow absolute -top-[8px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[7px] border-l-transparent border-r-transparent ${
                       isErrorFlash
-                        ? 'border-t-rose-500'
-                        : ('border-t-[#5b6470]')
+                        ? 'border-t-[var(--kc-danger)]'
+                        : 'border-t-[var(--kc-accent-primary)]'
                     }`}
                   />
                 )}

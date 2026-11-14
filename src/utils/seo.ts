@@ -35,6 +35,7 @@ export interface PageSeoMeta {
 }
 
 export const TAB_TO_PATH: Record<NavTab, string> = {
+  student: '/student',
   home: '/',
   practice: '/practice',
   lessons: '/lessons',
@@ -55,6 +56,7 @@ const PATH_TO_TAB: Record<string, NavTab> = {
   '': 'home',
   '/': 'home',
   '/index.html': 'home',
+  '/student': 'student',
   '/practice': 'practice',
   '/lessons': 'lessons',
   '/passages': 'passages',
@@ -70,6 +72,7 @@ const PATH_TO_TAB: Record<string, NavTab> = {
 };
 
 const HASH_TO_TAB: Record<string, NavTab> = {
+  student: 'student',
   home: 'home',
   practice: 'practice',
   lessons: 'lessons',
@@ -86,6 +89,7 @@ const HASH_TO_TAB: Record<string, NavTab> = {
 };
 
 export const ROUTE_SEO_META: Record<NavTab, PageSeoMeta> = {
+  student: { path: '/student', title: 'Student Home | KeyCraft', description: 'Choose your next typing activity or continue a lesson.', robots: 'noindex, follow' },
   home: {
     path: '/',
     title: 'KeyCraft Typing | Free Guided Typing Lessons',

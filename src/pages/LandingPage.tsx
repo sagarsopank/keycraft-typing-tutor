@@ -1,11 +1,10 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
+import { useId, useRef, useState, type MouseEvent } from 'react';
 import {
   ArrowRight, ArrowUpRight, Check, CheckCircle2, ChevronDown, Cloud,
-  Hand, Keyboard, Menu, RotateCcw, ShieldCheck, Target, Volume2, X, SunMoon, Type
+  Hand, Keyboard, RotateCcw, ShieldCheck, Target, Volume2, SunMoon, Type
 } from 'lucide-react';
 import type { NavTab } from '../types';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
-import { useDialogFocusTrap } from '../hooks/useDialogFocusTrap';
 import { evaluateLandingDemo, LANDING_FAQ, LANDING_PROMPT, LANDING_LESSON_COUNT, LANDING_LEVEL_COUNT, LANDING_STAGES } from '../utils/landingDemo';
 import './landing.css';
 
@@ -96,65 +95,28 @@ function FeaturePreview() {
   </div>;
 }
 
-const NAV_ITEMS: ReadonlyArray<{ tab: NavTab; label: string; href: string }> = [
-  { tab: 'practice', label: 'Practice', href: '/practice' },
-  { tab: 'lessons', label: 'Lessons', href: '/lessons' },
-  { tab: 'passages', label: 'Passages', href: '/passages' },
-  { tab: 'typing-test', label: 'Speed Test', href: '/typing-test' },
-  { tab: 'stats', label: 'Stats', href: '/stats' }
-];
-
 export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContrast, dyslexicFont }: LandingPageProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuId = useId();
-  useDialogFocusTrap({ isOpen: menuOpen, containerRef: menuRef, onClose: () => setMenuOpen(false) });
   const navigate = (tab: NavTab) => (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    event.preventDefault(); setMenuOpen(false); onNavigate(tab);
+    event.preventDefault(); onNavigate(tab);
   };
-  const openAuth = (mode: 'login' | 'signup') => { setMenuOpen(false); onOpenAuth(mode); };
-  useEffect(() => {
-    if (!menuOpen) return;
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onResize = () => { if (window.innerWidth >= 1024) setMenuOpen(false); };
-    window.addEventListener('resize', onResize);
-    return () => { document.body.style.overflow = oldOverflow; window.removeEventListener('resize', onResize); };
-  }, [menuOpen]);
-
   const start = navigate('lessons');
   return <div className={`landing-page ${highContrast ? 'lp-high-contrast' : ''} ${dyslexicFont ? 'lp-dyslexic' : ''}`}>
     <a className="lp-skip" href="#lp-main">Skip to content</a>
     <header className="lp-header">
       <div className="lp-container lp-header-inner">
         <a href="/" onClick={navigate('home')} className="lp-brand-link" aria-label="KeyCraft home"><Brand /></a>
-        <nav className="lp-nav" aria-label="Main navigation">{NAV_ITEMS.map(({ tab, label, href }) => <a key={tab} href={href} onClick={navigate(tab)}>{label}</a>)}</nav>
-        <div className="lp-header-actions">
-          <a className="lp-settings-link" href="/settings" onClick={navigate('settings')}>Settings</a>
-          <ThemeSwitcher />
-          {isAuthenticated ? <a href="/practice" className="lp-account-link" onClick={navigate('practice')}>My practice <ArrowRight size={15} /></a> : <button type="button" className="lp-login" onClick={() => openAuth('login')}>Log in</button>}
-          <button className="lp-mobile-toggle" type="button" aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls={menuId} onClick={() => setMenuOpen(true)}><Menu size={18} /> <span>Menu</span></button>
-        </div>
+        <ThemeSwitcher />
       </div>
     </header>
-    {menuOpen && <div className="lp-mobile-overlay" onClick={(event) => { if (event.target === event.currentTarget) setMenuOpen(false); }}>
-      <div id={menuId} ref={menuRef} role="dialog" aria-modal="true" aria-label="Navigation" tabIndex={-1} className="lp-mobile-drawer">
-        <div className="lp-mobile-heading"><span>Navigation</span><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close navigation"><X size={20} /></button></div>
-        <nav aria-label="Mobile navigation">{NAV_ITEMS.map(({ tab, label, href }) => <a key={tab} href={href} onClick={navigate(tab)}>{label}<ArrowRight size={16} /></a>)}<a href="/settings" onClick={navigate('settings')}>Settings<ArrowRight size={16} /></a></nav>
-        <div className="lp-mobile-appearance"><span>Appearance</span><ThemeSwitcher /></div>
-        {!isAuthenticated && <button type="button" className="lp-button" onClick={() => openAuth('login')}>Log in</button>}
-      </div>
-    </div>}
-
-    <main id="lp-main" tabIndex={-1} inert={menuOpen}>
+    <main id="lp-main" tabIndex={-1}>
       <section className="lp-hero lp-container" aria-labelledby="lp-hero-title">
         <div className="lp-hero-copy">
           <p className="lp-eyebrow">A SMALL HABIT. A LASTING SKILL.</p>
           <h1 id="lp-hero-title">Better typing.<br />One key at a time.</h1>
           <p className="lp-hero-description">Build confidence at your keyboard. Learn proper finger placement, improve your accuracy, and find a rhythm that stays with you.</p>
-          <div className="lp-hero-actions"><a href="/lessons" className="lp-button" onClick={start}>Start learning <ArrowRight size={18} /></a><a href="/typing-test" className="lp-button lp-button-secondary" onClick={navigate('typing-test')}>Take a speed test</a></div>
-          <p className="lp-hero-note"><CheckCircle2 size={16} /> Free to practice. No account required.</p>
+          <div className="lp-hero-actions"><a href="/student" className="lp-button" onClick={navigate('student')}>Start learning <ArrowRight size={18} /></a><a href="/typing-test" className="lp-button lp-button-secondary" onClick={navigate('typing-test')}>Take a speed test</a></div>
+          {!isAuthenticated && <p className="lp-hero-note">Already have an account? <button type="button" onClick={() => onOpenAuth('login')}>Log in</button></p>}
         </div>
         <TypingPreview onStart={start} />
       </section>
@@ -204,14 +166,14 @@ export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContr
               {[{ icon: SunMoon, title: 'Light or dark', copy: 'One clean interface, in the mode you prefer.' }, { icon: Keyboard, title: 'Familiar guidance', copy: 'Choose your keyboard finish and hand guides.' }, { icon: Volume2, title: 'Your kind of quiet', copy: 'Five sound profiles, or silence when you need it.' }, { icon: Type, title: 'Easy to read', copy: 'Adjust practice text, contrast, and dyslexia support.' }].map(({ icon: Icon, title, copy }) => <article key={title}><Icon size={20} strokeWidth={1.7} /><h3>{title}</h3><p>{copy}</p></article>)}
             </div>
           </div>
-          <div className="lp-cloud-note"><Cloud size={28} strokeWidth={1.5} /><div><h3>Start here. Keep going anywhere.</h3><p>Practice as a guest, with progress saved in this browser. Create a free account to sync your sessions and preferences across devices.</p></div>{isAuthenticated ? <a href="/lessons" className="lp-button lp-button-secondary" onClick={start}>Continue learning <ArrowRight size={16} /></a> : <button type="button" className="lp-button lp-button-secondary" onClick={() => openAuth('signup')}>Create an account <ArrowRight size={16} /></button>}</div>
+          <div className="lp-cloud-note"><Cloud size={28} strokeWidth={1.5} /><div><h3>Start here. Keep going anywhere.</h3><p>Practice as a guest, with progress saved in this browser. Create a free account to sync your sessions and preferences across devices.</p></div>{isAuthenticated ? <a href="/lessons" className="lp-button lp-button-secondary" onClick={start}>Continue learning <ArrowRight size={16} /></a> : <button type="button" className="lp-button lp-button-secondary" onClick={() => onOpenAuth('signup')}>Create an account <ArrowRight size={16} /></button>}</div>
         </div>
       </section>
 
       <section id="faq" className="lp-section" aria-labelledby="lp-faq-title"><div className="lp-container lp-faq-layout"><div><p className="lp-eyebrow">GOOD TO KNOW</p><h2 id="lp-faq-title">Before your first session.</h2><p>A few answers to help you get started.</p><a href="/contact" className="lp-text-link" onClick={navigate('contact')}>Get in touch <ArrowUpRight size={16} /></a></div><div className="lp-faq-items">{LANDING_FAQ.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={18} /></summary><p>{answer}</p></details>)}</div></div></section>
-      <section className="lp-final lp-container" aria-labelledby="lp-final-title"><div><p className="lp-eyebrow">MAKE YOUR NEXT KEYSTROKE COUNT</p><h2 id="lp-final-title">A little practice goes a long way.</h2><p>Your first lesson is ready when you are.</p></div><a href="/lessons" className="lp-button" onClick={start}>Start learning <ArrowRight size={18} /></a></section>
+      <section className="lp-final lp-container" aria-labelledby="lp-final-title"><div><p className="lp-eyebrow">MAKE YOUR NEXT KEYSTROKE COUNT</p><h2 id="lp-final-title">A little practice goes a long way.</h2><p>Your first lesson is ready when you are.</p></div><a href="/student" className="lp-button" onClick={navigate('student')}>Start learning <ArrowRight size={18} /></a></section>
     </main>
 
-    <footer className="lp-footer lp-container" inert={menuOpen}><div className="lp-footer-top"><div><a href="/" onClick={navigate('home')} className="lp-brand-link" aria-label="KeyCraft home"><Brand /></a><p>Better typing, one session at a time.</p></div><nav aria-label="Learning links"><span>LEARN</span><a href="/practice" onClick={navigate('practice')}>Practice</a><a href="/lessons" onClick={start}>Lessons</a><a href="/typing-test" onClick={navigate('typing-test')}>Speed test</a><a href="/passages" onClick={navigate('passages')}>Passages</a></nav><nav aria-label="KeyCraft information"><span>KEYCRAFT</span><a href="/about" onClick={navigate('about')}>About</a><a href="/contact" onClick={navigate('contact')}>Contact</a><a href="/settings" onClick={navigate('settings')}>Settings</a></nav><nav aria-label="Legal links"><span>DETAILS</span><a href="/privacy" onClick={navigate('privacy')}>Privacy policy</a><a href="/terms" onClick={navigate('terms')}>Terms of use</a></nav></div><div className="lp-footer-bottom"><span>© {new Date().getFullYear()} KeyCraft Typing</span><span>Learn at your own pace.</span></div></footer>
+    <footer className="lp-footer lp-container"><div className="lp-footer-top"><div><a href="/" onClick={navigate('home')} className="lp-brand-link" aria-label="KeyCraft home"><Brand /></a><p>Better typing, one session at a time.</p></div><nav aria-label="Learning links"><span>LEARN</span><a href="/student" onClick={navigate('student')}>Student Home</a><a href="/lessons" onClick={start}>Lessons</a><a href="/typing-test" onClick={navigate('typing-test')}>Speed test</a><a href="/passages" onClick={navigate('passages')}>Passages</a></nav><nav aria-label="KeyCraft information"><span>KEYCRAFT</span><a href="/about" onClick={navigate('about')}>About</a><a href="/contact" onClick={navigate('contact')}>Contact</a><a href="/settings" onClick={navigate('settings')}>Settings</a></nav><nav aria-label="Legal links"><span>DETAILS</span><a href="/privacy" onClick={navigate('privacy')}>Privacy policy</a><a href="/terms" onClick={navigate('terms')}>Terms of use</a></nav></div><div className="lp-footer-bottom"><span>© {new Date().getFullYear()} KeyCraft Typing</span><span>Learn at your own pace.</span></div></footer>
   </div>;
 }

@@ -16,7 +16,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="w-full max-w-lg mx-auto px-4 py-16 animate-fadeIn select-text">
-      <div className="p-8 rounded-xl glass-card border text-center space-y-4">
+      <div className="p-8 rounded-2xl glass-card border text-center space-y-4">
         <div className="w-12 h-12 mx-auto rounded-xl kc-badge-accent border flex items-center justify-center">
           <Compass className="w-6 h-6" />
         </div>

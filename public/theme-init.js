@@ -1,5 +1,5 @@
 (function () {
-  var MODE_COLORS = { light: '#FAFAFA', dark: '#111113' };
+  var MODE_COLORS = { light: '#F4F1EA', dark: '#141B2D' };
   var LEGACY_MODES = {
     'obsidian-gold': 'dark',
     'dark-neon': 'dark',

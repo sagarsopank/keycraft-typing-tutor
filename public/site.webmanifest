@@ -4,8 +4,8 @@
   "description": "Free interactive browser typing platform with 11 guided lessons, 110 levels, animated hand guides, and live Net WPM analytics.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EAF4FF",
-  "theme_color": "#EAF4FF",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
   "icons": [
     {
       "src": "/favicon.svg",

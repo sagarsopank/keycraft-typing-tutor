@@ -4,20 +4,20 @@
  * Keep these dimensions, materials and motion independent of app-shell styles.
  */
 .kc-keyboard {
-  --kc-bg-main: #111318;
-  --kc-bg-secondary: #242832;
-  --kc-bg-card: #1B1E25;
-  --kc-text-primary: #F4F3EE;
-  --kc-text-secondary: #B7BBC6;
-  --kc-border-color: #393F4C;
-  --kc-accent-primary: #E3B66F;
-  --kc-on-accent: #19150F;
-  --kc-accent-soft: #372D20;
-  --kc-accent-border: #8C7046;
-  --kc-shadow-card: 0 6px 22px rgb(0 0 0 / 16%);
-  --kc-key-bg: #292D36;
-  --kc-key-edge: #484F5E;
-  --kc-key-pressed: #484136;
+  --kc-bg-main: #0E1320;
+  --kc-bg-secondary: #141B2D; /* Ink Navy chassis */
+  --kc-bg-card: #1B2338;
+  --kc-text-primary: #F4F1EA; /* Pearl White legends */
+  --kc-text-secondary: #9EAABF;
+  --kc-border-color: #2D374E;
+  --kc-accent-primary: #FF5A4E; /* Electric Coral target key */
+  --kc-on-accent: #141B2D; /* Navy lettering on coral */
+  --kc-accent-soft: rgba(255, 90, 78, 0.22);
+  --kc-accent-border: #FF5A4E;
+  --kc-shadow-card: 0 8px 24px rgb(14 19 32 / 32%);
+  --kc-key-bg: #1E263B;
+  --kc-key-edge: #0D1220;
+  --kc-key-pressed: #2D374E;
   --kc-key-rest: var(--kc-key-bg);
   --kc-keyboard-surface: var(--kc-bg-secondary);
   --font-sans: 'Raleway', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
