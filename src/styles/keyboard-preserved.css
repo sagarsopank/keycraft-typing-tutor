@@ -4,34 +4,53 @@
  * Keep these dimensions, materials and motion independent of app-shell styles.
  */
 .kc-keyboard {
-  --kc-bg-main: #0E1320;
-  --kc-bg-secondary: #141B2D; /* Ink Navy chassis */
-  --kc-bg-card: #1B2338;
-  --kc-text-primary: #F4F1EA; /* Pearl White legends */
-  --kc-text-secondary: #9EAABF;
-  --kc-border-color: #2D374E;
-  --kc-accent-primary: #FF5A4E; /* Electric Coral target key */
-  --kc-on-accent: #141B2D; /* Navy lettering on coral */
-  --kc-accent-soft: rgba(255, 90, 78, 0.22);
-  --kc-accent-border: #FF5A4E;
-  --kc-shadow-card: 0 8px 24px rgb(14 19 32 / 32%);
-  --kc-key-bg: #1E263B;
-  --kc-key-edge: #0D1220;
-  --kc-key-pressed: #2D374E;
+  --kc-bg-main: var(--kc-color-12);
+  --kc-bg-secondary: var(--kc-surface-sand); /* Warm Sand chassis #E9DFD1 */
+  --kc-bg-card: var(--kc-bg-card); /* #FFFFFF */
+  --kc-text-primary: var(--kc-color-1); /* #1B1911 */
+  --kc-text-secondary: var(--kc-color-2); /* #5C6259 */
+  --kc-border-color: var(--kc-border-color); /* #D5D4CD */
+  --kc-accent-primary: var(--kc-surface-sage); /* Pale Sage target key #E7E9D4 */
+  --kc-on-accent: var(--kc-color-1); /* Deep Onyx text on Pale Sage (13.51:1) */
+  --kc-accent-soft: rgba(231, 233, 212, 0.4);
+  --kc-accent-border: var(--kc-border-firm); /* #8C8D7E */
+  --kc-shadow-card: none;
+  --kc-key-bg: #FFFFFF;
+  --kc-key-edge: var(--kc-border-firm);
+  --kc-key-pressed: var(--kc-surface-sage);
   --kc-key-rest: var(--kc-key-bg);
-  --kc-keyboard-surface: var(--kc-bg-secondary);
-  --font-sans: 'Raleway', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  color-scheme: dark;
+  --kc-keyboard-surface: var(--kc-surface-sand);
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color-scheme: light;
   font-family: var(--font-sans);
+}
+
+html[data-color-mode="dark"] .kc-keyboard {
+  --kc-bg-main: #1B1911;
+  --kc-bg-secondary: #2C2920;
+  --kc-bg-card: #252219;
+  --kc-text-primary: #FAF9F6;
+  --kc-text-secondary: #C4C3BA;
+  --kc-border-color: #3D392E;
+  --kc-accent-primary: #2C3026;
+  --kc-on-accent: #FAF9F6;
+  --kc-accent-soft: rgba(44, 48, 38, 0.6);
+  --kc-accent-border: #8C8D7E;
+  --kc-shadow-card: none;
+  --kc-key-bg: #221F17;
+  --kc-key-edge: #15130D;
+  --kc-key-pressed: #2C3026;
+  --kc-keyboard-surface: #2C2920;
+  color-scheme: dark;
 }
 
 .kc-keyboard:not([data-high-contrast="true"]) {
   .kc-keyboard-shell {
     background: var(--kc-keyboard-surface);
     color: var(--kc-text-primary);
-    border: 1px solid var(--kc-border-color);
-    border-radius: 20px;
-    box-shadow: var(--kc-shadow-card);
+    border: 1px solid var(--kc-accent-border);
+    border-radius: 22px;
+    box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -80,10 +99,11 @@
     background: var(--kc-accent-primary);
     background-color: var(--kc-accent-primary) !important;
     background-image: none;
-    color: var(--kc-on-accent);
-    border-color: var(--kc-accent-primary);
-    box-shadow: 0 2px 0 color-mix(in srgb, var(--kc-accent-primary) 65%, var(--kc-text-primary));
+    color: var(--kc-on-accent) !important;
+    border: 2px solid var(--kc-border-firm) !important;
+    box-shadow: 0 2px 0 var(--kc-border-firm);
     scale: 1.025;
+    font-weight: 700;
   }
   .kc-keycap:is([data-key-state="active"], [data-key-state="pressed"]) { filter: none; }
   .kc-keycap:focus-visible { outline: 2px solid var(--kc-accent-primary); outline-offset: 3px; }

@@ -174,16 +174,12 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
       <div className={`flex flex-wrap items-center justify-between gap-2 ${displayStyle === 'falling-game' ? 'mb-1.5' : 'mb-2.5'}`}>
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span
-            className={`kc-practice-label text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border shrink-0 ${
-              ('bg-[#dceeff] text-[#0369A1] border-[#b4dbff]')
-            }`}
+            className="kc-practice-label text-[11px] font-bold px-2.5 py-1 rounded-[10px] border shrink-0 bg-[var(--kc-surface-sand)] text-[var(--kc-text-primary)] border-[var(--kc-border-firm)]"
           >
             Level {levelNumber} / {totalLevels}
           </span>
           <span
-            className={`kc-practice-lesson text-xs font-bold leading-snug ${
-              ('text-[#15345C]')
-            }`}
+            className="kc-practice-lesson text-xs font-bold leading-snug text-[var(--kc-text-primary)]"
           >
             {lessonTitle}
           </span>
@@ -197,9 +193,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                 e.stopPropagation();
                 onFocusClick();
               }}
-              className={`kc-practice-pause text-[11px] font-bold px-2.5 py-1 rounded-full border transition cursor-pointer ${
-                ('bg-amber-100 text-amber-900 border-amber-300')
-              }`}
+              className="kc-practice-pause text-[11px] font-bold px-2.5 py-1 rounded-[10px] border transition cursor-pointer bg-amber-100 text-amber-900 border-amber-300"
               title="Timer paused while unfocused — click or type any key to resume"
             >
               Paused • Resume
@@ -211,9 +205,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
             <>
               <div
                 aria-label={`${fallingHud.shields} shields remaining`}
-                className={`kc-game-shields inline-flex items-center gap-0.5 px-2 py-1 rounded-full border ${
-                  ('bg-[#eef4fb] border-white/90')
-                }`}
+                className="kc-game-shields inline-flex items-center gap-0.5 px-2 py-1 rounded-[10px] border bg-[var(--kc-bg-secondary)] border-[var(--kc-border-color)]"
               >
                 {Array.from({ length: FALLING_INITIAL_SHIELDS }).map((_, idx) => (
                   <Shield
@@ -221,7 +213,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                     data-available={idx < fallingHud.shields ? 'true' : undefined}
                     className={`w-3 h-3 ${
                       idx < fallingHud.shields
-                        ? ('text-[#0369A1] fill-[#bae6fd]')
+                        ? 'text-[var(--kc-text-primary)] fill-[var(--kc-surface-sage)]'
                         : 'text-slate-300'
                     }`}
                   />
@@ -229,18 +221,14 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
               </div>
               {fallingHud.combo >= 2 && (
                 <span
-                  className={`kc-game-combo inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-extrabold font-mono ${
-                    ('bg-amber-100 text-amber-800 border border-amber-200')
-                  }`}
+                  className="kc-game-combo inline-flex items-center gap-0.5 px-2 py-0.5 rounded-[10px] text-[11px] font-extrabold font-mono bg-amber-100 text-amber-800 border border-amber-200"
                 >
                   <Flame className="w-3 h-3" />
                   {fallingHud.combo}x
                 </span>
               )}
               <span
-                className={`kc-game-score text-[11px] font-extrabold font-mono px-2.5 py-0.5 rounded-full border ${
-                  ('text-[#0369A1] bg-[#dceeff] border-[#b4dbff]')
-                }`}
+                className="kc-game-score text-[11px] font-bold font-mono px-2.5 py-0.5 rounded-[10px] border text-[var(--kc-text-primary)] bg-[var(--kc-surface-sand)] border-[var(--kc-border-firm)]"
               >
                 {fallingHud.score} PTS
               </span>
@@ -249,14 +237,10 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
 
           <span
             title="Level time progress (minimum 90s per level)"
-            className={`kc-practice-clock inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${
-              ('text-[#15345C] bg-[#eef4fb] border-white/90')
-            }`}
+            className="kc-practice-clock inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-[10px] border text-[var(--kc-text-primary)] bg-[var(--kc-bg-secondary)] border-[var(--kc-border-color)]"
           >
             <Clock
-              className={`w-3.5 h-3.5 ${
-                ('text-[#0369A1]')
-              }`}
+              className="w-3.5 h-3.5 text-[var(--kc-text-secondary)]"
             />
             <span className="font-mono">
               {formatClock(elapsedSeconds)}
@@ -265,9 +249,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
           </span>
           {displayStyle === 'tiles' && (
             <span
-              className={`kc-practice-set hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                ('text-[#475569] bg-[#f1f5f9]')
-              }`}
+              className="kc-practice-set hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-[10px] text-[var(--kc-text-secondary)] bg-[var(--kc-bg-secondary)] border border-[var(--kc-border-color)]"
             >
               Set {currentChunkDisplay} / {totalChunks}
             </span>
@@ -289,19 +271,19 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
             const isEnter = tile.char === '\n';
 
             let tileStyle =
-              'bg-card border-border text-foreground shadow-sm';
+              'bg-card border-border text-foreground shadow-none';
 
             if (isCurrent) {
               if (isErrorFlash) {
                 tileStyle =
-                  'bg-[var(--kc-danger)] border-[var(--kc-danger)] text-white shadow-md scale-[1.03] outline outline-2 outline-[var(--kc-danger)]';
+                  'bg-[var(--kc-danger)] border-[var(--kc-danger)] text-white shadow-none scale-[1.02] outline outline-2 outline-[var(--kc-danger)]';
               } else {
                 tileStyle =
-                  'bg-[var(--kc-accent-primary)] border-[var(--kc-accent-primary)] text-[var(--kc-on-accent)] shadow-md scale-[1.03] outline outline-2 outline-[var(--kc-on-accent)]';
+                  'bg-[var(--kc-surface-sage)] border-2 border-[var(--kc-color-1)] text-[var(--kc-color-1)] shadow-none scale-[1.02] font-bold';
               }
             } else if (status === 'correct' || status === 'corrected') {
               tileStyle =
-                'bg-[var(--kc-success-soft)] border-[var(--kc-success)] text-[var(--kc-success)]';
+                'bg-[var(--kc-surface-sage)]/50 border-[var(--kc-border-firm)] text-[var(--kc-text-secondary)]';
             } else if (status === 'wrong' || status === 'error') {
               tileStyle =
                 'bg-[var(--kc-danger-soft)] border-[var(--kc-danger)] text-[var(--kc-danger)] underline';
@@ -313,7 +295,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                 id={`char-cell-${tile.globalIdx}`}
                 aria-current={isCurrent ? 'true' : undefined}
                 data-tile-state={isCurrent ? isErrorFlash ? 'error' : 'current' : status === 'correct' || status === 'corrected' ? 'correct' : status === 'wrong' || status === 'error' ? 'wrong' : 'idle'}
-                className={`kc-practice-tile relative w-[35px] h-[40px] sm:w-[74px] sm:h-[74px] shrink-0 rounded-lg sm:rounded-2xl border flex flex-col items-center justify-center font-medium leading-none transition-[transform,box-shadow] duration-150 ${tileStyle}`}
+                className={`kc-practice-tile relative w-[35px] h-[40px] sm:w-[74px] sm:h-[74px] shrink-0 rounded-[10px] border flex flex-col items-center justify-center font-medium leading-none transition-all duration-150 ${tileStyle}`}
               >
                 {isCurrent && (
                   <span
@@ -321,7 +303,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                     className={`kc-practice-tile-arrow absolute -top-[8px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[7px] border-l-transparent border-r-transparent ${
                       isErrorFlash
                         ? 'border-t-[var(--kc-danger)]'
-                        : 'border-t-[var(--kc-accent-primary)]'
+                        : 'border-t-[var(--kc-color-1)]'
                     }`}
                   />
                 )}
@@ -334,9 +316,9 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                   <span
                     className={`kc-practice-glyph-label text-[8px] sm:text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
                       isCurrent
-                        ? 'text-white/95'
+                        ? 'text-[var(--kc-color-1)]'
                         : status === 'correct' || status === 'corrected'
-                        ? ('text-emerald-600')
+                        ? 'text-[var(--kc-text-secondary)]'
                         : 'text-slate-500'
                     }`}
                   >

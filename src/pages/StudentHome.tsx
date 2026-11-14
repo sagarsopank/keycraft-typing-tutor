@@ -51,19 +51,19 @@ export function StudentHome({ summaries, activeIndex, activeLevel, onOpen, onNav
     <section className="kc-study-page">
       <h1>Student Home</h1>
       
-      {/* Featured Lead Card with strong Navy weight */}
-      <div className="kc-study-lead-panel mb-8 p-6 sm:p-8 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      {/* Featured Lead Card with Zorcha Pale Sage Surface and Deep Onyx Action */}
+      <div className="kc-study-lead-panel mb-8 p-6 sm:p-8 rounded-[22px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[var(--kc-accent-primary)]">
+          <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-[var(--kc-text-tertiary)]">
             <Sparkles size={14} />
             <span>Next step</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white m-0">{leadTitle}</h2>
-          <p className="text-sm sm:text-base text-slate-300 m-0 max-w-xl">{leadSubtitle}</p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--kc-text-primary)] m-0">{leadTitle}</h2>
+          <p className="text-sm sm:text-base text-[var(--kc-text-secondary)] m-0 max-w-xl">{leadSubtitle}</p>
         </div>
         <button
           type="button"
-          className="kc-btn-primary inline-flex items-center gap-2 px-6 min-h-[48px] rounded-xl text-base font-bold shrink-0 transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-6 min-h-[48px] rounded-[10px] text-sm font-semibold shrink-0 bg-[var(--kc-accent-primary)] text-[var(--kc-on-accent)] transition-all hover:opacity-90 active:scale-[0.98]"
           onClick={() => onOpen(leadTarget)}
         >
           <span>{leadActionText}</span>

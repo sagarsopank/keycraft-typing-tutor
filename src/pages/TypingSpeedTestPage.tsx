@@ -520,8 +520,8 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
       .slice(0, 6);
   }, [troubledKeys]);
 
-  const surfaceCardClass = 'glass-card';
-  const subtleCardClass = 'kc-subpanel';
+  const surfaceCardClass = 'bg-card border border-border rounded-[16px] shadow-none';
+  const subtleCardClass = 'bg-[var(--kc-bg-secondary)] border border-border rounded-[16px] shadow-none';
 
   const renderWord = (word: string, idx: number) => {
     const activeIndex = committedWords.length;

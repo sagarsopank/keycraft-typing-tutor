@@ -19,15 +19,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       <a
         href={getPathForTab('practice')}
         onClick={(e) => go(e, 'practice')}
-        className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full kc-btn-secondary text-xs font-semibold shadow-xs border transition"
+        className="mb-6 inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold shadow-none transition-colors"
       >
-        <ArrowLeft className="w-4 h-4 kc-accent-text" />
+        <ArrowLeft className="w-4 h-4 text-muted-foreground" />
         <span>Back to Practice</span>
       </a>
 
-      <article className="p-6 sm:p-10 rounded-2xl glass-card border space-y-6">
+      <article className="p-6 sm:p-10 rounded-[22px] bg-card border border-border shadow-none space-y-6">
         <div>
-          <span className="inline-block px-3 py-1 rounded-lg kc-badge-accent border text-xs font-semibold mb-3">
+          <span className="inline-block px-3 py-1 rounded-[10px] bg-[var(--kc-surface-sand)] border border-[var(--kc-border-firm)] text-[var(--kc-text-primary)] text-xs font-semibold mb-3">
             About KeyCraft
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold kc-title tracking-tight mb-3">
@@ -43,9 +43,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-5 rounded-2xl kc-subpanel border space-y-2">
+          <div className="p-5 rounded-[16px] bg-background border border-border space-y-2">
             <div className="flex items-center gap-2 font-bold text-sm kc-title">
-              <BookOpen className="w-4 h-4 kc-accent-text" />
+              <BookOpen className="w-4 h-4 text-foreground" />
               <h2>Learn the Keys 1 Curriculum</h2>
             </div>
             <p className="text-xs kc-muted leading-relaxed">
@@ -56,9 +56,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl kc-subpanel border space-y-2">
+          <div className="p-5 rounded-[16px] bg-background border border-border space-y-2">
             <div className="flex items-center gap-2 font-bold text-sm kc-title">
-              <Hand className="w-4 h-4 kc-accent-text" />
+              <Hand className="w-4 h-4 text-foreground" />
               <h2>Visual Hand &amp; Finger Mapping</h2>
             </div>
             <p className="text-xs kc-muted leading-relaxed">
@@ -68,9 +68,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl kc-subpanel border space-y-2">
+          <div className="p-5 rounded-[16px] bg-background border border-border space-y-2">
             <div className="flex items-center gap-2 font-bold text-sm kc-title">
-              <Volume2 className="w-4 h-4 kc-accent-text" />
+              <Volume2 className="w-4 h-4 text-foreground" />
               <h2>Accessibility &amp; Audio Craft</h2>
             </div>
             <p className="text-xs kc-muted leading-relaxed">
@@ -80,9 +80,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl kc-subpanel border space-y-2">
+          <div className="p-5 rounded-[16px] bg-background border border-border space-y-2">
             <div className="flex items-center gap-2 font-bold text-sm kc-title">
-              <ShieldCheck className="w-4 h-4 kc-accent-text" />
+              <ShieldCheck className="w-4 h-4 text-foreground" />
               <h2>Free Practice First, Optional Sync</h2>
             </div>
             <p className="text-xs kc-muted leading-relaxed">

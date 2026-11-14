@@ -184,14 +184,14 @@ export const StatsPage: React.FC<StatsPageProps> = ({
           variant="outline"
           size="sm"
           onClick={onNavigateToPractice}
-          className="rounded-full font-semibold text-foreground"
+          className="rounded-[10px] border border-border bg-card text-foreground hover:bg-accent font-semibold"
         >
-          <ArrowLeft data-icon="inline-start" className="kc-accent-text" />
+          <ArrowLeft data-icon="inline-start" className="text-muted-foreground" />
           Return to Practice
         </Button>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
-          <Activity className="size-4 kc-accent-text" />
+          <Activity className="size-4 text-foreground" />
           <span>Live Typing Analytics</span>
           <span>•</span>
           <span>Updated Real-Time</span>
@@ -199,40 +199,40 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       </div>
 
       {/* Hero Header Section with Level & XP */}
-      <Card className="glass-card border border-border rounded-xl py-6">
+      <Card className="bg-[var(--kc-surface-sand)] border border-[var(--kc-border-firm)] rounded-[22px] py-6 shadow-none">
         <CardContent className="px-6 sm:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="max-w-2xl flex flex-col gap-2">
-            <Badge variant="secondary" className="w-fit gap-1.5 px-3 py-1">
-              <Trophy className="size-3.5 kc-accent-text fill-current" />
+            <Badge variant="secondary" className="w-fit gap-1.5 px-3 py-1 rounded-[10px] bg-card border border-border text-foreground">
+              <Trophy className="size-3.5 fill-current" />
               <span>Typing Mastery Dashboard</span>
             </Badge>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-              Performance & Detailed Analytics
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--kc-color-1)] tracking-tight">
+              Performance &amp; Detailed Analytics
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            <p className="text-sm sm:text-base text-[var(--kc-color-2)] leading-relaxed">
               Track your speed milestones, accuracy consistency, keystroke cadence, and identify
               troubled keys to achieve effortless touch-typing speed.
             </p>
           </div>
 
           {/* Gamified Level Card */}
-          <Card className="w-full lg:w-72 border border-border bg-secondary/75 rounded-2xl py-4 gap-2.5 shrink-0">
+          <Card className="w-full lg:w-72 border border-[var(--kc-border-firm)] bg-card rounded-[16px] py-4 gap-2.5 shrink-0 shadow-none">
             <CardContent className="px-5 flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Award className="size-5 kc-text-xp" />
+                  <Award className="size-5 text-foreground" />
                   <span className="font-extrabold text-base text-foreground">
                     Level {userLevel} Typist
                   </span>
                 </div>
-                <Badge variant="outline" className="font-extrabold text-xs kc-text-xp tabular-nums">
+                <Badge variant="outline" className="font-extrabold text-xs rounded-[6px] tabular-nums">
                   {stats.xp} XP
                 </Badge>
               </div>
               <div className="text-xs text-muted-foreground font-medium">
                 {100 - xpIntoCurrentLevel} XP until Level {userLevel + 1}
               </div>
-              <div className="w-full h-2.5 bg-background/70 rounded-full overflow-hidden border border-border">
+              <div className="w-full h-2.5 bg-background rounded-full overflow-hidden border border-border">
                 <div
                   className="h-full bg-primary rounded-full transition-all duration-300"
                   style={{ width: `${currentLevelProgress}%` }}
@@ -241,7 +241,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
               <Separator />
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>Rating:</span>
-                <span className="font-bold kc-text-xp">{rating.title}</span>
+                <span className="font-bold text-foreground">{rating.title}</span>
               </div>
             </CardContent>
           </Card>
@@ -250,13 +250,13 @@ export const StatsPage: React.FC<StatsPageProps> = ({
 
       {/* 6 Top Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <Card className="glass-card border border-border rounded-2xl py-4">
+        <Card className="bg-card border border-border rounded-[16px] py-4 shadow-none">
           <CardContent className="px-4 flex flex-col justify-between gap-1 h-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Zap className="size-4 kc-accent-text shrink-0" />
+              <Zap className="size-4 text-foreground shrink-0" />
               <span>{isLiveDrill ? 'Net Speed' : 'Avg Speed'}</span>
             </div>
-            <div className="text-3xl font-extrabold tracking-tight kc-accent-text tabular-nums">
+            <div className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
               {isLiveDrill ? stats.wpm : historyStats.avgWpm}
             </div>
             <div className="text-[11px] text-muted-foreground font-medium">
@@ -274,13 +274,13 @@ export const StatsPage: React.FC<StatsPageProps> = ({
           </CardContent>
         </Card>
 
-        <Card className="glass-card border border-border rounded-2xl py-4">
+        <Card className="bg-card border border-border rounded-[16px] py-4 shadow-none">
           <CardContent className="px-4 flex flex-col justify-between gap-1 h-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Target className="size-4 kc-text-success shrink-0" />
+              <Target className="size-4 text-[var(--kc-success)] shrink-0" />
               <span>{isLiveDrill ? 'Accuracy' : 'Avg Accuracy'}</span>
             </div>
-            <div className="text-3xl font-extrabold tracking-tight kc-text-success tabular-nums">
+            <div className="text-3xl font-extrabold tracking-tight text-[var(--kc-success)] tabular-nums">
               {isLiveDrill ? stats.accuracy : historyStats.avgAccuracy}%
             </div>
             <div className="text-[11px] text-muted-foreground font-medium">
@@ -291,10 +291,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
           </CardContent>
         </Card>
 
-        <Card className="glass-card border border-border rounded-2xl py-4">
+        <Card className="bg-card border border-border rounded-[16px] py-4 shadow-none">
           <CardContent className="px-4 flex flex-col justify-between gap-1 h-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <TrendingUp className="size-4 kc-accent-text shrink-0" />
+              <TrendingUp className="size-4 text-foreground shrink-0" />
               <span>Best Speed</span>
             </div>
             <div className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
@@ -304,13 +304,13 @@ export const StatsPage: React.FC<StatsPageProps> = ({
           </CardContent>
         </Card>
 
-        <Card className="glass-card border border-border rounded-2xl py-4">
+        <Card className="bg-card border border-border rounded-[16px] py-4 shadow-none">
           <CardContent className="px-4 flex flex-col justify-between gap-1 h-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Flame className="size-4 kc-text-xp fill-current shrink-0" />
+              <Flame className="size-4 text-foreground fill-current shrink-0" />
               <span>{isLiveDrill ? 'Max Streak' : 'Active Streak'}</span>
             </div>
-            <div className="text-3xl font-extrabold tracking-tight kc-text-xp tabular-nums">
+            <div className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
               {isLiveDrill ? stats.maxStreak : `${weeklyActivity.streakDays}d`}
             </div>
             <div className="text-[11px] text-muted-foreground font-medium">
@@ -319,10 +319,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
           </CardContent>
         </Card>
 
-        <Card className="glass-card border border-border rounded-2xl py-4">
+        <Card className="bg-card border border-border rounded-[16px] py-4 shadow-none">
           <CardContent className="px-4 flex flex-col justify-between gap-1 h-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Clock className="size-4 kc-accent-text shrink-0" />
+              <Clock className="size-4 text-foreground shrink-0" />
               <span>{isLiveDrill ? 'Time Typed' : 'Total Time'}</span>
             </div>
             <div className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
@@ -336,10 +336,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
           </CardContent>
         </Card>
 
-        <Card className="glass-card border border-border rounded-2xl py-4">
+        <Card className="bg-card border border-border rounded-[16px] py-4 shadow-none">
           <CardContent className="px-4 flex flex-col justify-between gap-1 h-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <CheckCircle2 className="size-4 kc-text-success shrink-0" />
+              <CheckCircle2 className="size-4 text-[var(--kc-success)] shrink-0" />
               <span>Tests Taken</span>
             </div>
             <div className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
@@ -353,7 +353,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       {/* Analytics Charts & Troubled Keys 2-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* WPM & Accuracy Progress Chart (2 columns) */}
-        <Card className="lg:col-span-2 glass-card border border-border rounded-xl py-5">
+        <Card className="lg:col-span-2 bg-card border border-border rounded-[16px] py-5 shadow-none">
           <CardHeader className="px-6 pb-3">
             <div className="flex items-center gap-2">
               <BarChart3 className="size-5 kc-accent-text shrink-0" />
@@ -473,10 +473,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         </Card>
 
         {/* Troubled Keys & Accuracy Heatmap (1 column) */}
-        <Card className="glass-card border border-border rounded-xl py-5 flex flex-col justify-between">
+        <Card className="bg-card border border-border rounded-[16px] py-5 flex flex-col justify-between shadow-none">
           <CardHeader className="px-6 pb-2">
             <div className="flex items-center gap-2">
-              <Target className="size-5 text-destructive shrink-0" />
+              <Target className="size-5 text-[var(--kc-danger)] shrink-0" />
               <CardTitle className="text-base font-bold text-foreground">
                 Troubled Keys Matrix
               </CardTitle>
@@ -485,7 +485,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
               Characters where typos or pauses occurred during practice sessions
             </CardDescription>
             <CardAction>
-              <Badge variant="destructive" className="font-bold text-xs tabular-nums">
+              <Badge variant="destructive" className="font-bold text-xs tabular-nums rounded-[6px]">
                 {troubledKeysList.length} {troubledKeysList.length === 1 ? 'Key' : 'Keys'}
               </Badge>
             </CardAction>
@@ -493,8 +493,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
 
           <CardContent className="px-6 flex flex-col gap-4 flex-1 justify-between">
             {troubledKeysList.length === 0 ? (
-              <div className="p-6 rounded-2xl border border-border bg-accent/50 text-center my-2 flex flex-col items-center gap-1.5">
-                <CheckCircle2 className="size-8 kc-text-success" />
+              <div className="p-6 rounded-[16px] border border-border bg-accent/50 text-center my-2 flex flex-col items-center gap-1.5">
+                <CheckCircle2 className="size-8 text-[var(--kc-success)]" />
                 <div className="text-sm font-bold text-foreground">Zero Error Hotspots!</div>
                 <div className="text-xs text-muted-foreground">
                   Your tactile keystroke accuracy is currently near flawless. Keep it up!
@@ -508,12 +508,12 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   return (
                     <div
                       key={key}
-                      className="p-2.5 rounded-xl border border-border bg-muted/45 flex items-center justify-between gap-3"
+                      className="p-2.5 rounded-[10px] border border-border bg-muted/45 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5">
                         <Badge
                           variant="outline"
-                          className="size-7 rounded-lg font-mono font-extrabold text-sm justify-center border-destructive/40 text-destructive bg-destructive/10 p-0"
+                          className="size-7 rounded-[8px] font-mono font-extrabold text-sm justify-center border-destructive/40 text-destructive bg-destructive/10 p-0"
                         >
                           {key === ' ' ? '␣' : key === '\n' ? '↵' : key.toUpperCase()}
                         </Badge>
@@ -544,7 +544,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                 type="button"
                 onClick={onPracticeWeakKeys}
                 size="lg"
-                className="w-full rounded-xl font-bold"
+                className="w-full rounded-[10px] font-bold"
               >
                 <Sparkles data-icon="inline-start" />
                 Launch Targeted Drill For Weak Keys
@@ -557,10 +557,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       {/* Daily & Weekly Summary + Recent History Table */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Weekly Activity Summary (1 col) */}
-        <Card className="glass-card border border-border rounded-xl py-5">
+        <Card className="bg-card border border-border rounded-[16px] py-5 shadow-none">
           <CardHeader className="px-6 pb-2">
             <div className="flex items-center gap-2">
-              <Calendar className="size-5 kc-accent-text shrink-0" />
+              <Calendar className="size-5 text-foreground shrink-0" />
               <CardTitle className="text-base font-bold text-foreground">
                 Practice Streak & Activity
               </CardTitle>
@@ -578,9 +578,9 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   <div
                     title={day.key}
                     className={cn(
-                      'size-9 rounded-xl flex items-center justify-center font-bold text-xs border transition',
+                      'size-9 rounded-[10px] flex items-center justify-center font-bold text-xs border transition',
                       day.isToday && day.hasActivity
-                        ? 'bg-primary text-primary-foreground border-primary shadow-sm ring-2 ring-ring/40'
+                        ? 'bg-primary text-primary-foreground border-primary shadow-none'
                         : day.hasActivity
                           ? 'bg-accent text-accent-foreground border-border'
                           : day.isToday
@@ -605,13 +605,13 @@ export const StatsPage: React.FC<StatsPageProps> = ({
               </div>
               <div className="flex justify-between items-center text-muted-foreground">
                 <span>Average Accuracy:</span>
-                <span className="font-extrabold kc-text-success tabular-nums">
+                <span className="font-extrabold text-[var(--kc-success)] tabular-nums">
                   {historyStats.avgAccuracy}%
                 </span>
               </div>
               <div className="flex justify-between items-center text-muted-foreground">
                 <span>Active Streak:</span>
-                <span className="font-extrabold kc-text-xp tabular-nums">
+                <span className="font-extrabold text-foreground tabular-nums">
                   {weeklyActivity.streakDays}{' '}
                   {weeklyActivity.streakDays === 1 ? 'Day' : 'Days'} Active
                 </span>
@@ -621,7 +621,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         </Card>
 
         {/* Recent Practice History Table (2 cols) */}
-        <Card className="lg:col-span-2 glass-card border border-border rounded-xl py-5">
+        <Card className="lg:col-span-2 bg-card border border-border rounded-[16px] py-5 shadow-none">
           <CardHeader className="px-6 pb-3">
             <div className="flex items-center gap-2">
               <Keyboard className="size-5 kc-accent-text shrink-0" />

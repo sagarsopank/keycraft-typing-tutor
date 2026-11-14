@@ -2,7 +2,7 @@ import type { ColorMode, NavTab } from '../types';
 
 export const COLOR_MODE_STORAGE_KEY = 'keycraft_color_mode_v1';
 export const LEGACY_THEME_STORAGE_KEY = 'keycraft_ui_theme_v1';
-export const COLOR_MODE_COLORS: Record<ColorMode, string> = { light: '#F4F1EA', dark: '#141B2D' };
+export const COLOR_MODE_COLORS: Record<ColorMode, string> = { light: '#FAF9F6', dark: '#1B1911' };
 
 const LEGACY_COLOR_MODES: Record<string, ColorMode> = {
   'obsidian-gold': 'dark',

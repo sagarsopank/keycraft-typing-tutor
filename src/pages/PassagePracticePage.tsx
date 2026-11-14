@@ -603,8 +603,8 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     return items;
   }, [renderStart, renderEnd, streamText]);
 
-  const cardSurface = 'glass-card';
-  const dropdownSurface = 'bg-card text-card-foreground border-border';
+  const cardSurface = 'bg-card border border-border rounded-[16px] shadow-none';
+  const dropdownSurface = 'bg-card text-card-foreground border border-[var(--kc-border-firm)] rounded-[16px] shadow-none';
   const durationDescriptions: Record<PassageDurationMinutes, string> = {
     5: 'Warmup endurance', 10: 'Standard focus test', 15: 'Deep stamina sprint'
   };
@@ -623,17 +623,17 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
           }}
           aria-expanded={isPassageMenuOpen}
           aria-label="Choose a passage"
-          className="kc-header-btn inline-flex items-center gap-1.5 h-8 min-h-[32px] px-2.5 rounded-lg text-[12px] font-medium border border-border bg-card text-foreground transition-colors hover:bg-accent select-none"
+          className="kc-header-btn inline-flex items-center gap-1.5 h-8 min-h-[32px] px-2.5 rounded-[10px] text-[12px] font-medium border border-border bg-card text-foreground transition-colors hover:bg-accent select-none"
         >
           <BookOpen className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
           <span className="max-w-[110px] sm:max-w-[180px] truncate">{isCustomMode ? 'Custom Text' : selectedPassage.title}</span>
-          <Badge variant="secondary" className="text-[10px] px-1 py-0 hidden sm:inline-flex">
+          <Badge variant="secondary" className="text-[10px] px-1 py-0 hidden sm:inline-flex rounded-[6px]">
             {isCustomMode ? `${getPassageWordCount({ paragraphs: [customDraft] })}w` : `${getPassageWordCount(selectedPassage)}w`}
           </Badge>
           <ChevronDown className={cn('w-3 h-3 ml-auto text-muted-foreground transition-transform shrink-0', isPassageMenuOpen && 'rotate-180')} />
         </button>
         {isPassageMenuOpen && (
-          <div className={cn('absolute left-0 top-full mt-1.5 w-[300px] sm:w-[370px] max-w-[calc(100vw-2rem)] max-h-[380px] overflow-y-auto rounded-xl p-2 z-50 border shadow-lg', dropdownSurface)}>
+          <div className={cn('absolute left-0 top-full mt-1.5 w-[300px] sm:w-[370px] max-w-[calc(100vw-2rem)] max-h-[380px] overflow-y-auto rounded-[16px] p-2 z-50 border shadow-none', dropdownSurface)}>
             <button
               type="button"
               data-return-to-typing
@@ -642,7 +642,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
                 setShowCustomEditor(true);
                 returnFocusToActiveTyping();
               }}
-              className="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-primary/40 bg-primary/10 hover:bg-primary/15 transition-colors flex items-center justify-between text-xs font-medium"
+              className="w-full mb-2 px-3 py-2 rounded-[10px] border border-dashed border-primary/40 bg-primary/10 hover:bg-primary/15 transition-colors flex items-center justify-between text-xs font-medium"
             >
               <span className="inline-flex items-center gap-2">
                 <FileEdit className="w-3.5 h-3.5 kc-accent-text" />

@@ -97,14 +97,14 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
           e.preventDefault();
           nextBtnRef.current?.focus();
         }}
-        className="kc-completion-dialog sm:max-w-md rounded-xl border border-border p-6 shadow-xl"
+        className="kc-completion-dialog sm:max-w-md rounded-[22px] border border-[var(--kc-border-firm)] p-6 shadow-none bg-card"
       >
         <DialogHeader className="items-center text-center gap-2">
-          <div className="size-12 rounded-xl bg-accent text-accent-foreground border border-border flex items-center justify-center">
+          <div className="size-12 rounded-[10px] bg-[var(--kc-surface-sand)] text-[var(--kc-text-primary)] border border-[var(--kc-border-firm)] flex items-center justify-center">
             <Award className="size-6" />
           </div>
 
-          <Badge variant="secondary" className="gap-1.5 px-3 py-1 rounded-lg">
+          <Badge variant="secondary" className="gap-1.5 px-3 py-1 rounded-[10px] border border-border">
             <span className="inline-flex items-center gap-0.5 text-foreground">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
@@ -132,23 +132,23 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
 
         {/* 3 Main Metric Cards */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="rounded-xl border border-border bg-muted/60 p-3 text-center flex flex-col gap-0.5">
+          <div className="rounded-[16px] border border-border bg-[var(--kc-bg-secondary)] p-3 text-center flex flex-col gap-0.5">
             <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
-              <Zap className="size-3.5 kc-accent-text" />
+              <Zap className="size-3.5 text-[var(--kc-text-primary)]" />
               <span>Speed</span>
             </div>
-            <div className="text-2xl font-extrabold kc-accent-text tabular-nums">
+            <div className="text-2xl font-bold text-[var(--kc-text-primary)] tabular-nums">
               {stats.wpm}
             </div>
             <div className="text-[10px] text-muted-foreground">Net WPM</div>
           </div>
 
-          <div className="rounded-xl border border-border bg-muted/60 p-3 text-center flex flex-col gap-0.5">
+          <div className="rounded-[16px] border border-border bg-[var(--kc-bg-secondary)] p-3 text-center flex flex-col gap-0.5">
             <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
-              <Target className="size-3.5 kc-text-success" />
+              <Target className="size-3.5 text-[var(--kc-success)]" />
               <span>Accuracy</span>
             </div>
-            <div className="text-2xl font-extrabold kc-text-success tabular-nums">
+            <div className="text-2xl font-bold text-[var(--kc-success)] tabular-nums">
               {stats.accuracy}%
             </div>
             <div className="text-[10px] text-muted-foreground">
@@ -156,12 +156,12 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-muted/60 p-3 text-center flex flex-col gap-0.5">
+          <div className="rounded-[16px] border border-border bg-[var(--kc-bg-secondary)] p-3 text-center flex flex-col gap-0.5">
             <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
-              <Clock className="size-3.5 kc-text-xp" />
+              <Clock className="size-3.5 text-[var(--kc-text-secondary)]" />
               <span>Time</span>
             </div>
-            <div className="text-2xl font-extrabold text-foreground tabular-nums">
+            <div className="text-2xl font-bold text-foreground tabular-nums">
               {Math.max(1, Math.round(stats.elapsedSeconds))}s
             </div>
             <div className="text-[10px] text-muted-foreground">Duration</div>
@@ -170,7 +170,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
 
         {/* Weak Keys Feedback if any mistakes occurred */}
         {troubledKeysList.length > 0 && onPracticeWeakKeys && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 flex items-center justify-between gap-2.5 text-left">
+          <div className="rounded-[16px] border border-destructive/30 bg-destructive/10 p-3 flex items-center justify-between gap-2.5 text-left">
             <div className="flex flex-col gap-1 min-w-0">
               <span className="text-xs font-bold text-destructive">
                 Keys to strengthen:
@@ -180,7 +180,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
                   <Badge
                     key={key}
                     variant="outline"
-                    className="border-destructive/40 bg-background/80 text-destructive font-bold"
+                    className="border-destructive/40 bg-background/80 text-destructive font-bold rounded-[8px]"
                   >
                     {key === ' ' ? 'Space' : key === '\n' ? 'Enter' : `'${key}'`} ({count}x)
                   </Badge>
@@ -192,7 +192,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
               variant="destructive"
               size="sm"
               onClick={onPracticeWeakKeys}
-              className="shrink-0"
+              className="shrink-0 rounded-[10px]"
             >
               <Sparkles data-icon="inline-start" />
               Drill
@@ -206,7 +206,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
             variant="outline"
             size="lg"
             onClick={onRedoScreen}
-            className="flex-1 rounded-lg font-semibold"
+            className="flex-1 rounded-[10px] font-semibold border-border hover:bg-[var(--kc-bg-secondary)]"
           >
             <RotateCcw data-icon="inline-start" />
             Redo (R)
@@ -216,7 +216,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({
             type="button"
             size="lg"
             onClick={onNextScreen}
-            className="flex-1 rounded-lg font-bold"
+            className="flex-1 rounded-[10px] font-bold bg-[var(--kc-accent-primary)] text-[var(--kc-on-accent)]"
           >
             {nextActionLabel}
             <ChevronRight data-icon="inline-end" />

@@ -115,7 +115,15 @@ export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContr
           <p className="lp-eyebrow">A SMALL HABIT. A LASTING SKILL.</p>
           <h1 id="lp-hero-title">Better typing.<br />One key at a time.</h1>
           <p className="lp-hero-description">Build confidence at your keyboard. Learn proper finger placement, improve your accuracy, and find a rhythm that stays with you.</p>
-          <div className="lp-hero-actions"><a href="/student" className="lp-button" onClick={navigate('student')}>Start learning <ArrowRight size={18} /></a><a href="/typing-test" className="lp-button lp-button-secondary" onClick={navigate('typing-test')}>Take a speed test</a></div>
+          <div className="lp-hero-actions">
+            <a href="/student" className="lp-button" onClick={navigate('student')}>Start learning <ArrowRight size={18} /></a>
+            <a href="/typing-test" className="lp-button lp-button-secondary" onClick={navigate('typing-test')}>Take a speed test</a>
+          </div>
+          <div className="lp-trust-signals" aria-label="Trust and platform signals">
+            <span><ShieldCheck size={15} /> 100% Free · No account required</span>
+            <span><CheckCircle2 size={15} /> 11 Guided Lessons · 110 Levels</span>
+            <span><ShieldCheck size={15} /> Private &amp; Local-First</span>
+          </div>
           {!isAuthenticated && <p className="lp-hero-note">Already have an account? <button type="button" onClick={() => onOpenAuth('login')}>Log in</button></p>}
         </div>
         <TypingPreview onStart={start} />

@@ -107,9 +107,9 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   const activeLevel = levels[currentLevelIdx] || levels[0];
 
   const pillClass =
-    'kc-toolbar-control flex items-center justify-between gap-1.5 min-h-[32px] h-8 px-2.5 rounded-lg border border-border/80 bg-card text-foreground text-[12.5px] font-medium transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none';
+    'kc-toolbar-control flex items-center justify-between gap-1.5 min-h-[32px] h-8 px-2.5 rounded-[10px] border border-border bg-card text-foreground text-[12.5px] font-medium transition-colors hover:bg-accent/60 hover:border-[var(--kc-border-firm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none';
 
-  const dropdownCardClass = 'kc-toolbar-menu z-40 p-1.5 animate-fadeIn rounded-xl border border-border bg-card shadow-lg';
+  const dropdownCardClass = 'kc-toolbar-menu z-40 p-1.5 animate-fadeIn rounded-[16px] border border-[var(--kc-border-firm)] bg-card shadow-none';
   const dropdownHeaderClass = 'kc-toolbar-menu-heading px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border-b border-border/70 text-muted-foreground';
 
   const getOptionClass = (isActive: boolean) =>

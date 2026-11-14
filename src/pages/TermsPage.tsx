@@ -19,14 +19,14 @@ export const TermsPage: React.FC<TermsPageProps> = ({ onNavigate }) => {
       <a
         href={getPathForTab('practice')}
         onClick={(e) => go(e, 'practice')}
-        className="mb-6 inline-flex min-h-10 items-center gap-2 px-3.5 py-2 rounded-lg kc-btn-secondary text-xs font-semibold border transition"
+        className="mb-6 inline-flex min-h-10 items-center gap-2 px-3.5 py-2 rounded-[10px] border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold shadow-none transition-colors"
       >
-        <ArrowLeft className="w-4 h-4 kc-accent-text" />
+        <ArrowLeft className="w-4 h-4 text-muted-foreground" />
         <span>Back to Practice</span>
       </a>
 
-      <article className="p-6 sm:p-10 rounded-2xl glass-card border space-y-5">
-        <div className="flex items-center gap-2 text-xs font-bold kc-accent-text">
+      <article className="p-6 sm:p-10 rounded-[22px] bg-card border border-border shadow-none space-y-5">
+        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
           <FileText className="w-4 h-4" />
           <span>Service Agreement</span>
         </div>

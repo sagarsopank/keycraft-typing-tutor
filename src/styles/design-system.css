@@ -1,52 +1,91 @@
 :root {
-  --kc-bg-main: #F4F1EA; /* Pearl White canvas */
-  --kc-bg-card: #FFFFFF; /* Crisp Pearl reading surface */
-  --kc-bg-secondary: #EAE6DC; /* Soft Pearl tint */
-  --kc-bg-navy: #141B2D; /* Ink Navy feature panels */
-  --kc-text-primary: #141B2D; /* Ink Navy headlines & body text */
-  --kc-text-secondary: #475569; /* Muted Navy */
-  --kc-border-color: #DCD7CC; /* Fine Pearl border */
-  --kc-accent-primary: #FF5A4E; /* Electric Coral */
-  --kc-on-accent: #141B2D; /* Navy lettering on coral (5.57:1 contrast) */
-  --kc-accent-soft: rgba(255, 90, 78, 0.12);
-  --kc-accent-border: #FF5A4E;
-  --kc-coral: #FF5A4E;
-  --kc-navy: #141B2D;
-  --kc-pearl: #F4F1EA;
+  /* Zorcha Core Color Palette */
+  --kc-color-1: #1B1911; /* Deep Onyx - Primary Text & Primary CTA */
+  --kc-color-2: #5C6259; /* Muted Olive Slate - Secondary Text */
+  --kc-color-3: #686458; /* Warm Earth Taupe - Tertiary/Meta */
+  --kc-color-4: #8C8D7E; /* Firm Sage - Tactile Structure & Secondary CTA Border */
+  --kc-color-5: #D5D4CD; /* Soft Muted Stone - Card & Control Border */
+  --kc-color-6: #DEDFD9; /* Light Muted Neutral */
+  --kc-color-7: #E9DFD1; /* Warm Sand - Tactile Feature Surface / Chassis */
+  --kc-color-8: #E7E9D4; /* Pale Sage - Active Target Key & Accent Highlight */
+  --kc-color-9: #EEEAE1; /* Light Warm Accent */
+  --kc-color-10: #E9EDED; /* Subtle Neutral Border */
+  --kc-color-11: #F1F1F1; /* Secondary Soft Canvas */
+  --kc-color-12: #FAF9F6; /* Primary Canvas (Warm Alabaster) */
+  --kc-color-13: #FFFFFF; /* Pure White Reading Card Surface */
+
+  /* Semantic KeyCraft mappings (Light Mode) */
+  --kc-bg-main: var(--kc-color-12); /* #FAF9F6 Warm Alabaster canvas */
+  --kc-bg-card: var(--kc-color-13); /* #FFFFFF Crisp White reading surface */
+  --kc-bg-secondary: var(--kc-color-11); /* #F1F1F1 Soft secondary canvas */
+  --kc-surface-sand: var(--kc-color-7); /* #E9DFD1 Warm Sand tactile surface */
+  --kc-surface-sage: var(--kc-color-8); /* #E7E9D4 Pale Sage highlight */
+  --kc-bg-navy: var(--kc-color-7); /* Replaced old dark panels with Warm Sand */
+  --kc-text-primary: var(--kc-color-1); /* #1B1911 Deep Onyx headlines & body (16.27:1) */
+  --kc-text-secondary: var(--kc-color-2); /* #5C6259 Muted Olive Slate (5.45:1) */
+  --kc-text-tertiary: var(--kc-color-3); /* #686458 Warm Earth Taupe */
+  --kc-border-color: var(--kc-color-5); /* #D5D4CD Soft Muted Stone border */
+  --kc-border-firm: var(--kc-color-4); /* #8C8D7E Firm Sage border */
+  --kc-border-subtle: var(--kc-color-10); /* #E9EDED Neutral subtle border */
+  --kc-accent-primary: var(--kc-color-1); /* #1B1911 Deep Onyx Primary CTA */
+  --kc-on-accent: #FFFFFF; /* 17.42:1 AAA contrast on primary button */
+  --kc-accent-soft: var(--kc-color-8); /* #E7E9D4 Pale Sage active highlight */
+  --kc-accent-border: var(--kc-color-4); /* #8C8D7E Firm Sage outline */
+  --kc-coral: var(--kc-color-1);
+  --kc-navy: var(--kc-color-1);
+  --kc-pearl: var(--kc-color-12);
+
+  /* Status Colors: Red is strictly reserved for errors/resets */
   --kc-success: #166B46;
-  --kc-success-soft: #ECF8F0;
+  --kc-success-soft: var(--kc-color-8);
   --kc-danger: #B42336;
   --kc-danger-soft: #FDEEF0;
   --kc-warning: #855000;
   --kc-warning-soft: #FFF5E3;
-  --kc-chart-grid: #E2DDD3;
-  --kc-shadow-card: 0 1px 3px rgb(20 27 45 / 4%), 0 6px 18px rgb(20 27 45 / 3%);
-  --kc-overlay: rgb(20 27 45 / 55%);
+  --kc-chart-grid: var(--kc-color-5);
+  --kc-shadow-card: none; /* Tactile borders replace drop-shadows */
+  --kc-overlay: rgba(27, 25, 17, 0.55);
+
+  /* Pinned Radii Scale */
+  --radius-sm: 10px; /* buttons, inputs, keycaps, badges */
+  --radius-md: 16px; /* cards, dropdowns */
+  --radius-lg: 22px; /* hero panels, demo chassis, lead cards */
+  --radius-xl: 28px; /* dialogs, sheet drawers, modals */
+  --radius: 10px;
+
+  /* Motion */
+  --transition-base: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 0.1s ease-out;
 }
 html[data-color-mode="dark"] {
-  --kc-bg-main: #141B2D; /* Ink Navy dark-mode background */
-  --kc-bg-card: #1B2338; /* Elevated Ink Navy surface */
-  --kc-bg-secondary: #242E47; /* Secondary Navy panel */
-  --kc-bg-navy: #0E1320; /* Deepest Navy feature chassis */
-  --kc-text-primary: #F4F1EA; /* Pearl White text on navy panels */
-  --kc-text-secondary: #9EAABF; /* Muted Pearl text */
-  --kc-border-color: #2D374E; /* Subtle Navy border */
-  --kc-accent-primary: #FF5A4E; /* Electric Coral actions */
-  --kc-on-accent: #141B2D; /* Navy lettering on coral */
-  --kc-accent-soft: rgba(255, 90, 78, 0.18);
-  --kc-accent-border: #FF5A4E;
-  --kc-coral: #FF5A4E;
-  --kc-navy: #141B2D;
-  --kc-pearl: #F4F1EA;
+  --kc-bg-main: #1B1911; /* Deep Onyx dark-mode background */
+  --kc-bg-card: #252219; /* Elevated Deep Onyx card */
+  --kc-bg-secondary: #2E2B21; /* Secondary panel */
+  --kc-surface-sand: #363228;
+  --kc-surface-sage: #2C3026;
+  --kc-bg-navy: #15130D;
+  --kc-text-primary: #FAF9F6; /* Alabaster text */
+  --kc-text-secondary: #C4C3BA; /* Muted Light text */
+  --kc-text-tertiary: #9E9C90;
+  --kc-border-color: #3D392E;
+  --kc-border-firm: #5C6259;
+  --kc-border-subtle: #2D2A20;
+  --kc-accent-primary: #FAF9F6; /* Inverted Primary CTA */
+  --kc-on-accent: #1B1911;
+  --kc-accent-soft: #2C3026;
+  --kc-accent-border: #8C8D7E;
+  --kc-coral: #FAF9F6;
+  --kc-navy: #FAF9F6;
+  --kc-pearl: #FAF9F6;
   --kc-success: #6EE7B7;
-  --kc-success-soft: #133827;
+  --kc-success-soft: #183324;
   --kc-danger: #FDA4AF;
   --kc-danger-soft: #421D25;
   --kc-warning: #FCD34D;
   --kc-warning-soft: #3D3016;
-  --kc-chart-grid: #28334B;
-  --kc-shadow-card: 0 2px 4px rgb(0 0 0 / 22%), 0 8px 24px rgb(0 0 0 / 28%);
-  --kc-overlay: rgb(0 0 0 / 72%);
+  --kc-chart-grid: #332F25;
+  --kc-shadow-card: none;
+  --kc-overlay: rgba(0, 0, 0, 0.72);
 }
 html[data-high-contrast="true"] {
   --kc-bg-main: #FFFFFF;
@@ -76,7 +115,7 @@ html[data-color-mode="dark"][data-high-contrast="true"] {
   --kc-accent-cyan: var(--kc-accent-primary);
   --kc-play: var(--kc-text-primary);
   --kc-play-soft: var(--kc-bg-secondary);
-  --radius: 0.75rem; /* 12px controls */
+  --radius: 10px; /* 10px controls per Zorcha */
   --background: var(--kc-bg-main);
   --foreground: var(--kc-text-primary);
   --card: var(--kc-bg-card);
@@ -97,12 +136,12 @@ html[data-color-mode="dark"][data-high-contrast="true"] {
   --input: var(--kc-border-color);
   --ring: var(--kc-accent-primary);
   --chart-1: var(--kc-text-primary);
-  --chart-2: var(--kc-accent-primary);
+  --chart-2: var(--kc-color-4);
   --chart-3: var(--kc-success);
   --chart-4: var(--kc-warning);
   --chart-5: var(--kc-danger);
   --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-sans: var(--font-body);
 }
 html, body {
@@ -134,47 +173,86 @@ body,
 #root,
 * {
   scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
   -ms-overflow-style: none !important;
 }
-::-webkit-scrollbar,
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
-#root::-webkit-scrollbar,
-*::-webkit-scrollbar {
+
+::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
   background: transparent !important;
 }
-::-webkit-scrollbar-track,
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track,
-*::-webkit-scrollbar-track,
-::-webkit-scrollbar-thumb,
-html::-webkit-scrollbar-thumb,
-body::-webkit-scrollbar-thumb,
-*::-webkit-scrollbar-thumb,
-::-webkit-scrollbar-button,
-html::-webkit-scrollbar-button,
-body::-webkit-scrollbar-button,
-*::-webkit-scrollbar-button,
-::-webkit-scrollbar-corner,
-*::-webkit-scrollbar-corner {
+
+html::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
   background: transparent !important;
 }
-.no-scrollbar { scrollbar-width:none !important; -ms-overflow-style:none !important; }
-.no-scrollbar::-webkit-scrollbar { display:none !important; width:0 !important; height:0 !important; }
+
+body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+#root::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-track {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-corner {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+.no-scrollbar {
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+  -ms-overflow-style: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
 :focus-visible { outline:2px solid var(--kc-text-primary); outline-offset:3px; }
 ::selection { background:var(--kc-text-primary); color:var(--kc-bg-main); }
-[data-slot="button"],[data-slot="select-trigger"],[data-slot="input"],[data-slot="toggle-group-item"] { min-height:40px; border-radius:8px; font-size:14px; font-weight:500; }
-[data-slot="card"] { border-radius:12px; box-shadow:var(--kc-shadow-card); }
-[data-slot="card-title"] { font-size:16px; font-weight:600; }
-[data-slot="card-description"] { font-size:14px; line-height:1.5; }
+[data-slot="button"],[data-slot="select-trigger"],[data-slot="input"],[data-slot="toggle-group-item"] { min-height:40px; border-radius:10px; font-size:13px; font-weight:500; transition: var(--transition-base); }
+[data-slot="card"] { border-radius:16px; border:1px solid var(--border); box-shadow:none; }
+[data-slot="card-title"] { font-size:16px; font-weight:600; color:var(--kc-text-primary); }
+[data-slot="card-description"] { font-size:13px; line-height:1.5; color:var(--kc-text-secondary); }
 [data-slot="dialog-overlay"] { background:var(--kc-overlay); backdrop-filter:none; }
-[data-slot="dialog-content"] { max-height:calc(100dvh - 32px); overflow-y:auto; border:1px solid var(--border); }
+[data-slot="dialog-content"] { max-height:calc(100dvh - 32px); overflow-y:auto; border:1px solid var(--kc-border-firm); border-radius:28px; box-shadow:none; }
 @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
 .animate-fadeIn,.animate-scaleUp { animation:fadeIn 120ms ease-out; }
 @media (prefers-reduced-motion:reduce) {
