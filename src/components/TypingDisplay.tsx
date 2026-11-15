@@ -69,9 +69,9 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
   isScreenComplete,
   activeCharObj,
   displayStyle,
-  lessonTitle,
+  lessonTitle: _lessonTitle,
   levelNumber,
-  totalLevels,
+  totalLevels: _totalLevels,
   elapsedSeconds,
   minDurationSeconds,
   timeLimit,
@@ -170,25 +170,8 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
           : 'Drill completed'}
       </div>
 
-      {/* Top Metadata Row: Clean Lesson/Level + Game HUD (if Play) + Timer + Set */}
-      <div className={`flex flex-wrap items-center justify-between gap-2 ${displayStyle === 'falling-game' ? 'mb-1.5' : 'mb-2.5'}`}>
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span
-            className={`kc-practice-label text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border shrink-0 ${
-              ('bg-[#dceeff] text-[#0369A1] border-[#b4dbff]')
-            }`}
-          >
-            Level {levelNumber} / {totalLevels}
-          </span>
-          <span
-            className={`kc-practice-lesson text-xs font-bold leading-snug ${
-              ('text-[#15345C]')
-            }`}
-          >
-            {lessonTitle}
-          </span>
-        </div>
-
+      {/* Top Metadata Row: Game HUD (if Play) + Timer + Set */}
+      <div className={`flex flex-wrap items-center justify-end gap-2 ${displayStyle === 'falling-game' ? 'mb-1.5' : 'mb-2.5'}`}>
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           {isPaused && !isScreenComplete && !isGameOver && (
             <button

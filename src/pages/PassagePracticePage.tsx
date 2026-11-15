@@ -2,7 +2,6 @@ import { INPUT_ANCHOR, committedPassageInput } from '../utils/passageInput';
 import { returnFocusToActiveTyping } from '../hooks/useActivityFocus';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   Award,
   BarChart2,
@@ -21,8 +20,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
-  Target,
-  Zap
+  Target
 } from 'lucide-react';
 import {
   ActiveKeyInfo,
@@ -49,6 +47,7 @@ import {
   buildPassageStream
 } from '../utils/passageAnalysis';
 import { KeyboardChassis } from '../components/KeyboardChassis';
+import { PracticeStatsBar } from '../components/PracticeStatsBar';
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
 import { cn } from '@/src/lib/utils';
@@ -66,13 +65,6 @@ interface PassagePracticePageProps {
   onPracticeWeakKeys: () => void;
   onNavigate: (tab: NavTab) => void;
   onMenuOpenChange?: (isOpen: boolean) => void;
-}
-
-function formatCountdown(seconds: number): string {
-  const safe = Math.max(0, Math.ceil(seconds));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 }
 
 export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
@@ -1058,68 +1050,15 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
       {!analysisResult ? (
         <div className="w-full max-w-[880px] flex flex-col items-center gap-3">
           {/* Live Metrics Row (Compact, shift-free) */}
-          <div
-            className={cn(
-              'kc-passage-stats-bar w-full rounded-xl px-4 sm:px-6 py-2.5 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2 items-center justify-between select-none',
-              cardSurface
-            )}
-          >
-            {/* WPM */}
-            <div className="flex items-center justify-start sm:justify-center gap-2">
-              <Zap className="w-4 h-4 text-muted-foreground shrink-0" />
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">WPM</span>
-                <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-foreground min-w-[3.5ch] text-right">
-                  {totalKeystrokes === 0 ? '—' : liveMetrics.wpm}
-                </span>
-              </div>
-            </div>
-
-            {/* Accuracy */}
-            <div className="flex items-center justify-start sm:justify-center gap-2">
-              <Target className="w-4 h-4 text-[var(--kc-success)] shrink-0" />
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Accuracy</span>
-                <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-foreground min-w-[4.5ch] text-right">
-                  {totalKeystrokes === 0 ? '—' : `${liveMetrics.accuracy}%`}
-                </span>
-              </div>
-            </div>
-
-            {/* Mistakes */}
-            <div className="flex items-center justify-start sm:justify-center gap-2">
-              <AlertCircle
-                className={cn('w-4 h-4 shrink-0', errorCount > 0 ? 'text-[var(--kc-danger)]' : 'text-muted-foreground')}
-              />
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Mistakes</span>
-                <span
-                  className={cn(
-                    'text-xl sm:text-2xl font-bold font-mono tabular-nums min-w-[2.5ch] text-right',
-                    errorCount > 0 ? 'text-[var(--kc-danger)]' : 'text-foreground'
-                  )}
-                >
-                  {errorCount}
-                </span>
-              </div>
-            </div>
-
-            {/* Time Left */}
-            <div className="flex items-center justify-start sm:justify-center gap-2">
-              <Clock className="w-4 h-4 text-muted-foreground shrink-0" />
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Time Left</span>
-                <span
-                  className={cn(
-                    'text-xl sm:text-2xl font-bold font-mono tabular-nums min-w-[5.5ch] text-right',
-                    isPlaying && timeLeftSeconds <= 30 ? 'text-[var(--kc-warning)] font-extrabold animate-pulse' : 'text-foreground'
-                  )}
-                >
-                  {totalKeystrokes === 0 ? formatCountdown(durationSeconds) : formatCountdown(timeLeftSeconds)}
-                </span>
-              </div>
-            </div>
-          </div>
+          <PracticeStatsBar
+            wpm={liveMetrics.wpm}
+            accuracy={liveMetrics.accuracy}
+            mistakes={errorCount}
+            timeLeftSeconds={totalKeystrokes === 0 ? durationSeconds : timeLeftSeconds}
+            isIdle={totalKeystrokes === 0}
+            isPlaying={isPlaying}
+            className={cardSurface}
+          />
 
           {/* Interactive Multi-Line Passage Reading Frame */}
           <div

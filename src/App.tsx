@@ -22,6 +22,7 @@ import { Dialog, DialogContent, DialogTitle } from './components/ui/dialog';
 import { Header } from './components/Header';
 import { PracticeToolbar } from './components/PracticeToolbar';
 import { TypingDisplay } from './components/TypingDisplay';
+import { PracticeStatsBar } from './components/PracticeStatsBar';
 import { KeyboardChassis } from './components/KeyboardChassis';
 import { CompletionModal } from './components/CompletionModal';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
@@ -346,7 +347,6 @@ export default function App() {
           if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); setActiveTab(activeTab === 'practice' ? 'lessons' : 'student');
         }}>← {activeTab === 'practice' ? 'Back to lessons' : 'Student Home'}</a>
-        {activeTab === 'practice' && settings.showLiveHud && <span>{engine.stats.wpm} WPM · {engine.stats.accuracy}% accuracy</span>}
       </div>}
       {/* Primary Practice Workspace */}
       {activeTab === 'practice' && (
@@ -368,6 +368,21 @@ export default function App() {
           />
 
           <div className="w-full max-w-[820px] flex flex-col items-center">
+            {settings.showLiveHud && (
+              <PracticeStatsBar
+                wpm={engine.stats.wpm}
+                accuracy={engine.stats.accuracy}
+                mistakes={engine.stats.errorCount}
+                timeLeftSeconds={Math.max(
+                  0,
+                  (engine.timeLimit > 0 ? engine.timeLimit : engine.currentLevel.minDurationSeconds) -
+                    engine.stats.elapsedSeconds
+                )}
+                isIdle={engine.stats.typedCount === 0 && engine.cursorIndex === 0}
+                isPlaying={engine.isPlaying}
+              />
+            )}
+
             <TypingDisplay
               lessonId={engine.currentLesson.id}
               currentLevel={engine.currentLevel}
