@@ -883,7 +883,8 @@ export function LandingPage({
                       {[
                         'Get comfortable with J, F, and Space. Give your fingers a dependable place to begin.',
                         'Reach new letter keys while returning to familiar anchors. Grow your range with each session.',
-                        'Bring it together with punctuation, reviews, and more varied practice.'
+                        'Bring it together with punctuation, reviews, and more varied practice.',
+                        'Master official GCC Typing MSBTE practical exercises, 30 classic proverbs, and exam speed passages.'
                       ][index]}
                     </p>
                     <a href="/lessons" onClick={start} aria-label={`Explore ${stage.name} lessons`}>

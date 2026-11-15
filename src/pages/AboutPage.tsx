@@ -49,10 +49,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               <h2>Learn the Keys 1 Curriculum</h2>
             </div>
             <p className="text-xs kc-muted leading-relaxed">
-              Organized into three stages—<strong className="kc-text">Starting Out</strong>,{' '}
-              <strong className="kc-text">Reaching Out</strong>, and <strong className="kc-text">The Home Stretch</strong>—KeyCraft teaches
-              every letter, Space, Period, Comma, Semicolon, and Enter across 11 structured lessons
-              with 10 levels each (110 levels total).
+              Organized into four stages—<strong className="kc-text">Starting Out</strong>,{' '}
+              <strong className="kc-text">Reaching Out</strong>, <strong className="kc-text">The Home Stretch</strong>, and{' '}
+              <strong className="kc-text">GCC TBC Drills</strong>—KeyCraft teaches every letter, punctuation mark, and practical MSBTE typing exercises across 19 structured lessons with 10 levels each (190 levels total).
             </p>
           </div>
 

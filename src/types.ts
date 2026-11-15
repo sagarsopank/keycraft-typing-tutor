@@ -38,6 +38,7 @@ export type CurriculumSection =
   | 'Starting Out'
   | 'Reaching Out'
   | 'The Home Stretch'
+  | 'GCC TBC Drills'
   | 'Custom Drills';
 
 export type LessonStepType =

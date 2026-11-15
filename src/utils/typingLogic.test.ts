@@ -100,8 +100,8 @@ test('isLineWrapSlackKeystroke absorbs accidental space/enter at line starts', (
   assert.equal(isLineWrapSlackKeystroke(startWithEnter, 'Enter', 200), false);
 });
 
-test('Learn the Keys 1 curriculum implements the 5-step mastery loop across all 11 lessons x 10 levels', () => {
-  assert.equal(LESSONS.length, 11);
+test('Learn the Keys 1 curriculum implements the 5-step mastery loop across all 19 lessons x 10 levels', () => {
+  assert.equal(LESSONS.length, 19);
 
   const expectedSteps = [
     'learn',

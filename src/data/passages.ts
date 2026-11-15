@@ -112,6 +112,30 @@ const RAW_PASSAGES: ReadonlyArray<TypingPassage> = [
       'Sustained concentration works best in clear, bounded blocks rather than endless hours staring at a screen. Choosing one clear objective before opening your editor prevents aimless tab switching and gives your mind permission to settle into a single problem.',
       'During ten or fifteen minutes of uninterrupted typing, posture matters just as much as mental stamina. Keep your shoulders relaxed, wrists neutral rather than bent downward, and eyes scanning slightly ahead of the cursor so every sentence flows smoothly.'
     ]
+  },
+  {
+    id: 'msbte-peace-of-mind',
+    title: 'Peace of Mind (GCC MSBTE)',
+    category: 'Career & Focus',
+    difficulty: 'Steady',
+    estimatedWpmGoal: 40,
+    summary: 'Classic MSBTE examination speed passage exploring mental peace, health, and steady habits.',
+    paragraphs: [
+      'Of all things desired by man, peace of mind is the most important. Neither health nor wealth, neither fame nor can status be a substitute for this most valuable asset.',
+      'Many people are apparently in good health and yet they feel miserable because their mind is not at peace. A man may accumulate an immense fortune but, in the absence of mental peace, he cannot enjoy it. Yoga exercises solve this problem.'
+    ]
+  },
+  {
+    id: 'msbte-living-is-an-art',
+    title: 'Living is an Art (GCC MSBTE)',
+    category: 'Everyday & Stories',
+    difficulty: 'Balanced',
+    estimatedWpmGoal: 45,
+    summary: 'Classic MSBTE speed test passage on attitude, endurance, and purpose in life.',
+    paragraphs: [
+      'Living is an art. It is the most complicated art as it based upon the scientific application of the good principles of living, which govern the behavior and attitude of a human being. Life has various aims for various people, to some it is just empty dream, to others it is zeal, pleasure and duty.',
+      'Some live for enjoyment. They would like to ear, drink and be merry without caring for tomorrow, which they think may not come. For them, life is not a serious journey through years. In actual life, however, there are very few people who can themselves enjoy so easily, for life is not just a bed of roses, it has many thorns around.'
+    ]
   }
 ];
 

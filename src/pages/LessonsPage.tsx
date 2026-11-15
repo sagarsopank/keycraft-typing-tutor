@@ -9,11 +9,10 @@ function duration(seconds: number) {
 }
 
 function getCardSpanClass(count: number): string {
-  if (count === 4) return 'span-3'; // 2x2 grid on desktop
-  if (count === 3) return 'span-2'; // 3 cards in one row
-  if (count === 2) return 'span-3'; // 2 cards in one row
+  if (count === 4 || count === 8 || count === 2) return 'span-3'; // 2 cards per row (2x2 or 2x4 grid on desktop)
+  if (count === 3 || count === 6) return 'span-2'; // 3 cards in one row
   if (count === 1) return 'span-6'; // full banner
-  return 'span-2';
+  return 'span-3';
 }
 
 export function LessonsPage({ summaries, activeIndex, onOpen, onChoose, onWeakKeys }: {
