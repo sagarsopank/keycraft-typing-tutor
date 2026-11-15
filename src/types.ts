@@ -48,7 +48,7 @@ export type LessonStepType =
   | 'play'
   | 'section-review';
 
-export type LevelDisplayStyle = 'tiles' | 'falling-game';
+export type LevelDisplayStyle = 'tiles' | 'text' | 'falling-game';
 
 export interface LessonLevel {
   levelNumber: number;

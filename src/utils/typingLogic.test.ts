@@ -134,7 +134,7 @@ test('Learn the Keys 1 curriculum implements the 5-step mastery loop across all 
       if (lvl.step === 'play') {
         assert.equal(lvl.style, 'falling-game');
       } else {
-        assert.equal(lvl.style, 'tiles');
+        assert.ok(lvl.style === 'tiles' || lvl.style === 'text');
       }
 
       // Step 2 (Review) repeats ONLY the step's focusKeys (plus Space word-group separators)

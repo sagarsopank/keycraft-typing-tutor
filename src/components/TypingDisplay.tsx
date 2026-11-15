@@ -1,5 +1,5 @@
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
-import { Clock, Flame, Shield } from 'lucide-react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Clock, Flame, Shield, AlignLeft, LayoutGrid } from 'lucide-react';
 import {
   CharacterStatus,
   FlatChar,
@@ -121,12 +121,45 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
   const charProgress = flatChars.length > 0 ? Math.min(100, (cursorIndex / flatChars.length) * 100) : 0;
   const progressPercent = targetSeconds > 0 ? Math.min(100, Math.max(timeProgress, charProgress * 0.25)) : charProgress;
 
+  // View mode switcher: default to 'flow' for text levels, 'tiles' for tile drills
+  const [viewOverride, setViewOverride] = useState<'flow' | 'tiles' | null>(null);
+
+  useEffect(() => {
+    setViewOverride(null);
+  }, [lessonId, levelNumber, displayStyle]);
+
+  const effectiveMode: 'flow' | 'tiles' =
+    viewOverride ?? (displayStyle === 'text' ? 'flow' : 'tiles');
+
+  const activeCharRef = useRef<HTMLSpanElement | null>(null);
+  const flowContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (effectiveMode !== 'flow' || !activeCharRef.current || !flowContainerRef.current) return;
+    const container = flowContainerRef.current;
+    const activeEl = activeCharRef.current;
+
+    const elTop = activeEl.offsetTop;
+    const elHeight = activeEl.offsetHeight;
+    const containerHeight = container.clientHeight;
+
+    const targetScroll = Math.max(0, elTop - containerHeight / 2 + elHeight / 2);
+    if (Math.abs(container.scrollTop - targetScroll) > 12) {
+      container.scrollTo({ top: targetScroll, behavior: 'smooth' });
+    }
+  }, [cursorIndex, effectiveMode]);
+
   // 8-tile row chunk calculation
   const safeIdx = Math.min(cursorIndex, Math.max(0, flatChars.length - 1));
   const chunkStart = Math.floor(safeIdx / TILES_PER_ROW) * TILES_PER_ROW;
   const activeTiles = flatChars.slice(chunkStart, chunkStart + TILES_PER_ROW);
   const totalChunks = Math.max(1, Math.ceil(flatChars.length / TILES_PER_ROW));
   const currentChunkDisplay = Math.min(totalChunks, Math.floor(safeIdx / TILES_PER_ROW) + 1);
+
+  // Flow mode word progress
+  const totalWords = flatChars.map((f) => f.char).join('').trim().split(/\s+/).filter(Boolean).length;
+  const typedText = flatChars.slice(0, cursorIndex).map((f) => f.char).join('');
+  const completedWords = typedText.trim().split(/\s+/).filter(Boolean).length;
 
   const fontFamilyStyle = resolveLessonFontStyle(fontFamily, dyslexicFont);
 
@@ -138,6 +171,15 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
       : fontSize === 'large'
       ? 'text-[28px] sm:text-[34px]'
       : 'text-[30px] sm:text-[38px]';
+
+  const flowFontSizeClass =
+    fontSize === 'small'
+      ? 'text-[17px] sm:text-[20px] leading-[1.75]'
+      : fontSize === 'standard'
+      ? 'text-[20px] sm:text-[24px] leading-[1.8]'
+      : fontSize === 'large'
+      ? 'text-[23px] sm:text-[27px] leading-[1.85]'
+      : 'text-[26px] sm:text-[31px] leading-[1.9]';
 
   return (
     <div
@@ -246,20 +288,115 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
               {targetSeconds > 0 ? ` / ${formatClock(targetSeconds)}` : ''}
             </span>
           </span>
-          {displayStyle === 'tiles' && (
+          {displayStyle !== 'falling-game' && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setViewOverride(effectiveMode === 'flow' ? 'tiles' : 'flow');
+                onFocusClick();
+              }}
+              className="kc-view-toggle text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 cursor-pointer bg-white/80 dark:bg-zinc-800/80 hover:bg-white dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 border-slate-300/80 dark:border-zinc-700 shadow-sm"
+              title="Toggle between Natural Text Flow and Card Tiles"
+            >
+              {effectiveMode === 'flow' ? (
+                <>
+                  <AlignLeft className="w-3 h-3 text-[#1c92e6]" />
+                  <span>Text Flow</span>
+                </>
+              ) : (
+                <>
+                  <LayoutGrid className="w-3 h-3 text-[#1c92e6]" />
+                  <span>Card Tiles</span>
+                </>
+              )}
+            </button>
+          )}
+
+          {displayStyle !== 'falling-game' && effectiveMode === 'tiles' && (
             <span
-              className={`kc-practice-set hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                ('text-[#475569] bg-[#f1f5f9]')
-              }`}
+              className="kc-practice-set hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full text-[#475569] bg-[#f1f5f9]"
             >
               Set {currentChunkDisplay} / {totalChunks}
+            </span>
+          )}
+
+          {displayStyle !== 'falling-game' && effectiveMode === 'flow' && totalWords > 0 && (
+            <span
+              className="kc-practice-set hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full text-[#475569] bg-[#f1f5f9]"
+            >
+              Word {Math.min(totalWords, completedWords)} / {totalWords}
             </span>
           )}
         </div>
       </div>
 
+      {/* STYLE 3: NATURAL TEXT FLOW CANVAS */}
+      {displayStyle !== 'falling-game' && effectiveMode === 'flow' && (
+        <div
+          ref={flowContainerRef}
+          style={{
+            ...fontFamilyStyle,
+            minHeight: '104px',
+            maxHeight: '136px'
+          }}
+          className="kc-practice-flow-viewport relative w-full rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 p-4 sm:p-5 overflow-y-auto no-scrollbar font-mono select-none my-1 shadow-inner"
+        >
+          <div className={`whitespace-pre-wrap break-words tracking-wide ${flowFontSizeClass}`}>
+            {flatChars.map((tile) => {
+              const idx = tile.globalIdx;
+              const status = charStates[idx];
+              const isCurrent = idx === cursorIndex && !isScreenComplete;
+              const isErrorFlash = errorFlashIndex === idx;
+              const isSpace = tile.char === ' ';
+              const isEnter = tile.char === '\n';
+
+              let charClass = 'text-slate-400 dark:text-zinc-500';
+              if (isCurrent) {
+                if (isErrorFlash) {
+                  charClass = 'text-white bg-rose-500 rounded-[3px] ring-2 ring-rose-400 font-bold';
+                } else {
+                  charClass = 'text-slate-900 dark:text-white font-semibold bg-[#1c92e6]/25 dark:bg-[#1c92e6]/35 ring-1 ring-[#1c92e6]/60 rounded-[3px]';
+                }
+              } else if (status === 'correct') {
+                charClass = 'text-emerald-600 dark:text-emerald-400 font-medium';
+              } else if (status === 'corrected') {
+                charClass = 'text-amber-600 dark:text-amber-400 font-medium';
+              } else if (status === 'wrong' || status === 'error') {
+                charClass = 'text-rose-600 dark:text-rose-400 bg-rose-500/15 rounded-[2px] font-semibold underline decoration-rose-500';
+              }
+
+              return (
+                <React.Fragment key={idx}>
+                  {isCurrent && (
+                    <span
+                      aria-hidden="true"
+                      className="kc-flow-caret inline-block w-[2.5px] h-[1.15em] bg-[#1c92e6] align-middle -mr-[2.5px] relative z-10 rounded-full animate-pulse"
+                    />
+                  )}
+                  <span
+                    ref={isCurrent ? activeCharRef : undefined}
+                    id={`char-cell-${idx}`}
+                    data-char-idx={idx}
+                    className={`relative inline transition-colors duration-75 ${charClass}`}
+                  >
+                    {isSpace && (status === 'wrong' || status === 'error') ? (
+                      <span className="text-rose-500 font-bold">·</span>
+                    ) : isEnter ? (
+                      <span className="text-xs opacity-60">↵{'\n'}</span>
+                    ) : (
+                      tile.char
+                    )}
+                  </span>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* STYLE 1: 8-TILE HORIZONTAL CARD STRIP */}
-      {displayStyle === 'tiles' && (
+      {displayStyle !== 'falling-game' && effectiveMode === 'tiles' && (
         <div
           className="flex items-center justify-center gap-1 sm:gap-2.5 py-3 sm:py-4 min-h-[104px]"
           style={fontFamilyStyle}
