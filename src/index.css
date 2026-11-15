@@ -5,6 +5,7 @@
 @import "./styles/surfaces.css";
 @import "./styles/app.css";
 @import "./styles/layout.css";
+@import "./styles/student.css";
 @import "./styles/keyboard-preserved.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

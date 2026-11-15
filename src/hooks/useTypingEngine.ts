@@ -449,9 +449,11 @@ export function useTypingEngine(params: UseTypingEngineParams) {
   const drillScopeRef = useRef(userId);
   useEffect(() => {
     if (drillScopeRef.current === userId) return;
+    const previousUser = drillScopeRef.current;
     drillScopeRef.current = userId;
+    if (previousUser === null && userId && activeTab === 'practice') return;
     resetDrillState(currentLessonIdx, currentLevelIdx, lessonsList);
-  }, [userId, currentLessonIdx, currentLevelIdx, lessonsList, resetDrillState]);
+  }, [userId, activeTab, currentLessonIdx, currentLevelIdx, lessonsList, resetDrillState]);
 
   const loadLevel = useCallback(
     (lessonIdx: number, levelIdx = 0) => {
@@ -853,7 +855,7 @@ export function useTypingEngine(params: UseTypingEngineParams) {
 
       if (authModalOpen) return;
       // The marketing demo owns its own input; no practice shortcuts run here.
-      if (activeTab === 'home') return;
+      if (activeTab !== 'practice') return;
       const targetEl = e.target as HTMLElement | null;
       const targetTag = targetEl?.tagName;
       if (
@@ -887,27 +889,24 @@ export function useTypingEngine(params: UseTypingEngineParams) {
         return;
       }
 
-      if (activeTab !== 'practice') {
-        if (
-          e.key === 'Escape' &&
-          activeTab !== 'reset-password' &&
-          activeTab !== 'passages' &&
-          activeTab !== 'typing-test' &&
-          !isThemeMenuOpen
-        ) {
-          setActiveTab('practice');
-        }
-        return;
-      }
-
       if (isToolbarMenuOpen || isThemeMenuOpen) {
         return;
       }
 
       if (e.key === 'Tab') return;
 
-      // Preserve native keyboard activation and navigation for every UI control.
-      if (targetEl?.closest?.('button, a, [role="button"]')) return;
+      // Preserve native keyboard activation (Enter) and navigation (Tab) for UI controls.
+      // If a student types a character while focus is on an interface button (e.g. after clicking
+      // the appearance toggle or toolbar), blur the button, focus the drill, and continue typing.
+      if (targetEl?.closest?.('button, a, [role="button"]')) {
+        if (e.key === 'Enter' || (e.key === ' ' && targetEl.closest('a'))) return;
+        if (e.key.length === 1 || e.key === 'Backspace') {
+          targetEl.blur?.();
+          document.querySelector<HTMLElement>('[data-activity-input]')?.focus({ preventScroll: true });
+        } else {
+          return;
+        }
+      }
 
       if (IGNORED_NON_TYPING_KEYS.has(e.key) || /^F\d{1,2}$/.test(e.key)) {
         return;

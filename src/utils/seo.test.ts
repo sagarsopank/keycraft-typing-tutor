@@ -13,6 +13,10 @@ import { NavTab } from '../types';
 
 test('resolveTabFromLocation maps clean URL paths, trailing slashes, and case variants', () => {
   assert.equal(resolveTabFromLocation('/'), 'home');
+  assert.equal(resolveTabFromLocation('/student'), 'student');
+  assert.equal(getPathForTab('student'), '/student');
+  assert.match(ROUTE_SEO_META.student.robots, /noindex/);
+  assert.ok(!INDEXABLE_PRERENDER_TABS.includes('student'));
   assert.equal(resolveTabFromLocation('/index.html'), 'home');
   assert.equal(resolveTabFromLocation('/practice'), 'practice');
   assert.equal(resolveTabFromLocation('/PRACTICE/'), 'practice');

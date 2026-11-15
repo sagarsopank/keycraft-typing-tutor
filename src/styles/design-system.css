@@ -51,8 +51,20 @@ h1 { font-weight:650; }
 html[data-dyslexic="true"] { --font-sans:'OpenDyslexic',system-ui,sans-serif; }
 .kc-title,.kc-text { color:var(--kc-text-primary); }
 .kc-muted { color:var(--kc-text-secondary); }
-.no-scrollbar { scrollbar-width:none; }
-.no-scrollbar::-webkit-scrollbar { display:none; }
+/* Universal scrollbar removal across all elements and browsers while retaining smooth scroll behavior */
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar { scrollbar-width:none !important; -ms-overflow-style:none !important; }
+.no-scrollbar::-webkit-scrollbar { display:none !important; width:0 !important; height:0 !important; }
 :focus-visible { outline:2px solid var(--kc-text-primary); outline-offset:3px; }
 ::selection { background:var(--kc-text-primary); color:var(--kc-bg-main); }
 [data-slot="button"],[data-slot="select-trigger"],[data-slot="input"],[data-slot="toggle-group-item"] { min-height:40px; border-radius:8px; font-size:14px; font-weight:500; }

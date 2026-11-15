@@ -420,8 +420,27 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
       if (finalResultRef.current || interactionBlocked) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      const activeTag = document.activeElement?.tagName;
-      if (activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      const activeEl = document.activeElement;
+      if (
+        (activeEl?.tagName === 'INPUT' ||
+          activeEl?.tagName === 'TEXTAREA' ||
+          activeEl?.tagName === 'SELECT' ||
+          activeEl?.closest('[role="dialog"]')) &&
+        activeEl !== hiddenInputRef.current
+      ) {
+        return;
+      }
+
+      if (activeEl?.closest('button, a, [role="button"]')) {
+        if (e.key === 'Enter' || (e.key === ' ' && activeEl.closest('a'))) return;
+        if (e.key.length === 1 || e.key === 'Backspace') {
+          (activeEl as HTMLElement).blur?.();
+          hiddenInputRef.current?.focus();
+        } else {
+          return;
+        }
+      }
+
       if (document.activeElement === hiddenInputRef.current) return;
 
       if (e.key === 'Escape') {
@@ -711,6 +730,7 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
             >
               {/* Hidden mobile / IME friendly input */}
               <input
+                data-activity-input
                 ref={hiddenInputRef}
                 type="text"
                 autoComplete="off"

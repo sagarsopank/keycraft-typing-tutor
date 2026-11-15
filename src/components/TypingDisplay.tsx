@@ -142,10 +142,12 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
   return (
     <div
       onClick={onFocusClick}
+      onFocus={onFocusClick}
       role="region"
       aria-label="Typing Practice Area"
       data-high-contrast={highContrast ? 'true' : undefined}
       data-paused={!isFocused || isPaused ? 'true' : undefined}
+      data-activity-input
       tabIndex={0}
       className={`kc-typing-display relative w-full max-w-[820px] rounded-xl transition-all duration-150 ${
         displayStyle === 'falling-game' ? 'z-10 pt-2.5 pb-2.5' : 'pt-3 pb-3.5'

@@ -1,8 +1,9 @@
 import React, { memo } from 'react';
-import { Settings } from 'lucide-react';
+import { Keyboard, Settings } from 'lucide-react';
 import { ActiveKeyInfo, AppSettings, KeyDefinition, KeyboardStyle } from '../types';
 import { KEYBOARD_ROWS, FINGER_ZONE_COLORS, FINGER_ZONE_COLORS_HIGH_CONTRAST, FINGER_ZONE_COLORS_CLAY } from '../data/keyboard';
 import { HandsOverlay } from './HandsOverlay';
+import { saveSettingsToStorage } from '../utils/settingsStorage';
 
 // The keyboard keeps its established non-Clay rendering independently of app mode.
 const isClay = false;
@@ -16,6 +17,7 @@ interface KeyboardChassisProps {
   settings: AppSettings;
   onKeyClick: (char: string, code: string) => void;
   onOpenSettings?: () => void;
+  onUpdateSettings?: (updater: (prev: AppSettings) => AppSettings) => void;
 }
 
 // Home row resting keys that have subtle resting warmth/guides
@@ -287,18 +289,28 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
   highlightBumps = false,
   settings,
   onKeyClick,
-  onOpenSettings
+  onOpenSettings,
+  onUpdateSettings
 }) => {
   const keyboardRootRef = React.useRef<HTMLDivElement | null>(null);
   const modifierTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [scale, setScale] = React.useState(1);
-  const [showMobilePreview, setShowMobilePreview] = React.useState(true);
+  const [showMobilePreview, setShowMobilePreview] = React.useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : false
+  );
   const [isVirtualShiftActive, setIsVirtualShiftActive] = React.useState(false);
   const [isVirtualCapsActive, setIsVirtualCapsActive] = React.useState(false);
   const [modifierPress, setModifierPress] = React.useState<{ code: string | null; seq: number }>({
     code: null,
     seq: 0
   });
+
+  const handleToggleHands = React.useCallback(() => {
+    const nextShowHands = !settings.showHands;
+    const nextSettings: AppSettings = { ...settings, showHands: nextShowHands };
+    saveSettingsToStorage(nextSettings);
+    onUpdateSettings?.((prev) => ({ ...prev, showHands: nextShowHands }));
+  }, [settings, onUpdateSettings]);
 
   const handleVisualModifierPress = React.useCallback((code: string) => {
     if (modifierTimerRef.current) clearTimeout(modifierTimerRef.current);
@@ -348,6 +360,11 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const toolbarHeight = 38;
+  const keyboardPanelHeight = 276;
+  const extraWristHeight = 124;
+  const unscaledHeight = toolbarHeight + keyboardPanelHeight + (settings.showHands ? extraWristHeight : 0);
+
   return (
     <section
       aria-label="Interactive Virtual Keyboard"
@@ -361,9 +378,10 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
           type="button"
           onClick={() => setShowMobilePreview((v) => !v)}
           aria-expanded={showMobilePreview}
-          className="px-3 py-1 rounded-full kc-btn-secondary border text-[11px] font-bold transition"
+          className="px-3.5 py-1.5 rounded-full kc-btn-secondary border text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition shadow-sm"
         >
-          {showMobilePreview ? 'Hide Keyboard Preview' : 'Show Keyboard Preview'}
+          <Keyboard className="w-3.5 h-3.5" />
+          <span>{showMobilePreview ? 'Hide Keyboard Guide' : 'Show Keyboard Guide'}</span>
         </button>
       </div>
 
@@ -371,9 +389,9 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
       <div
         style={{
           width: Math.round(744 * scale),
-          height: Math.round(350 * scale)
+          height: Math.round(unscaledHeight * scale)
         }}
-        className={`relative overflow-visible mx-auto ${showMobilePreview ? 'block' : 'hidden sm:block'}`}
+        className={`relative mx-auto transition-[height] duration-200 ${showMobilePreview ? 'block' : 'hidden sm:block'}`}
       >
         <div
           ref={keyboardRootRef}
@@ -381,100 +399,111 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
             transform: `scale(${scale})`,
             transformOrigin: 'top left',
             width: 744,
-            height: 350
+            height: unscaledHeight
           }}
           className="relative origin-top-left"
         >
-          {/* Chassis Outer Shell: Clay, Glass, Marble, or Classic (exact 18px horizontal / 26px top inset) */}
-          <div
-            className={`kc-keyboard-shell w-[744px] rounded-[36px] px-[16px] pt-[24px] pb-[18px] relative transition-colors duration-200 ${
-              settings.highContrast
-                ? 'bg-[#cbd5e1] border-2 border-[#64748b]'
-                : (isClay
-                ? 'bg-[#ADD8E6] border-2 border-white/80 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.65),inset_-4px_-4px_8px_rgba(0,0,0,0.1),8px_8px_16px_rgba(0,0,0,0.15)]'
-                : settings.keyboardStyle === 'marble'
-                ? 'bg-gradient-to-br from-[#f8fafc] via-[#edf2f7] to-[#e2e8f0] border-2 border-white/95 shadow-[0_20px_50px_rgba(15,23,42,0.14),inset_0_2px_4px_rgba(255,255,255,0.95)]'
-                : settings.keyboardStyle === 'classic'
-                ? 'bg-[#e2e8f0] border-2 border-[#cbd5e1] shadow-[0_20px_45px_rgba(15,23,42,0.15),inset_0_2px_5px_rgba(255,255,255,0.8)]'
-                : 'glass-keyboard')
-            }`}
-          >
-            {/* Top-right Keyboard Settings Link inside Bezel (matches reference layout) */}
+          {/* 1. Compact toolbar above the key grid with clear gap before number row */}
+          <div className="w-[744px] flex items-center justify-between px-3 h-7 mb-2.5">
+            <label className="kc-keyboard-hands-toggle inline-flex items-center gap-2 cursor-pointer select-none text-[12px] font-medium text-foreground/85 hover:text-foreground transition-colors">
+              <input
+                type="checkbox"
+                checked={settings.showHands}
+                onChange={handleToggleHands}
+                aria-label="Show hands guide"
+                className="w-4 h-4 rounded border-border text-primary focus:ring-1 focus:ring-primary cursor-pointer accent-primary"
+              />
+              <span>Show hands</span>
+            </label>
+
             {onOpenSettings && (
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className={`kc-keyboard-settings absolute top-[5px] right-[18px] inline-flex items-center gap-1 text-[11px] font-semibold underline underline-offset-2 transition z-30 focus:outline-none focus-visible:ring-2 rounded px-1 ${
-                  (isClay
-                    ? 'text-[#374151] hover:text-[#6D28D9] focus-visible:ring-[#6D28D9]'
-                    : 'text-[#475569] hover:text-[#087bee] focus-visible:ring-[#168bff]')
-                }`}
+                className="kc-keyboard-settings inline-flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 rounded px-1.5 py-0.5"
               >
-                <Settings className="w-3 h-3" />
+                <Settings className="w-3.5 h-3.5" />
                 <span>Keyboard Settings</span>
               </button>
             )}
+          </div>
 
-            {/* 5 Rows of Mechanical Chiclet Keycaps */}
-            <div className="flex flex-col gap-[6px]">
-              {KEYBOARD_ROWS.map((row, rowIdx) => (
-                <div key={rowIdx} className="flex items-center justify-between">
-                  {row.map((keyObj) => {
-                    const isTargetKey = activeKeyInfo.keyId === keyObj.id;
-                    const isTargetShift = activeKeyInfo.shiftId === keyObj.id;
-                    const isPhysicallyPressed = pressedPhysicalKey === keyObj.id;
-                    const isHighlighted = isTargetKey || isTargetShift;
+          {/* 2. Key Grid container holding Keyboard Shell + Hands Overlay */}
+          <div className="relative w-[744px]">
+            {/* Chassis Outer Shell: Clay, Glass, Marble, or Classic */}
+            <div
+              className={`kc-keyboard-shell w-[744px] rounded-[32px] sm:rounded-[36px] px-[16px] py-[16px] relative transition-colors duration-200 ${
+                settings.highContrast
+                  ? 'bg-[#cbd5e1] border-2 border-[#64748b]'
+                  : (isClay
+                  ? 'bg-[#ADD8E6] border-2 border-white/80 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.65),inset_-4px_-4px_8px_rgba(0,0,0,0.1),8px_8px_16px_rgba(0,0,0,0.15)]'
+                  : settings.keyboardStyle === 'marble'
+                  ? 'bg-gradient-to-br from-[#f8fafc] via-[#edf2f7] to-[#e2e8f0] border-2 border-white/95 shadow-[0_20px_50px_rgba(15,23,42,0.14),inset_0_2px_4px_rgba(255,255,255,0.95)]'
+                  : settings.keyboardStyle === 'classic'
+                  ? 'bg-[#e2e8f0] border-2 border-[#cbd5e1] shadow-[0_20px_45px_rgba(15,23,42,0.15),inset_0_2px_5px_rgba(255,255,255,0.8)]'
+                  : 'glass-keyboard')
+              }`}
+            >
+              {/* 5 Rows of Mechanical Chiclet Keycaps */}
+              <div className="flex flex-col gap-[6px]">
+                {KEYBOARD_ROWS.map((row, rowIdx) => (
+                  <div key={rowIdx} className="flex items-center justify-between">
+                    {row.map((keyObj) => {
+                      const isTargetKey = activeKeyInfo.keyId === keyObj.id;
+                      const isTargetShift = activeKeyInfo.shiftId === keyObj.id;
+                      const isPhysicallyPressed = pressedPhysicalKey === keyObj.id;
+                      const isHighlighted = isTargetKey || isTargetShift;
 
-                    const fingerBgColor =
-                      settings.colorCodedKeys && !isHighlighted
-                        ? settings.highContrast
-                          ? FINGER_ZONE_COLORS_HIGH_CONTRAST[keyObj.finger]
-                          : (isClay
-                          ? FINGER_ZONE_COLORS_CLAY[keyObj.finger]
-                          : FINGER_ZONE_COLORS[keyObj.finger])
-                        : undefined;
+                      const fingerBgColor =
+                        settings.colorCodedKeys && !isHighlighted
+                          ? settings.highContrast
+                            ? FINGER_ZONE_COLORS_HIGH_CONTRAST[keyObj.finger]
+                            : (isClay
+                            ? FINGER_ZONE_COLORS_CLAY[keyObj.finger]
+                            : FINGER_ZONE_COLORS[keyObj.finger])
+                          : undefined;
 
-                    return (
-                      <KeyCap
-                        key={keyObj.id}
-                        keyObj={keyObj}
-                        isHighlighted={isHighlighted}
-                        isPhysicallyPressed={isPhysicallyPressed}
-                        isVirtualShiftActive={isVirtualShiftActive}
-                        effectiveCaps={effectiveCaps}
-                        highlightBumps={highlightBumps}
-                        fingerBgColor={fingerBgColor}
-                        highContrast={settings.highContrast}
-                        keyboardStyle={settings.keyboardStyle}
-                        
-                        isClay={isClay}
-                        onKeyClick={onKeyClick}
-                        onVisualModifierPress={handleVisualModifierPress}
-                        onToggleVirtualShift={handleToggleVirtualShift}
-                        onToggleVirtualCaps={handleToggleVirtualCaps}
-                        onConsumeVirtualShift={handleConsumeVirtualShift}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
+                      return (
+                        <KeyCap
+                          key={keyObj.id}
+                          keyObj={keyObj}
+                          isHighlighted={isHighlighted}
+                          isPhysicallyPressed={isPhysicallyPressed}
+                          isVirtualShiftActive={isVirtualShiftActive}
+                          effectiveCaps={effectiveCaps}
+                          highlightBumps={highlightBumps}
+                          fingerBgColor={fingerBgColor}
+                          highContrast={settings.highContrast}
+                          keyboardStyle={settings.keyboardStyle}
+                          isClay={isClay}
+                          onKeyClick={onKeyClick}
+                          onVisualModifierPress={handleVisualModifierPress}
+                          onToggleVirtualShift={handleToggleVirtualShift}
+                          onToggleVirtualCaps={handleToggleVirtualCaps}
+                          onConsumeVirtualShift={handleConsumeVirtualShift}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
+
+            {/* 3. Realistic 3D Skinned & Skeletal Hands Overlay: anchored to key grid, wrists extend below panel */}
+            {settings.showHands && (
+              <HandsOverlay
+                activeKeyInfo={activeKeyInfo}
+                isPressing={Boolean(effectivePressedKey)}
+                pressedKey={effectivePressedKey}
+                pressSeq={effectivePressSeq}
+                keyboardRef={keyboardRootRef}
+                opacity={settings.handOpacity}
+                skinTone={settings.skinTone}
+                visible={settings.showHands}
+              />
+            )}
           </div>
         </div>
-
-        {/* Realistic 3D Skinned & Skeletal Hands Overlay (graceful SVG fallback if WebGL unavailable) */}
-        {settings.showHands && (
-          <HandsOverlay
-            activeKeyInfo={activeKeyInfo}
-            isPressing={Boolean(effectivePressedKey)}
-            pressedKey={effectivePressedKey}
-            pressSeq={effectivePressSeq}
-            keyboardRef={keyboardRootRef}
-            opacity={settings.handOpacity}
-            skinTone={settings.skinTone}
-            visible={settings.showHands}
-          />
-        )}
       </div>
     </section>
   );

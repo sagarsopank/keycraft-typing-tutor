@@ -7,12 +7,14 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from './ui/dialog';
 
 const NAV_ITEMS: Array<{ tab: NavTab; label: string }> = [
-  { tab: 'practice', label: 'Practice' }, { tab: 'lessons', label: 'Lessons' },
+  { tab: 'student', label: 'Student Home' }, { tab: 'lessons', label: 'Lessons' },
   { tab: 'passages', label: 'Passages' }, { tab: 'typing-test', label: 'Speed Test' },
   { tab: 'stats', label: 'Stats' }
 ];
 interface HeaderProps {
   activeTab: NavTab;
+  onActivitySettings: () => void;
+  onAccountOpenChange: (open: boolean) => void;
   onTabChange: (tab: NavTab) => void;
   stats: TypingStats;
   xpBonusAnim?: boolean;
@@ -28,7 +30,7 @@ interface HeaderProps {
   onNavigationMenuOpenChange?: (isOpen: boolean) => void;
 }
 const DEFAULT_SYNC: CloudSyncStatus = { state: 'idle', pendingCount: 0, lastSyncedAt: null, lastError: null };
-export function Header({ activeTab, onTabChange, stats, showLiveHud = false, isAuthenticated = false,
+export function Header({ activeTab, onTabChange, stats, onActivitySettings, onAccountOpenChange, isAuthenticated = false,
   isAuthLoading = false, profile = null, syncStatus = DEFAULT_SYNC, onOpenAuthModal,
   onSignOut, onSyncNow, onUpdateDisplayName, onNavigationMenuOpenChange }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,6 +48,18 @@ export function Header({ activeTab, onTabChange, stats, showLiveHud = false, isA
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault(); setMenuOpen(false); onTabChange(tab);
     }}>{label}</a>;
+  const focused = activeTab === 'practice' || activeTab === 'passages' || activeTab === 'typing-test';
+  const accountControl = <AccountMenu isAuthenticated={isAuthenticated} isLoading={isAuthLoading} profile={profile}
+          syncStatus={syncStatus} onOpenAuthModal={(mode) => onOpenAuthModal?.(mode)} onOpenChange={onAccountOpenChange} compact={focused} onNavigate={tab => focused && tab === 'settings' ? onActivitySettings() : onTabChange(tab)}
+          onSignOut={() => onSignOut?.()} onSyncNow={() => onSyncNow?.()}
+          onUpdateDisplayName={onUpdateDisplayName ?? (async () => ({ error: 'Not available' }))} />;
+  if (focused) return <header className="kc-focus-header"><div>
+    <div id="kc-header-activity-slot" className="kc-focus-header-activity-slot" />
+    <div className="kc-focus-header-right">
+      <button className="kc-focus-settings" onClick={onActivitySettings}><Settings size={15}/>Settings</button>
+      <ThemeSwitcher />{accountControl}
+    </div>
+  </div></header>;
   return <header className="kc-topbar">
     <div className="kc-topbar-inner">
       <a className="kc-brand" href="/" aria-label="KeyCraft home" onClick={(event) => {
@@ -54,16 +68,13 @@ export function Header({ activeTab, onTabChange, stats, showLiveHud = false, isA
       }}><Keyboard size={23} strokeWidth={1.7} /><span>keycraft<span className="kc-brand-dot">.</span></span></a>
       <nav className="kc-desktop-nav" aria-label="Main navigation">{NAV_ITEMS.map(({ tab, label }) => navLink(tab, label))}</nav>
       <div className="kc-topbar-actions">
-        {showLiveHud && activeTab === 'practice' && <span className="kc-header-live" aria-label="Live typing metrics">{stats.wpm} <span>WPM</span><i />{stats.accuracy}<span>%</span></span>}
+
         <a className="kc-icon-button kc-desktop-setting" href="/settings" aria-label="Settings" aria-current={activeTab === 'settings' ? 'page' : undefined} onClick={(event) => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); onTabChange('settings');
         }}><Settings size={18} /></a>
         <ThemeSwitcher />
-        <AccountMenu isAuthenticated={isAuthenticated} isLoading={isAuthLoading} profile={profile}
-          syncStatus={syncStatus} onOpenAuthModal={(mode) => onOpenAuthModal?.(mode)} onNavigate={onTabChange}
-          onSignOut={() => onSignOut?.()} onSyncNow={() => onSyncNow?.()}
-          onUpdateDisplayName={onUpdateDisplayName ?? (async () => ({ error: 'Not available' }))} />
+        {accountControl}
         <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
           <DialogTrigger asChild><button type="button" className="kc-mobile-menu-button" aria-label="Open navigation menu"><Menu size={18} /><span>Menu</span></button></DialogTrigger>
           <DialogContent className="kc-nav-drawer">

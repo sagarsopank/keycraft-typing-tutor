@@ -1,13 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  FileText,
-  Layers,
-  Clock,
-  Keyboard,
   ChevronDown,
   Check
 } from 'lucide-react';
 import { Lesson, PracticeMode, TimeLimit } from '../types';
+import { returnFocusToActiveTyping } from '../hooks/useActivityFocus';
 
 interface PracticeToolbarProps {
   currentLesson: Lesson;
@@ -38,7 +35,6 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   onOpenLessonsModal,
   onMenuOpenChange
 }) => {
-  
   const [isLessonMenuOpen, setIsLessonMenuOpen] = useState(false);
   const [isLevelMenuOpen, setIsLevelMenuOpen] = useState(false);
   const [isTimeMenuOpen, setIsTimeMenuOpen] = useState(false);
@@ -54,30 +50,36 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
 
   useEffect(() => {
     onMenuOpenChange?.(isAnyMenuOpen);
+    return () => onMenuOpenChange?.(false);
   }, [isAnyMenuOpen, onMenuOpenChange]);
 
   // Close dropdowns on outside click or Escape
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
+      let closedAny = false;
       if (lessonRef.current && !lessonRef.current.contains(e.target as Node)) {
-        setIsLessonMenuOpen(false);
+        if (isLessonMenuOpen) { setIsLessonMenuOpen(false); closedAny = true; }
       }
       if (levelRef.current && !levelRef.current.contains(e.target as Node)) {
-        setIsLevelMenuOpen(false);
+        if (isLevelMenuOpen) { setIsLevelMenuOpen(false); closedAny = true; }
       }
       if (timeRef.current && !timeRef.current.contains(e.target as Node)) {
-        setIsTimeMenuOpen(false);
+        if (isTimeMenuOpen) { setIsTimeMenuOpen(false); closedAny = true; }
       }
       if (modeRef.current && !modeRef.current.contains(e.target as Node)) {
-        setIsModeMenuOpen(false);
+        if (isModeMenuOpen) { setIsModeMenuOpen(false); closedAny = true; }
+      }
+      if (closedAny) {
+        returnFocusToActiveTyping();
       }
     };
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && isAnyMenuOpen) {
         setIsLessonMenuOpen(false);
         setIsLevelMenuOpen(false);
         setIsTimeMenuOpen(false);
         setIsModeMenuOpen(false);
+        returnFocusToActiveTyping();
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -86,10 +88,10 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, []);
+  }, [isAnyMenuOpen, isLessonMenuOpen, isLevelMenuOpen, isModeMenuOpen, isTimeMenuOpen]);
 
   const formatTimeLabel = (limit: TimeLimit) => {
-    if (limit === 0) return 'Min 90s (Open)';
+    if (limit === 0) return 'Open';
     const mins = Math.floor(limit / 60);
     const secs = limit % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
@@ -105,37 +107,40 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   const activeLevel = levels[currentLevelIdx] || levels[0];
 
   const pillClass =
-    'kc-toolbar-control flex items-center gap-2 min-h-10 px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm focus:outline-none';
+    'kc-toolbar-control flex items-center justify-between gap-1.5 min-h-[32px] h-8 px-2.5 rounded-lg border border-border/80 bg-card text-foreground text-[12.5px] font-medium transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none';
 
-  const dropdownCardClass = 'kc-toolbar-menu z-40 p-1.5 animate-fadeIn';
-
-  const dropdownHeaderClass = 'kc-toolbar-menu-heading px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border-b';
+  const dropdownCardClass = 'kc-toolbar-menu z-40 p-1.5 animate-fadeIn rounded-xl border border-border bg-card shadow-lg';
+  const dropdownHeaderClass = 'kc-toolbar-menu-heading px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border-b border-border/70 text-muted-foreground';
 
   const getOptionClass = (isActive: boolean) =>
-    `kc-toolbar-option ${isActive ? 'is-selected' : ''}`;
+    `kc-toolbar-option ${isActive ? 'is-selected bg-accent text-accent-foreground' : 'hover:bg-muted/60'}`;
 
-  const iconPrimaryClass = 'kc-toolbar-accent w-4 h-4 shrink-0';
-  const iconMutedClass = 'kc-toolbar-muted w-4 h-4 shrink-0';
-  const chevronClass = 'kc-toolbar-muted w-3.5 h-3.5 shrink-0';
+  const chevronClass = 'kc-toolbar-muted w-3 h-3 ml-auto text-muted-foreground shrink-0';
   const checkClass = 'kc-toolbar-accent w-3.5 h-3.5 shrink-0';
-  const subtitleClass = 'kc-toolbar-muted';
+  const subtitleClass = 'kc-toolbar-muted text-muted-foreground';
 
   return (
     <div
       data-toolbar="true"
-      className="kc-practice-toolbar w-full max-w-[820px] flex flex-wrap items-center justify-between gap-2 px-1 py-1.5 mb-1 select-none"
+      className="kc-practice-toolbar w-full max-w-[820px] mb-1 select-none"
     >
-      {/* Left: Lesson Selector + 10-Level Selector */}
-      <div className="flex items-center gap-2 flex-wrap">
-        {/* Lesson Selector Pill */}
-        <div className="relative" ref={lessonRef}>
+      <div className="kc-toolbar-row kc-toolbar-row-primary">
+        {/* 1. Lesson Selector Pill */}
+        <div className="relative kc-toolbar-item-lesson min-w-0" ref={lessonRef}>
           <button
             type="button"
-            onClick={() => setIsLessonMenuOpen(!isLessonMenuOpen)}
-            className={pillClass}
+            data-return-to-typing
+            aria-expanded={isLessonMenuOpen}
+            onClick={() => {
+              setIsLevelMenuOpen(false);
+              setIsTimeMenuOpen(false);
+              setIsModeMenuOpen(false);
+              setIsLessonMenuOpen(!isLessonMenuOpen);
+            }}
+            className={`${pillClass} w-full`}
+            title={currentLesson.id === 999 ? 'Custom – Weak Keys' : `${currentLesson.id}. ${currentLesson.title}`}
           >
-            <FileText className={iconPrimaryClass} />
-            <span>
+            <span className="truncate pr-1">
               {currentLesson.id === 999
                 ? 'Custom – Weak Keys'
                 : `${currentLesson.id}. ${currentLesson.title}`}
@@ -144,7 +149,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           </button>
 
           {isLessonMenuOpen && (
-            <div className={`absolute left-0 top-full mt-2 w-72 max-h-80 overflow-y-auto ${dropdownCardClass}`}>
+            <div className={`absolute left-0 top-full mt-1.5 w-72 max-h-80 overflow-y-auto ${dropdownCardClass}`}>
               <div className={dropdownHeaderClass}>
                 Learn the Keys 1 ({lessons.length} Lessons)
               </div>
@@ -154,11 +159,13 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                   <button
                     key={lessonItem.id}
                     type="button"
+                    data-return-to-typing
                     onClick={() => {
                       onSelectLesson(idx, 0);
                       setIsLessonMenuOpen(false);
+                      returnFocusToActiveTyping();
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                       idx === currentLessonIdx
                     )}`}
                   >
@@ -174,63 +181,69 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                   </button>
                 );
               })}
-              <div
-                className="kc-toolbar-divider p-1 border-t mt-1"
-              >
+              <div className="kc-toolbar-divider p-1 border-t border-border/70 mt-1">
                 <button
                   type="button"
+                  data-return-to-typing
                   onClick={() => {
                     setIsLessonMenuOpen(false);
                     onOpenLessonsModal();
+                    returnFocusToActiveTyping();
                   }}
                   className="kc-toolbar-accent w-full text-center py-1.5 text-xs font-semibold hover:underline"
                 >
-                  View All Sections & Levels →
+                  View All Sections &amp; Levels →
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Level (1..10) Selector Pill */}
-        <div className="relative" ref={levelRef}>
+        {/* 2. Level Selector Pill */}
+        <div className="relative kc-toolbar-item-level min-w-0" ref={levelRef}>
           <button
             type="button"
-            onClick={() => setIsLevelMenuOpen(!isLevelMenuOpen)}
-            className={pillClass}
+            data-return-to-typing
+            aria-expanded={isLevelMenuOpen}
+            onClick={() => {
+              setIsLessonMenuOpen(false);
+              setIsTimeMenuOpen(false);
+              setIsModeMenuOpen(false);
+              setIsLevelMenuOpen(!isLevelMenuOpen);
+            }}
+            className={`${pillClass} w-full`}
           >
-            <Layers className={iconPrimaryClass} />
-            <span>
+            <span className="truncate pr-1">
               Level {activeLevel?.levelNumber ?? currentLevelIdx + 1} / {levels.length}
             </span>
             <ChevronDown className={chevronClass} />
           </button>
 
           {isLevelMenuOpen && (
-            <div className={`absolute left-0 top-full mt-2 w-64 max-h-72 overflow-y-auto ${dropdownCardClass}`}>
+            <div className={`absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-64 max-h-72 overflow-y-auto ${dropdownCardClass}`}>
               <div className={dropdownHeaderClass}>
-                Select Level (90s+ each)
+                Select Level ({levels.length} Levels)
               </div>
               {levels.map((lvl, idx) => (
                 <button
                   key={lvl.levelNumber}
                   type="button"
+                  data-return-to-typing
                   onClick={() => {
                     onSelectLevel(idx);
                     setIsLevelMenuOpen(false);
+                    returnFocusToActiveTyping();
                   }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
+                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                     idx === currentLevelIdx
                   )}`}
                 >
                   <div className="truncate pr-2">
-                    <div className="flex items-center gap-1.5">
-                      <span>
-                        Level {lvl.levelNumber} — {lvl.title}
-                      </span>
+                    <div className="truncate">
+                      Level {lvl.levelNumber} — {lvl.title}
                     </div>
                     <div className={`text-[10px] font-medium ${subtitleClass}`}>
-                      {lvl.stepLabel} • {lvl.style === 'falling-game' ? 'Falling Game' : 'Key Tiles'} • 90s+
+                      {lvl.stepLabel} • {lvl.style === 'falling-game' ? 'Falling Game' : 'Key Tiles'}
                     </div>
                   </div>
                   {idx === currentLevelIdx && <Check className={checkClass} />}
@@ -241,29 +254,36 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
         </div>
       </div>
 
-      {/* Right: Time & Mode Dropdown Pills */}
-      <div className="flex items-center gap-2">
-        {/* Time Selector */}
-        <div className="relative" ref={timeRef}>
+      <div className="kc-toolbar-row kc-toolbar-row-secondary">
+        {/* 3. Time Selector Pill */}
+        <div className="relative kc-toolbar-item-time min-w-0" ref={timeRef}>
           <button
             type="button"
-            onClick={() => setIsTimeMenuOpen(!isTimeMenuOpen)}
-            className={pillClass}
+            data-return-to-typing
+            aria-expanded={isTimeMenuOpen}
+            onClick={() => {
+              setIsLessonMenuOpen(false);
+              setIsLevelMenuOpen(false);
+              setIsModeMenuOpen(false);
+              setIsTimeMenuOpen(!isTimeMenuOpen);
+            }}
+            className={`${pillClass} w-full`}
           >
-            <Clock className={iconMutedClass} />
-            <span>Time: {formatTimeLabel(timeLimit)}</span>
+            <span className="truncate pr-1">Time: {formatTimeLabel(timeLimit)}</span>
             <ChevronDown className={chevronClass} />
           </button>
 
           {isTimeMenuOpen && (
-            <div className={`absolute right-0 top-full mt-2 w-44 ${dropdownCardClass}`}>
+            <div className={`absolute right-0 top-full mt-1.5 w-44 ${dropdownCardClass}`}>
               {[90, 120, 180, 0].map((sec) => (
                 <button
                   key={sec}
                   type="button"
+                  data-return-to-typing
                   onClick={() => {
                     onSelectTimeLimit(sec as TimeLimit);
                     setIsTimeMenuOpen(false);
+                    returnFocusToActiveTyping();
                   }}
                   className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between transition ${getOptionClass(
                     timeLimit === sec
@@ -277,34 +297,42 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           )}
         </div>
 
-        {/* Mode Selector */}
-        <div className="relative" ref={modeRef}>
+        {/* 4. Mode Selector Pill */}
+        <div className="relative kc-toolbar-item-mode min-w-0" ref={modeRef}>
           <button
             type="button"
-            onClick={() => setIsModeMenuOpen(!isModeMenuOpen)}
-            className={pillClass}
+            data-return-to-typing
+            aria-expanded={isModeMenuOpen}
+            onClick={() => {
+              setIsLessonMenuOpen(false);
+              setIsLevelMenuOpen(false);
+              setIsTimeMenuOpen(false);
+              setIsModeMenuOpen(!isModeMenuOpen);
+            }}
+            className={`${pillClass} w-full`}
           >
-            <Keyboard className={iconMutedClass} />
-            <span>Mode: {formatModeLabel(practiceMode)}</span>
+            <span className="truncate pr-1">Mode: {formatModeLabel(practiceMode)}</span>
             <ChevronDown className={chevronClass} />
           </button>
 
           {isModeMenuOpen && (
-            <div className={`absolute right-0 top-full mt-2 w-60 ${dropdownCardClass}`}>
+            <div className={`absolute right-0 top-full mt-1.5 w-60 ${dropdownCardClass}`}>
               <div className={dropdownHeaderClass}>Practice Behavior</div>
               {[
-                { id: 'normal', label: 'Normal', desc: 'Follows your Stop-on-Error setting' },
-                { id: 'strict', label: 'Strict', desc: 'Must fix every error before advancing' },
-                { id: 'speed', label: 'Speed Rush', desc: 'Cursor advances continuously on errors' }
+                { id: 'normal', label: 'Normal', desc: 'Follows Stop-on-Error' },
+                { id: 'strict', label: 'Strict', desc: 'Must fix mistake before advancing' },
+                { id: 'speed', label: 'Speed Rush', desc: 'Advances continuously on errors' }
               ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
+                  data-return-to-typing
                   onClick={() => {
                     onSelectMode(m.id as PracticeMode);
                     setIsModeMenuOpen(false);
+                    returnFocusToActiveTyping();
                   }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition ${getOptionClass(
+                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 transition ${getOptionClass(
                     practiceMode === m.id
                   )}`}
                 >

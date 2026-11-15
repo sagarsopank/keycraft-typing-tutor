@@ -118,7 +118,9 @@ function createHandMaterial(
     metalness: 0,
     color: skinTintHex,
     side: THREE.DoubleSide,
-    toneMapped: false
+    toneMapped: false,
+    transparent: true,
+    opacity: 0.52
   });
 
   const uniforms: HandUniforms = {
@@ -127,7 +129,7 @@ function createHandMaterial(
   };
 
   material.userData.highlight = uniforms;
-  material.customProgramCacheKey = () => 'keycraft-keyflow-hand-highlight-v1';
+  material.customProgramCacheKey = () => 'keycraft-keyflow-hand-highlight-v2';
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -136,7 +138,7 @@ function createHandMaterial(
     );
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <map_fragment>',
-      '#include <map_fragment>\nvec4 fingerColor = texture2D(highlightMap, vMapUv);\ndiffuseColor.rgb = mix(diffuseColor.rgb, fingerColor.rgb, fingerColor.a * highlightStrength * .95);'
+      '#include <map_fragment>\nvec4 fingerColor = texture2D(highlightMap, vMapUv);\ndiffuseColor.rgb = mix(diffuseColor.rgb, fingerColor.rgb, fingerColor.a * highlightStrength * .95);\ndiffuseColor.a = mix(diffuseColor.a, 0.95, fingerColor.a * highlightStrength);'
     );
   };
   return material;

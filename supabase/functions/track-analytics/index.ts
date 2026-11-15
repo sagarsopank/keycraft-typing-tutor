@@ -31,6 +31,7 @@ const ALLOWED_EVENTS = new Set([
 
 const ALLOWED_PAGES = new Set([
   'home',
+  'student',
   'practice',
   'lessons',
   'stats',

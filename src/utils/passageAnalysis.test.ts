@@ -9,6 +9,17 @@ import {
 } from './passageAnalysis';
 import { TYPING_PASSAGES, getPassageFullText, getPassageWordCount } from '../data/passages';
 
+import { INPUT_ANCHOR, committedPassageInput } from './passageInput';
+
+test('passage input consumes committed text once and ignores provisional input', () => {
+  assert.deepEqual(committedPassageInput(INPUT_ANCHOR + 'A, b', 'insertText'), ['A', ',', ' ', 'b']);
+  assert.deepEqual(committedPassageInput('a' + INPUT_ANCHOR, 'insertText'), ['a']);
+  assert.deepEqual(committedPassageInput(INPUT_ANCHOR, 'insertText'), []);
+  assert.deepEqual(committedPassageInput('x', 'insertCompositionText'), []);
+  assert.deepEqual(committedPassageInput('x', 'insertFromComposition'), []);
+  assert.deepEqual(committedPassageInput('', 'deleteContentBackward'), ['Backspace']);
+});
+
 test('TYPING_PASSAGES contains original curated passages with clean text', () => {
   assert.ok(TYPING_PASSAGES.length >= 6);
   for (const passage of TYPING_PASSAGES) {

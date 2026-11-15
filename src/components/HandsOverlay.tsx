@@ -179,13 +179,13 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = React.memo(({
       ref={hostRef}
       aria-hidden="true"
       data-hands-mode="webgl-3d"
-      className="pointer-events-none select-none absolute left-0 top-0 w-full z-20 overflow-hidden"
+      className="pointer-events-none select-none absolute left-0 top-0 w-full z-20 overflow-visible"
       style={{
         aspectRatio: `${STAGE_WIDTH} / ${STAGE_HEIGHT}`,
         opacity: visible ? opacity : 0,
         transition: reducedMotion ? 'none' : 'opacity 180ms ease',
-        maskImage: 'linear-gradient(to bottom, black 0%, black 72%, transparent 99%)',
-        WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 72%, transparent 99%)',
+        maskImage: 'linear-gradient(to bottom, black 0%, black 72%, transparent 98%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 72%, transparent 98%)',
         filter: 'drop-shadow(0 -1px 1px #48332e66)'
       }}
     />

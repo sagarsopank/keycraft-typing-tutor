@@ -21,6 +21,7 @@ export const INDEXABLE_PRERENDER_TABS: readonly NavTab[] = [
 ];
 
 const ROUTE_HEADINGS: Record<NavTab, string> = {
+  student: 'Student Home',
   home: 'KeyCraft Typing: Free Guided Touch Typing Lessons',
   practice: 'Free Interactive Touch Typing & Speed Practice',
   lessons: `Typing Curriculum: ${LESSONS.length} Lessons and ${LANDING_LEVEL_COUNT} Levels`,

@@ -93,7 +93,7 @@ export const HandsSvgFallback: React.FC<HandsSvgFallbackProps> = React.memo(({
           </g>
         )}
 
-        <g fill={skinFill} stroke="none">
+        <g fill={skinFill} stroke="none" fillOpacity={0.48}>
           <path d={hand.palmPath} />
           <path d={hand.thumb.fillPath} />
           {hand.fingers.map((f) => (
@@ -285,9 +285,9 @@ export const HandsSvgFallback: React.FC<HandsSvgFallbackProps> = React.memo(({
 
           <linearGradient id={ids.wristFadeMask} x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="white" stopOpacity="1" />
-            <stop offset="57%" stopColor="white" stopOpacity="1" />
-            <stop offset="67%" stopColor="white" stopOpacity="0.48" />
-            <stop offset="75%" stopColor="white" stopOpacity="0" />
+            <stop offset="65%" stopColor="white" stopOpacity="1" />
+            <stop offset="82%" stopColor="white" stopOpacity="0.45" />
+            <stop offset="98%" stopColor="white" stopOpacity="0" />
             <stop offset="100%" stopColor="white" stopOpacity="0" />
           </linearGradient>
 

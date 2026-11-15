@@ -18,6 +18,8 @@ import { CloudSyncStatus, NavTab, UserProfile } from '../../types';
 
 interface AccountMenuProps {
   isAuthenticated: boolean;
+  compact?: boolean;
+  onOpenChange?: (open: boolean) => void;
   isLoading: boolean;
   profile: UserProfile | null;
   syncStatus: CloudSyncStatus;
@@ -29,7 +31,7 @@ interface AccountMenuProps {
 }
 
 export const AccountMenu: React.FC<AccountMenuProps> = ({
-  isAuthenticated,
+  isAuthenticated, compact = false, onOpenChange,
   isLoading,
   profile,
   syncStatus,
@@ -41,6 +43,10 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
 }) => {
   
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    onOpenChange?.(menuOpen);
+    return () => onOpenChange?.(false);
+  }, [menuOpen, onOpenChange]);
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
@@ -86,7 +92,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
         className="kc-account-signin kc-btn-primary inline-flex h-10 items-center gap-1.5 px-3.5 rounded-lg text-xs font-semibold transition focus:outline-none focus-visible:ring-2"
       >
         <LogIn className="w-3.5 h-3.5" />
-        <span>Sign In</span>
+        <span>Log in</span>
       </button>
     );
   }
@@ -147,8 +153,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
             className={`w-2.5 h-2.5 rounded-full border-2 border-[var(--kc-bg-card)] absolute -bottom-0.5 -right-0.5 ${statusDotColor}`}
           />
         </div>
-        <span className="kc-account-name hidden md:inline max-w-[110px] truncate text-xs font-semibold">
-          {profile.displayName}
+        <span className="kc-account-name max-w-[110px] truncate text-xs font-semibold">
+          {compact ? 'Account' : profile.displayName}
         </span>
         <ChevronDown
           className={`kc-account-chevron w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`}

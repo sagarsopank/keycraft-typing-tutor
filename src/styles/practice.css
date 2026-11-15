@@ -144,6 +144,30 @@ html {
   .kc-game-over p { color: var(--kc-text-secondary); }
   .kc-game-result-score { color: var(--kc-accent-primary); }
   .kc-game-retry { background: var(--kc-accent-primary); color: var(--kc-on-accent); border-radius: 8px; box-shadow: none; }
+
+  /* Modern Passage Typing Screen styles */
+  .kc-passage-stats-bar {
+    background: var(--kc-bg-card);
+    border: 1px solid var(--kc-border-color);
+    box-shadow: var(--kc-shadow-card);
+  }
+  .kc-passage-caret {
+    animation: kcCaretBlink 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  .kc-passage-error-char {
+    color: var(--kc-danger);
+    background-color: var(--kc-danger-soft);
+    text-decoration-line: underline;
+    text-decoration-color: var(--kc-danger);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    border-radius: 3px;
+  }
+}
+
+@keyframes kcCaretBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
