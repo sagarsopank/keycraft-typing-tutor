@@ -1254,6 +1254,118 @@
 }
 
 /* ==========================================================================
+   3D Extruded Typography & Mechanical Keycap Engine
+   ========================================================================== */
+.text-3d-dark {
+  text-shadow: 
+    0 1px 0 #27272a,
+    0 2px 0 #232326,
+    0 3px 0 #1f1f22,
+    0 4px 0 #18181b,
+    0 5px 0 #121215,
+    0 6px 0 #09090b,
+    0 14px 28px rgba(0, 0, 0, 0.85),
+    0 0 42px rgba(217, 249, 56, 0.14);
+}
+
+.text-3d-light {
+  text-shadow: 
+    0 1px 0 #cbd5e1,
+    0 2px 0 #94a3b8,
+    0 3px 0 #64748b,
+    0 8px 20px rgba(15, 23, 42, 0.18);
+}
+
+.text-3d-lime {
+  color: #d9f938 !important;
+  text-shadow:
+    0 1px 0 #a3e635,
+    0 2px 0 #84cc16,
+    0 3px 0 #65a30d,
+    0 4px 0 #4d7c0f,
+    0 5px 0 #3f6212,
+    0 12px 30px rgba(217, 249, 56, 0.42);
+}
+
+/* 3D Perspective Container */
+.perspective-stage {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+}
+
+/* 3D Sculpted Mechanical Keycaps */
+.keycap-3d-dark {
+  background: linear-gradient(180deg, #1d1f24 0%, #141519 100%);
+  box-shadow: 
+    0 5px 0 #08090b,
+    0 6px 10px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  transform: translateY(0);
+  transition: all 0.08s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.keycap-3d-dark:active,
+.keycap-3d-dark.pressed {
+  transform: translateY(4px);
+  box-shadow: 
+    0 1px 0 #08090b,
+    0 2px 4px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.08);
+}
+
+.keycap-3d-light {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  box-shadow: 
+    0 5px 0 #cbd5e1,
+    0 6px 10px rgba(15, 23, 42, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  transform: translateY(0);
+  transition: all 0.08s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.keycap-3d-light:active,
+.keycap-3d-light.pressed {
+  transform: translateY(4px);
+  box-shadow: 
+    0 1px 0 #cbd5e1,
+    0 2px 4px rgba(15, 23, 42, 0.1);
+}
+
+/* Active Highlighted Neon Lime 3D Keycap */
+.keycap-3d-lime {
+  background: linear-gradient(180deg, #e5ff54 0%, #d2f427 100%) !important;
+  color: #070809 !important;
+  box-shadow: 
+    0 5px 0 #7fa30c,
+    0 0 22px rgba(217, 249, 56, 0.65),
+    0 8px 18px rgba(0, 0, 0, 0.7),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.75) !important;
+  transform: translateY(-1px);
+  transition: all 0.08s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.keycap-3d-lime:active,
+.keycap-3d-lime.pressed {
+  transform: translateY(4px) !important;
+  box-shadow: 
+    0 1px 0 #7fa30c,
+    0 0 12px rgba(217, 249, 56, 0.45) !important;
+}
+
+/* Error Keycap Flash */
+.keycap-3d-error {
+  background: linear-gradient(180deg, #f87171 0%, #ef4444 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 
+    0 4px 0 #991b1b,
+    0 0 20px rgba(239, 68, 68, 0.6) !important;
+}
+
+/* ==========================================================================
    Responsive Adaptations
    ========================================================================== */
 @media (max-width: 1199px) {
