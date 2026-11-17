@@ -1,19 +1,21 @@
-/* KeyCraft Landing Page - High Contrast Brand Identity & Crisp Content */
+/* KeyCraft Studio Landing Page - Warm Editorial Aesthetics & Tactile Keys */
 
 .landing-app {
   width: 100%;
   min-height: 100vh;
-  background: var(--lp-bg-hero, #000000);
+  background: var(--kc-bg-main);
+  color: var(--kc-text-primary);
 }
 
 .landing-page {
-  --lp-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --lp-font: var(--font-sans);
   width: 100%;
   font-family: var(--lp-font);
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  background: var(--lp-bg-hero, #000000);
+  background: var(--kc-bg-main);
+  color: var(--kc-text-primary);
 }
 
 .landing-page.lp-dyslexic {
@@ -28,10 +30,6 @@
   margin: 0;
 }
 
-.landing-page :is(h1, h2, h3, button, input, a, summary) {
-  font-family: var(--lp-font);
-}
-
 .landing-page :is(button, summary) {
   cursor: pointer;
 }
@@ -41,8 +39,8 @@
 }
 
 .landing-page :is(a, button, input, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--lp-lime, #DCF352);
-  outline-offset: 4px;
+  outline: 2px solid var(--kc-studio-terracotta);
+  outline-offset: 3px;
 }
 
 .landing-page .lp-container {

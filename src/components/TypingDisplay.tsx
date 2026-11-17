@@ -191,9 +191,9 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
       data-paused={!isFocused || isPaused ? 'true' : undefined}
       data-activity-input
       tabIndex={0}
-      className={`kc-typing-display relative w-full max-w-[820px] rounded-xl transition-all duration-150 ${
-        displayStyle === 'falling-game' ? 'z-10 pt-2.5 pb-2.5' : 'pt-3 pb-3.5'
-      } px-4 sm:px-8 mb-2 cursor-text outline-none select-none ${
+      className={`kc-typing-display relative w-full max-w-[820px] rounded-2xl transition-all duration-150 ${
+        displayStyle === 'falling-game' ? 'z-10 pt-2.5 pb-2.5' : 'pt-4 pb-5'
+      } px-4 sm:px-8 mb-2 cursor-text outline-none select-none bg-[#F4F7F2] dark:bg-[#15201A] border border-[#E2E8DF] dark:border-[#223328] shadow-sm ${
         (!isFocused || isPaused) && !isScreenComplete && !isGameOver
           ? 'ring-2 ring-[var(--kc-warning)]/60'
           : ''
@@ -356,7 +356,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                 if (isErrorFlash) {
                   charClass = 'text-white bg-rose-500 rounded-[3px] ring-2 ring-rose-400 font-bold';
                 } else {
-                  charClass = 'text-slate-900 dark:text-white font-semibold bg-[#1c92e6]/25 dark:bg-[#1c92e6]/35 ring-1 ring-[#1c92e6]/60 rounded-[3px]';
+                  charClass = 'text-foreground font-semibold bg-[var(--kc-studio-terracotta)]/20 ring-1 ring-[var(--kc-studio-terracotta)] rounded-[3px]';
                 }
               } else if (status === 'correct') {
                 charClass = 'text-emerald-600 dark:text-emerald-400 font-medium';
@@ -371,7 +371,7 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
                   {isCurrent && (
                     <span
                       aria-hidden="true"
-                      className="kc-flow-caret inline-block w-[2.5px] h-[1.15em] bg-[#1c92e6] align-middle -mr-[2.5px] relative z-10 rounded-full animate-pulse"
+                      className="kc-flow-caret inline-block w-[2.5px] h-[1.15em] bg-[var(--kc-studio-terracotta)] align-middle -mr-[2.5px] relative z-10 rounded-full animate-pulse"
                     />
                   )}
                   <span
@@ -409,22 +409,22 @@ export const TypingDisplay: React.FC<TypingDisplayProps> = ({
             const isEnter = tile.char === '\n';
 
             let tileStyle =
-              ('bg-white border-slate-200/90 text-[#1e293b] shadow-[0_2px_6px_rgba(15,23,42,0.04)]');
+              'bg-white dark:bg-[#1E2B24] border-[#E5E1D8] dark:border-[#2A3B32] text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)]';
 
             if (isCurrent) {
               if (isErrorFlash) {
                 tileStyle =
-                  ('bg-red-500 border-red-600 text-white shadow-[0_6px_16px_rgba(239,68,68,0.35)] scale-[1.03]');
+                  'bg-rose-500 border-rose-600 text-white shadow-[0_6px_16px_rgba(239,68,68,0.35)] scale-[1.03]';
               } else {
                 tileStyle =
-                  ('bg-[#1c92e6] border-[#0c7bd1] text-white shadow-[0_6px_18px_rgba(28,146,230,0.35)] scale-[1.03]');
+                  'bg-[var(--kc-studio-green)] border-[var(--kc-studio-green)] text-white shadow-md scale-[1.03] border-b-[4px] border-b-[var(--kc-studio-terracotta)]';
               }
             } else if (status === 'correct' || status === 'corrected') {
               tileStyle =
-                ('bg-emerald-50 border-emerald-200 text-emerald-700');
+                'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300';
             } else if (status === 'wrong' || status === 'error') {
               tileStyle =
-                ('bg-red-100 border-red-300 text-red-700');
+                'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-700 dark:text-red-300';
             }
 
             return (

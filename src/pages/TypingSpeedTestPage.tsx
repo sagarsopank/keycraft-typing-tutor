@@ -622,11 +622,11 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
     <div className="relative w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex flex-col gap-5 sm:gap-6 pb-12 overflow-hidden sm:overflow-visible">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="kc-muted text-xs font-medium mb-2">One minute. Find your rhythm.</p>
-          <h1 className="kc-title text-2xl sm:text-3xl font-semibold tracking-tight">Typing speed test</h1>
-          <p className="kc-muted text-sm mt-2">Measure your speed and accuracy. The timer starts with your first keystroke.</p>
+          <span className="kc-eyebrow mb-2">Speed Test</span>
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">Typing speed test</h1>
+          <p className="text-muted-foreground text-sm sm:text-base mt-1.5">Measure your speed and accuracy. The timer starts with your first keystroke.</p>
         </div>
-        <span className="kc-badge-muted rounded-lg px-3 py-2 text-xs font-medium">{contentMode === 'lines' ? leadTopic : 'Word sprint'}</span>
+        <span className="font-mono text-xs font-semibold px-3.5 py-1.5 rounded-full border border-border bg-secondary text-foreground">{contentMode === 'lines' ? leadTopic : 'Word sprint'}</span>
       </header>
 
       {/* Main Content */}

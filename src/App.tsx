@@ -2,7 +2,7 @@ import { useActivityFocus, returnFocusToActiveTyping } from './hooks/useActivity
 import { useMemo, useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense, type SetStateAction } from 'react';
 import { AppSettings, NavTab, PracticeSession } from './types';
 import { soundEngine } from './utils/soundEngine';
-import { CheckCircle2, Cloud, X } from 'lucide-react';
+import { CheckCircle2, Cloud, RotateCcw, X } from 'lucide-react';
 import { getStoredSessions } from './utils/historyStorage';
 import { DEFAULT_SETTINGS, getStoredSettings } from './utils/settingsStorage';
 import { getGuestGenuineSessions } from './utils/cloudStorageCache';
@@ -20,9 +20,7 @@ import { StudentHome } from './pages/StudentHome';
 import { summarizeLessons, type LessonSummary } from './utils/lessonProgress';
 import { Dialog, DialogContent, DialogTitle } from './components/ui/dialog';
 import { Header } from './components/Header';
-import { PracticeToolbar } from './components/PracticeToolbar';
 import { TypingDisplay } from './components/TypingDisplay';
-import { PracticeStatsBar } from './components/PracticeStatsBar';
 import { KeyboardChassis } from './components/KeyboardChassis';
 import { CompletionModal } from './components/CompletionModal';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
@@ -276,15 +274,8 @@ export default function App() {
         isHome ? 'landing-app' : 'kc-professional-app'
       }`}
     >
-      {/* Top Navigation Header */}
-      {isHome && <LandingPage
-        onNavigate={setActiveTab}
-        onOpenAuth={(mode) => { auth.ensureAuthInitialized(); setAuthModalMode(mode); setAuthModalOpen(true); }}
-        isAuthenticated={auth.isAuthenticated}
-        highContrast={settings.highContrast}
-        dyslexicFont={isDyslexicActive}
-      />}
-      {!isHome && <div className="w-full relative z-20">
+      {/* Universal Top Navigation Header */}
+      <div className="w-full relative z-20">
         <Header
           onActivitySettings={() => setActivitySettingsOpen(true)}
           onAccountOpenChange={setAccountOpen}
@@ -312,7 +303,28 @@ export default function App() {
           onUpdateDisplayName={(name) => auth.saveDisplayName(name)}
           onNavigationMenuOpenChange={setIsThemeMenuOpen}
         />
-      </div>}
+      </div>
+
+      {/* Studio Landing Page */}
+      {isHome && (
+        <LandingPage
+          onNavigate={setActiveTab}
+          onOpenAuth={(mode) => {
+            auth.ensureAuthInitialized();
+            setAuthModalMode(mode);
+            setAuthModalOpen(true);
+          }}
+          isAuthenticated={auth.isAuthenticated}
+          highContrast={settings.highContrast}
+          dyslexicFont={isDyslexicActive}
+          hasProgress={engine.stats.typedCount > 0}
+          activeLessonTitle={engine.currentLesson.title}
+          onStartFirstLesson={() => {
+            engine.loadLevel(0, 0);
+            setActiveTab('practice');
+          }}
+        />
+      )}
 
       {/* Cloud Sync / Auth Notification Toast */}
       {(auth.authNotice || cloudSync.syncNotice) && (
@@ -352,37 +364,63 @@ export default function App() {
       {activeTab === 'practice' && (
         <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-3 sm:px-4 pt-1 pb-2 relative z-10 animate-fadeIn">
           <h1 className="sr-only">Keycraft Typing — Free Interactive Touch Typing Practice</h1>
-          <PracticeToolbar
-            currentLesson={engine.currentLesson}
-            lessons={engine.lessonsList}
-            currentLessonIdx={engine.currentLessonIdx}
-            currentLevelIdx={engine.currentLevelIdx}
-            timeLimit={engine.timeLimit}
-            practiceMode={engine.practiceMode}
-            onSelectLesson={(lessonIdx, lvlIdx = 0) => engine.loadLevel(lessonIdx, lvlIdx)}
-            onSelectLevel={(lvlIdx) => engine.loadLevel(engine.currentLessonIdx, lvlIdx)}
-            onSelectTimeLimit={engine.handleSelectTimeLimit}
-            onSelectMode={engine.setPracticeMode}
-            onOpenLessonsModal={() => setActiveTab('lessons')}
-            onMenuOpenChange={setIsToolbarMenuOpen}
-          />
+          <div className="w-full max-w-[820px] mb-4">
+            {/* Breadcrumb & Return to Curriculum */}
+            <div className="flex items-center justify-between mb-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('lessons')}
+                className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+              >
+                <span>← Lessons</span>
+              </button>
+            </div>
+
+            {/* Editorial Title & Restart Button */}
+            <div className="flex items-start justify-between gap-4 mt-1 mb-2">
+              <div>
+                <span className="kc-eyebrow mb-1">Guided Lesson</span>
+                <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground tracking-tight">
+                  {engine.currentLesson.title}
+                </h1>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => engine.loadLevel(engine.currentLessonIdx, engine.currentLevelIdx)}
+                className="px-4 py-2 rounded-full border border-border bg-card hover:bg-secondary text-xs sm:text-sm font-semibold transition-colors shadow-sm inline-flex items-center gap-1.5"
+                title="Restart current drill [R]"
+              >
+                <span>Restart</span>
+                <RotateCcw size={13} />
+              </button>
+            </div>
+
+            {/* Understated Telemetry */}
+            <div className="flex items-center gap-3 sm:gap-4 text-xs font-mono text-muted-foreground font-medium py-1">
+              <span>
+                {Math.floor(engine.stats.elapsedSeconds / 60)
+                  .toString()
+                  .padStart(2, '0')}
+                :
+                {(engine.stats.elapsedSeconds % 60).toString().padStart(2, '0')}
+              </span>
+              <span>—</span>
+              <span>{engine.stats.wpm > 0 ? `${engine.stats.wpm} WPM` : '— WPM'}</span>
+              <span>—</span>
+              <span>{engine.stats.typedCount > 0 ? `${engine.stats.accuracy}% accuracy` : '— accuracy'}</span>
+              <span>•</span>
+              <button
+                type="button"
+                onClick={engine.isPaused ? engine.resumeTyping : engine.pauseForGameOver}
+                className="hover:text-foreground underline underline-offset-2 transition-colors cursor-pointer"
+              >
+                {engine.isPaused ? 'Resume' : 'Pause'}
+              </button>
+            </div>
+          </div>
 
           <div className="w-full max-w-[820px] flex flex-col items-center">
-            {settings.showLiveHud && (
-              <PracticeStatsBar
-                wpm={engine.stats.wpm}
-                accuracy={engine.stats.accuracy}
-                mistakes={engine.stats.errorCount}
-                timeLeftSeconds={Math.max(
-                  0,
-                  (engine.timeLimit > 0 ? engine.timeLimit : engine.currentLevel.minDurationSeconds) -
-                    engine.stats.elapsedSeconds
-                )}
-                isIdle={engine.stats.typedCount === 0 && engine.cursorIndex === 0}
-                isPlaying={engine.isPlaying}
-              />
-            )}
-
             <TypingDisplay
               lessonId={engine.currentLesson.id}
               currentLevel={engine.currentLevel}
@@ -413,6 +451,22 @@ export default function App() {
               onRetryGame={engine.restartCurrentLevel}
             />
 
+            {/* Instruction Prompt & Show Hands Toggle */}
+            <div className="w-full max-w-[820px] flex flex-wrap items-center justify-between gap-2 mt-3 mb-3 px-1 text-xs">
+              <p className="font-medium text-foreground">
+                {engine.currentLevel.guideHint || 'Press the highlighted character to begin.'}
+              </p>
+              <label className="inline-flex items-center gap-2 cursor-pointer select-none text-muted-foreground hover:text-foreground font-medium">
+                <input
+                  type="checkbox"
+                  checked={settings.showHands}
+                  onChange={(e) => handleUpdateSettings((s) => ({ ...s, showHands: e.target.checked }))}
+                  className="w-4 h-4 rounded border-border accent-[var(--kc-studio-green)] cursor-pointer"
+                />
+                <span>Show hands</span>
+              </label>
+            </div>
+
             <KeyboardChassis
               activeKeyInfo={engine.activeKeyInfo}
               pressedPhysicalKey={engine.pressedPhysicalKey}
@@ -423,6 +477,11 @@ export default function App() {
               onKeyClick={engine.handleCharacterInput}
               onOpenSettings={() => setActivitySettingsOpen(true)}
             />
+
+            {/* Mobile Touch Typing Advisory */}
+            <div className="w-full max-w-[820px] lg:hidden mt-4 p-3 rounded-xl bg-secondary/60 border border-border text-center text-xs text-muted-foreground">
+              <p>Physical external keyboard recommended for touch typing muscle memory.</p>
+            </div>
           </div>
         </main>
       )}
@@ -534,32 +593,46 @@ export default function App() {
         </main>
       )}
 
-      {/* Ultra-Compact Single-Line Micro-Footer for Legal & Info Navigation */}
-      {!isHome && <footer
-        aria-label="KeyCraft information and legal links"
-        className="w-full py-1 px-4 text-center relative z-10"
-      >
-        <nav className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-medium kc-muted">
-          {MICRO_FOOTER_LINKS.map((item, idx) => (
-            <span key={item.tab} className="inline-flex items-center gap-3">
-              {idx > 0 && <span aria-hidden="true">•</span>}
-              <a
-                href={getPathForTab(item.tab)}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                  e.preventDefault();
-                  setActiveTab(item.tab);
-                }}
-                className={`transition-colors underline-offset-2 hover:underline ${
-                  activeTab === item.tab ? 'kc-accent-text font-bold' : ''
-                }`}
-              >
-                {item.label}
-              </a>
+      {/* Editorial Studio Footer with Dynamic Storage Telemetry and Navigation Links */}
+      {!isHome && (
+        <footer
+          aria-label="KeyCraft studio information and legal links"
+          className="w-full py-4 px-6 border-t border-border mt-auto relative z-10 bg-[var(--kc-bg-main)]"
+        >
+          <div className="max-w-[1200px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+            <span className="font-serif font-medium text-foreground/80">KeyCraft Typing Studio</span>
+
+            <nav className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-medium">
+              {MICRO_FOOTER_LINKS.map((item) => (
+                <a
+                  key={item.tab}
+                  href={getPathForTab(item.tab)}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    setActiveTab(item.tab);
+                  }}
+                  className={`transition-colors hover:text-foreground hover:underline underline-offset-4 ${
+                    activeTab === item.tab ? 'text-foreground font-semibold' : ''
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            <span className="font-mono text-[11px] inline-flex items-center gap-1.5 opacity-90">
+              {auth.isAuthenticated
+                ? cloudSync.syncStatus.state === 'syncing'
+                  ? '◌ Syncing with cloud…'
+                  : cloudSync.syncStatus.state === 'error'
+                  ? '⚠ Saved locally (cloud sync offline)'
+                  : '✔ Synced with cloud'
+                : '● Progress saved on this device'}
             </span>
-          ))}
-        </nav>
-      </footer>}
+          </div>
+        </footer>
+      )}
 
       {isActivity && <Dialog open={activitySettingsOpen} onOpenChange={setActivitySettingsOpen}>
         <DialogContent
