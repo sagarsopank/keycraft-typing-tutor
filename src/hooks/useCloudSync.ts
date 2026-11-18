@@ -7,11 +7,13 @@ import {
   calculateCumulativeXp,
   createSupabaseSyncTransport,
   flushPendingSyncForUser,
+  getInMemoryPendingSessions,
   mergeSessions,
   recordAndSyncSessionForUser,
   saveAndSyncSettingsForUser,
   syncOnAuthenticatedSession
 } from '../services/syncService';
+import { exportSessionsAsJson } from '../utils/exportUtils';
 import {
   getGuestGenuineSessions,
   getPendingSyncQueue,
@@ -222,7 +224,7 @@ export function useCloudSync(params: {
           updated = saveSessionToStorage(session);
         } catch {
           updated = [session, ...getStoredSessions()];
-          setSyncNotice('This practice result could not be saved. Browser storage may be full or disabled. Keep this page open until you can save your progress.');
+          setSyncNotice('This practice result could not be saved to local storage. Your results are kept in memory and can be exported as JSON.');
         }
         onApplyHistory(updated);
         return updated;
@@ -239,15 +241,22 @@ export function useCloudSync(params: {
         res = await recordAndSyncSessionForUser({ transport, userId: uid, session, isOnline });
       } catch {
         if (activeUserIdRef.current === uid) {
-          setSyncNotice('Your practice could not be saved or synced. Browser storage may be full or disabled. Keep this page open and retry sync.');
-          onApplyHistory(getUserSessionsCache(uid));
-          setSyncStatus((prev) => ({ ...prev, state: 'error', lastError: 'Unable to save practice. Please retry sync.' }));
+          setSyncNotice('Your practice could not be saved to local storage. Results are preserved in memory and will retry syncing.');
+          onApplyHistory([session, ...getUserSessionsCache(uid)]);
+          setSyncStatus((prev) => ({ ...prev, state: 'error', lastError: 'Local storage unavailable. Practice retained in memory.' }));
         }
-        return getUserSessionsCache(uid);
+        return [session, ...getUserSessionsCache(uid)];
       }
 
       if (activeUserIdRef.current === uid) {
         onApplyHistory(mergeSessions(res.sessions, getUserSessionsCache(uid)));
+        if (res.storageWarning) {
+          setSyncNotice(
+            res.status === 'synced'
+              ? 'Practice synced to your cloud account! Note: local device storage is full.'
+              : 'Local device storage is full. Results retained in memory and will sync when reconnected.'
+          );
+        }
         setSyncStatus((prev) => ({
           state: res.status,
           pendingCount: res.pendingCount,
@@ -355,6 +364,14 @@ export function useCloudSync(params: {
 
   const clearSyncNotice = useCallback(() => setSyncNotice(null), []);
 
+  const exportUnsavedSessions = useCallback(() => {
+    const uid = activeUserIdRef.current;
+    const sessions = uid
+      ? mergeSessions(getUserSessionsCache(uid), getInMemoryPendingSessions(uid))
+      : getStoredSessions();
+    exportSessionsAsJson(sessions);
+  }, []);
+
   return {
     isOnline,
     syncStatus,
@@ -364,6 +381,7 @@ export function useCloudSync(params: {
     persistSettingsChange,
     manualSyncNow,
     handleClearHistory,
-    resetToDefaultSettings
+    resetToDefaultSettings,
+    exportUnsavedSessions
   };
 }

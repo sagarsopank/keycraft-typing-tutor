@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import {
   getSupabaseClient,
@@ -115,6 +115,9 @@ export function useAuth() {
     extractAuthCallbackErrorNotice()
   );
 
+  const activeUserIdRef = useRef<string | null>(null);
+  const profileFetchSeqRef = useRef<number>(0);
+
   const ensureAuthInitialized = useCallback(() => {
     if (isSupabaseConfigured) {
       setAuthBootEnabled(true);
@@ -122,12 +125,17 @@ export function useAuth() {
   }, []);
 
   const loadProfile = useCallback(async (targetUser: User | null) => {
+    const seq = ++profileFetchSeqRef.current;
     if (!targetUser) {
+      activeUserIdRef.current = null;
       setProfile(null);
       return;
     }
+    activeUserIdRef.current = targetUser.id;
     const fetched = await fetchUserProfileAndRole(targetUser);
-    setProfile(fetched);
+    if (profileFetchSeqRef.current === seq && activeUserIdRef.current === targetUser.id) {
+      setProfile(fetched);
+    }
   }, []);
 
   useEffect(() => {
@@ -171,8 +179,11 @@ export function useAuth() {
           }
 
           if (nextSession?.user) {
+            activeUserIdRef.current = nextSession.user.id;
             loadProfile(nextSession.user);
           } else {
+            activeUserIdRef.current = null;
+            profileFetchSeqRef.current++;
             setProfile(null);
           }
           setIsLoading(false);
@@ -187,8 +198,11 @@ export function useAuth() {
             setSession(currentSession);
             setUser(currentSession?.user ?? null);
             if (currentSession?.user) {
+              activeUserIdRef.current = currentSession.user.id;
               loadProfile(currentSession.user);
             } else {
+              activeUserIdRef.current = null;
+              profileFetchSeqRef.current++;
               setProfile(null);
             }
             stripAuthCallbackSearchParams();
@@ -204,6 +218,7 @@ export function useAuth() {
 
     return () => {
       mounted = false;
+      profileFetchSeqRef.current++;
       unsubscribeAuth?.();
     };
   }, [authBootEnabled, loadProfile]);

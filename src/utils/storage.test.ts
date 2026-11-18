@@ -131,12 +131,18 @@ test('history and progress retain real lifetime records beyond 100 sessions', ()
   map = recordCompletedLevel(map, { lessonId: 1, levelNumber: 1, wpm: 45, accuracy: 95 });
   map = recordCompletedLevel(map, { lessonId: 1, levelNumber: 2, wpm: 20, accuracy: 65 });
   map = recordCompletedLevel(map, { lessonId: 999, levelNumber: 1, wpm: 50, accuracy: 99 });
+  // One correct character with 90s timer expiration (100% accuracy, 0 WPM, 1 keystroke) must not earn mastery
+  map = recordCompletedLevel(map, { lessonId: 1, levelNumber: 3, wpm: 0, accuracy: 100, totalKeystrokes: 1 });
+  // Incomplete drill attempt must not earn mastery
+  map = recordCompletedLevel(map, { lessonId: 1, levelNumber: 4, wpm: 30, accuracy: 90, isFinishedDrill: false });
 
   const reloadedMap = getStoredCompletedLevels();
   assert.ok(reloadedMap['1-1']);
   assert.equal(reloadedMap['1-1'].bestWpm, 45);
   assert.equal(reloadedMap['1-2'], undefined);
   assert.equal(reloadedMap['999-1'], undefined);
+  assert.equal(reloadedMap['1-3'], undefined);
+  assert.equal(reloadedMap['1-4'], undefined);
 
   // Display limits must not trim the history used for lifetime XP.
   clearStoredSessions();

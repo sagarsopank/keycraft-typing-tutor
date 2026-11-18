@@ -76,3 +76,11 @@ test('the landing route is accepted by the tracking allowlist', async () => {
   assert.equal((await handler(trackingRequest(1, 'home'))).status, 200);
   assert.equal(writes[1].row.page_path, 'home');
 });
+
+test('anonymous page view does not attribute user_id to previous account', async () => {
+  const { handler, writes } = loadTrackingHandler({ data: true, error: null });
+  assert.equal((await handler(trackingRequest(1, 'practice'))).status, 200);
+  const pageViewWrite = writes.find((w) => w.table === 'page_views');
+  assert.ok(pageViewWrite);
+  assert.equal(pageViewWrite.row.user_id, null);
+});

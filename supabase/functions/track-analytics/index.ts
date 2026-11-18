@@ -241,7 +241,7 @@ Deno.serve(async (req: Request) => {
       await supabaseAdmin.from('page_views').insert({
         visitor_session_id: existingSession.id,
         visitor_id: visitorId,
-        user_id: authenticatedUserId ?? existingSession.user_id,
+        user_id: authenticatedUserId ?? null,
         page_path: pagePath,
         viewed_at: nowIso
       });

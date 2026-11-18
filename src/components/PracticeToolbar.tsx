@@ -49,6 +49,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
   const timeRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<HTMLDivElement>(null);
 
+  const lessonBtnRef = useRef<HTMLButtonElement>(null);
+  const levelBtnRef = useRef<HTMLButtonElement>(null);
+  const timeBtnRef = useRef<HTMLButtonElement>(null);
+  const modeBtnRef = useRef<HTMLButtonElement>(null);
+  const activeMenuRef = useRef<'lesson' | 'level' | 'time' | 'mode' | null>(null);
+
   const isAnyMenuOpen =
     isLessonMenuOpen || isLevelMenuOpen || isTimeMenuOpen || isModeMenuOpen;
 
@@ -56,7 +62,7 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
     onMenuOpenChange?.(isAnyMenuOpen);
   }, [isAnyMenuOpen, onMenuOpenChange]);
 
-  // Close dropdowns on outside click or Escape
+  // Close dropdowns on outside click or Escape and return focus
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       if (lessonRef.current && !lessonRef.current.contains(e.target as Node)) {
@@ -74,10 +80,16 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
     };
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        const opened = activeMenuRef.current;
         setIsLessonMenuOpen(false);
         setIsLevelMenuOpen(false);
         setIsTimeMenuOpen(false);
         setIsModeMenuOpen(false);
+        activeMenuRef.current = null;
+        if (opened === 'lesson') lessonBtnRef.current?.focus();
+        else if (opened === 'level') levelBtnRef.current?.focus();
+        else if (opened === 'time') timeBtnRef.current?.focus();
+        else if (opened === 'mode') modeBtnRef.current?.focus();
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -130,8 +142,21 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
         {/* Lesson Selector Pill */}
         <div className="relative" ref={lessonRef}>
           <button
+            ref={lessonBtnRef}
             type="button"
-            onClick={() => setIsLessonMenuOpen(!isLessonMenuOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={isLessonMenuOpen}
+            aria-controls="lesson-select-dropdown"
+            onClick={() => {
+              const next = !isLessonMenuOpen;
+              setIsLessonMenuOpen(next);
+              if (next) {
+                activeMenuRef.current = 'lesson';
+                setIsLevelMenuOpen(false);
+                setIsTimeMenuOpen(false);
+                setIsModeMenuOpen(false);
+              }
+            }}
             className={pillClass}
           >
             <FileText className={iconPrimaryClass} />
@@ -144,7 +169,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           </button>
 
           {isLessonMenuOpen && (
-            <div className={`absolute left-0 top-full mt-2 w-72 max-h-80 overflow-y-auto ${dropdownCardClass}`}>
+            <div
+              id="lesson-select-dropdown"
+              role="listbox"
+              aria-label="Select lesson"
+              className={`absolute left-0 top-full mt-2 w-72 max-h-80 overflow-y-auto ${dropdownCardClass}`}
+            >
               <div className={dropdownHeaderClass}>
                 Learn the Keys 1 ({lessons.length} Lessons)
               </div>
@@ -154,9 +184,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                   <button
                     key={lessonItem.id}
                     type="button"
+                    role="option"
+                    aria-selected={idx === currentLessonIdx}
                     onClick={() => {
                       onSelectLesson(idx, 0);
                       setIsLessonMenuOpen(false);
+                      lessonBtnRef.current?.focus();
                     }}
                     className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                       idx === currentLessonIdx
@@ -174,14 +207,13 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                   </button>
                 );
               })}
-              <div
-                className="kc-toolbar-divider p-1 border-t mt-1"
-              >
+              <div className="kc-toolbar-divider p-1 border-t mt-1">
                 <button
                   type="button"
                   onClick={() => {
                     setIsLessonMenuOpen(false);
                     onOpenLessonsModal();
+                    lessonBtnRef.current?.focus();
                   }}
                   className="kc-toolbar-accent w-full text-center py-1.5 text-xs font-semibold hover:underline"
                 >
@@ -195,8 +227,21 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
         {/* Level (1..10) Selector Pill */}
         <div className="relative" ref={levelRef}>
           <button
+            ref={levelBtnRef}
             type="button"
-            onClick={() => setIsLevelMenuOpen(!isLevelMenuOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={isLevelMenuOpen}
+            aria-controls="level-select-dropdown"
+            onClick={() => {
+              const next = !isLevelMenuOpen;
+              setIsLevelMenuOpen(next);
+              if (next) {
+                activeMenuRef.current = 'level';
+                setIsLessonMenuOpen(false);
+                setIsTimeMenuOpen(false);
+                setIsModeMenuOpen(false);
+              }
+            }}
             className={pillClass}
           >
             <Layers className={iconPrimaryClass} />
@@ -207,7 +252,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           </button>
 
           {isLevelMenuOpen && (
-            <div className={`absolute left-0 top-full mt-2 w-64 max-h-72 overflow-y-auto ${dropdownCardClass}`}>
+            <div
+              id="level-select-dropdown"
+              role="listbox"
+              aria-label="Select level"
+              className={`absolute left-0 top-full mt-2 w-64 max-h-72 overflow-y-auto ${dropdownCardClass}`}
+            >
               <div className={dropdownHeaderClass}>
                 Select Level (90s+ each)
               </div>
@@ -215,9 +265,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                 <button
                   key={lvl.levelNumber}
                   type="button"
+                  role="option"
+                  aria-selected={idx === currentLevelIdx}
                   onClick={() => {
                     onSelectLevel(idx);
                     setIsLevelMenuOpen(false);
+                    levelBtnRef.current?.focus();
                   }}
                   className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${getOptionClass(
                     idx === currentLevelIdx
@@ -246,8 +299,21 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
         {/* Time Selector */}
         <div className="relative" ref={timeRef}>
           <button
+            ref={timeBtnRef}
             type="button"
-            onClick={() => setIsTimeMenuOpen(!isTimeMenuOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={isTimeMenuOpen}
+            aria-controls="time-select-dropdown"
+            onClick={() => {
+              const next = !isTimeMenuOpen;
+              setIsTimeMenuOpen(next);
+              if (next) {
+                activeMenuRef.current = 'time';
+                setIsLessonMenuOpen(false);
+                setIsLevelMenuOpen(false);
+                setIsModeMenuOpen(false);
+              }
+            }}
             className={pillClass}
           >
             <Clock className={iconMutedClass} />
@@ -256,14 +322,22 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           </button>
 
           {isTimeMenuOpen && (
-            <div className={`absolute right-0 top-full mt-2 w-44 ${dropdownCardClass}`}>
+            <div
+              id="time-select-dropdown"
+              role="listbox"
+              aria-label="Select time limit"
+              className={`absolute right-0 top-full mt-2 w-44 ${dropdownCardClass}`}
+            >
               {[90, 120, 180, 0].map((sec) => (
                 <button
                   key={sec}
                   type="button"
+                  role="option"
+                  aria-selected={timeLimit === sec}
                   onClick={() => {
                     onSelectTimeLimit(sec as TimeLimit);
                     setIsTimeMenuOpen(false);
+                    timeBtnRef.current?.focus();
                   }}
                   className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between transition ${getOptionClass(
                     timeLimit === sec
@@ -280,8 +354,21 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
         {/* Mode Selector */}
         <div className="relative" ref={modeRef}>
           <button
+            ref={modeBtnRef}
             type="button"
-            onClick={() => setIsModeMenuOpen(!isModeMenuOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={isModeMenuOpen}
+            aria-controls="mode-select-dropdown"
+            onClick={() => {
+              const next = !isModeMenuOpen;
+              setIsModeMenuOpen(next);
+              if (next) {
+                activeMenuRef.current = 'mode';
+                setIsLessonMenuOpen(false);
+                setIsLevelMenuOpen(false);
+                setIsTimeMenuOpen(false);
+              }
+            }}
             className={pillClass}
           >
             <Keyboard className={iconMutedClass} />
@@ -290,7 +377,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
           </button>
 
           {isModeMenuOpen && (
-            <div className={`absolute right-0 top-full mt-2 w-60 ${dropdownCardClass}`}>
+            <div
+              id="mode-select-dropdown"
+              role="listbox"
+              aria-label="Select practice mode"
+              className={`absolute right-0 top-full mt-2 w-60 ${dropdownCardClass}`}
+            >
               <div className={dropdownHeaderClass}>Practice Behavior</div>
               {[
                 { id: 'normal', label: 'Normal', desc: 'Follows your Stop-on-Error setting' },
@@ -300,9 +392,12 @@ export const PracticeToolbar: React.FC<PracticeToolbarProps> = ({
                 <button
                   key={m.id}
                   type="button"
+                  role="option"
+                  aria-selected={practiceMode === m.id}
                   onClick={() => {
                     onSelectMode(m.id as PracticeMode);
                     setIsModeMenuOpen(false);
+                    modeBtnRef.current?.focus();
                   }}
                   className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition ${getOptionClass(
                     practiceMode === m.id

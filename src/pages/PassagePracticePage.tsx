@@ -469,6 +469,8 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     ]
   );
 
+  const isComposingRef = useRef(false);
+
   // Global physical keyboard listener
   useEffect(() => {
     const syncCaps = (e: KeyboardEvent) => {
@@ -478,7 +480,7 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
     };
     const onKeyDown = (e: KeyboardEvent) => {
       syncCaps(e);
-      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.isComposing || isComposingRef.current || e.metaKey || e.ctrlKey || e.altKey) return;
       if (interactionBlocked || anyMenuOpen || showCustomEditor || analysisResult) return;
 
       const targetEl = e.target as HTMLElement | null;
@@ -498,9 +500,14 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
       if (e.key === 'Unidentified') return;
       if (e.key.length > 1 && e.key !== 'Backspace') return;
 
-      if (e.key === ' ' || e.key === 'Backspace' || e.key === "'" || e.key === '/') {
+      // Prevent duplicate input if the mobile fallback input is focused on a physical keyboard,
+      // and prevent default scrolling/browser actions for typing keys.
+      if (isMobileField) {
+        e.preventDefault();
+      } else if (e.key === ' ' || e.key === 'Backspace' || e.key === "'" || e.key === '/') {
         e.preventDefault();
       }
+
       handleCharacterInput(e.key, e.code);
     };
 
@@ -950,7 +957,25 @@ export const PassagePracticePage: React.FC<PassagePracticePageProps> = ({
               autoCorrect="off"
               spellCheck={false}
               className="sr-only"
+              onCompositionStart={() => {
+                isComposingRef.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                isComposingRef.current = false;
+                const val = e.data || (e.target as HTMLInputElement).value;
+                if (val) {
+                  for (const ch of val) handleCharacterInput(ch, null);
+                  (e.target as HTMLInputElement).value = '';
+                }
+              }}
+              onBeforeInput={(e: React.FormEvent<HTMLInputElement> & { inputType?: string }) => {
+                if (e.inputType === 'deleteContentBackward') {
+                  e.preventDefault();
+                  handleCharacterInput('Backspace', null);
+                }
+              }}
               onChange={(e) => {
+                if (isComposingRef.current) return;
                 const val = e.target.value;
                 if (val) {
                   for (const ch of val) handleCharacterInput(ch, null);

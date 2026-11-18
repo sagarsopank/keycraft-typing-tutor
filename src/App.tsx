@@ -16,11 +16,14 @@ import { LandingPage } from './pages/LandingPage';
 import { applyPageSeo, getPathForTab, resolveTabFromLocation } from './utils/seo';
 import { initGA4, trackGA4PageView } from './services/ga4Service';
 import { Header } from './components/Header';
-import { PracticeToolbar } from './components/PracticeToolbar';
-import { TypingDisplay } from './components/TypingDisplay';
-import { KeyboardChassis } from './components/KeyboardChassis';
 import { CompletionModal } from './components/CompletionModal';
 import { AuthModal, AuthModalMode } from './components/auth/AuthModal';
+import { RouteErrorBoundary } from './components/RouteErrorBoundary';
+import { RouteAnnouncer } from './components/RouteAnnouncer';
+
+const PracticeView = lazy(() =>
+  import('./pages/PracticeView').then((m) => ({ default: m.PracticeView }))
+);
 
 const LessonsPage = lazy(() =>
   import('./pages/LessonsPage').then((m) => ({ default: m.LessonsPage }))
@@ -89,6 +92,21 @@ export default function App() {
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
   const [isToolbarMenuOpen, setIsToolbarMenuOpen] = useState<boolean>(false);
   const [analyticsSyncNonce, setAnalyticsSyncNonce] = useState<number>(0);
+  const [routeAnnouncement, setRouteAnnouncement] = useState('');
+  const mainContentRef = useRef<HTMLElement>(null);
+
+  const focusMainHeading = useCallback(() => {
+    setTimeout(() => {
+      const heading = document.querySelector('main h1, main h2, [data-main-heading]') as HTMLElement | null;
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      } else if (mainContentRef.current) {
+        mainContentRef.current.setAttribute('tabindex', '-1');
+        mainContentRef.current.focus({ preventScroll: true });
+      }
+    }, 60);
+  }, []);
 
   const setActiveTab = useCallback((tab: NavTab) => {
     applyDocumentPage(tab);
@@ -141,10 +159,12 @@ export default function App() {
     const trackedPath =
       activeTab === 'not-found' ? window.location.pathname || '/404' : seoMeta.path;
     trackGA4PageView(trackedPath, seoMeta.title);
+    setRouteAnnouncement(`Navigated to ${seoMeta.title}`);
+    focusMainHeading();
     if (activeTab === 'admin' || activeTab === 'reset-password') {
       auth.ensureAuthInitialized();
     }
-  }, [activeTab, auth.ensureAuthInitialized]);
+  }, [activeTab, auth.ensureAuthInitialized, focusMainHeading]);
 
   const [practiceHistory, setPracticeHistory] = useState<PracticeSession[]>(() =>
     getStoredSessions()
@@ -234,6 +254,16 @@ export default function App() {
         isHome ? 'landing-app' : 'kc-professional-app'
       }`}
     >
+      {!isHome && (
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-emerald-600 focus:text-white focus:font-semibold focus:rounded-lg focus:shadow-lg focus:outline-none"
+        >
+          Skip to main content
+        </a>
+      )}
+      <RouteAnnouncer message={routeAnnouncement} />
+
       {/* Top Navigation Header */}
       {isHome && <LandingPage
         onNavigate={setActiveTab}
@@ -300,198 +330,172 @@ export default function App() {
 
       {/* Primary Practice Workspace */}
       {activeTab === 'practice' && (
-        <main className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-3 sm:px-4 pt-1 pb-2 relative z-10 animate-fadeIn">
+        <main
+          id="main-content"
+          ref={mainContentRef}
+          tabIndex={-1}
+          className="w-full max-w-[1000px] flex-1 flex flex-col items-center px-3 sm:px-4 pt-1 pb-2 relative z-10 animate-fadeIn focus:outline-none"
+        >
           <h1 className="sr-only">Keycraft Typing — Free Interactive Touch Typing Practice</h1>
-          <PracticeToolbar
-            currentLesson={engine.currentLesson}
-            lessons={engine.lessonsList}
-            currentLessonIdx={engine.currentLessonIdx}
-            currentLevelIdx={engine.currentLevelIdx}
-            timeLimit={engine.timeLimit}
-            practiceMode={engine.practiceMode}
-            onSelectLesson={(lessonIdx, lvlIdx = 0) => engine.loadLevel(lessonIdx, lvlIdx)}
-            onSelectLevel={(lvlIdx) => engine.loadLevel(engine.currentLessonIdx, lvlIdx)}
-            onSelectTimeLimit={engine.handleSelectTimeLimit}
-            onSelectMode={engine.setPracticeMode}
-            onOpenLessonsModal={() => setActiveTab('lessons')}
-            onMenuOpenChange={setIsToolbarMenuOpen}
-          />
-
-          <div className="w-full max-w-[820px] flex flex-col items-center">
-            <TypingDisplay
-              lessonId={engine.currentLesson.id}
-              currentLevel={engine.currentLevel}
-              flatChars={engine.flatChars}
-              charStates={engine.charStates}
-              cursorIndex={engine.cursorIndex}
-              errorFlashIndex={engine.errorFlashIndex}
-              isPlaying={engine.isPlaying}
-              isScreenComplete={engine.isScreenComplete}
-              activeCharObj={engine.activeCharObj}
-              displayStyle={engine.currentLevel.style}
-              lessonTitle={engine.currentLesson.title}
-              levelNumber={engine.currentLevel.levelNumber}
-              totalLevels={engine.currentLesson.levels.length}
-              elapsedSeconds={engine.stats.elapsedSeconds}
-              minDurationSeconds={engine.currentLevel.minDurationSeconds}
-              timeLimit={engine.timeLimit}
-              fontSize={settings.fontSize}
-              fontFamily={settings.fontFamily}
-              highContrast={settings.highContrast}
-              dyslexicFont={settings.dyslexicFont}
-              isFocused={!authModalOpen && engine.isFocused}
-              isPaused={engine.isPaused}
-              isGameOver={engine.isGameOver}
-              onFocusClick={engine.resumeTyping}
-              onGroundMiss={engine.handleFallingMiss}
-              onGameOver={engine.pauseForGameOver}
-              onRetryGame={engine.restartCurrentLevel}
-            />
-
-            <KeyboardChassis
-              activeKeyInfo={engine.activeKeyInfo}
-              pressedPhysicalKey={engine.pressedPhysicalKey}
-              keyPressSeq={engine.keyPressSeq}
-              capsLockOn={engine.capsLockOn}
-              highlightBumps={engine.currentLevel.step === 'learn'}
-              settings={settings}
-              onKeyClick={engine.handleCharacterInput}
-              onOpenSettings={() => setActiveTab('settings')}
-            />
-          </div>
+          <RouteErrorBoundary onReturnToPractice={() => setActiveTab('practice')}>
+            <Suspense
+              fallback={
+                <div className="w-full max-w-[820px] mx-auto px-4 py-16 text-center">
+                  <div className="inline-flex items-center px-5 py-3 glass-card text-sm font-medium kc-muted">
+                    Loading practice interface...
+                  </div>
+                </div>
+              }
+            >
+              <PracticeView
+                engine={engine}
+                settings={settings}
+                authModalOpen={authModalOpen}
+                setActiveTab={setActiveTab}
+                setIsToolbarMenuOpen={setIsToolbarMenuOpen}
+              />
+            </Suspense>
+          </RouteErrorBoundary>
         </main>
       )}
 
       {/* Lazy-Loaded Views */}
       {activeTab !== 'practice' && !isHome && (
-        <main className="w-full flex-1 relative z-10">
-          <Suspense
-            fallback={
-              <div className="w-full max-w-[1000px] mx-auto px-4 py-12 text-center">
-                <div className="inline-flex items-center px-5 py-3 glass-card text-sm font-medium kc-muted">
-                  Loading view...
+        <main
+          id="main-content"
+          ref={mainContentRef}
+          tabIndex={-1}
+          className="w-full flex-1 relative z-10 focus:outline-none"
+        >
+          <RouteErrorBoundary onReturnToPractice={() => setActiveTab('practice')}>
+            <Suspense
+              fallback={
+                <div className="w-full max-w-[1000px] mx-auto px-4 py-12 text-center">
+                  <div className="inline-flex items-center px-5 py-3 glass-card text-sm font-medium kc-muted">
+                    Loading view...
+                  </div>
                 </div>
-              </div>
-            }
-          >
-            {activeTab === 'passages' && (
-              <PassagePracticePage
-                settings={settings}
-                interactionBlocked={authModalOpen || isThemeMenuOpen}
-                setXp={setXp}
-                onReportTroubledKeys={engine.recordExternalTroubledKeys}
-                onCompleteSession={cloudSync.persistCompletedSession}
-                onPracticeWeakKeys={() => {
-                  engine.handlePracticeWeakKeys();
-                  setActiveTab('practice');
-                }}
-                onNavigate={setActiveTab}
-                onMenuOpenChange={setIsToolbarMenuOpen}
-              />
-            )}
+              }
+            >
+              {activeTab === 'passages' && (
+                <PassagePracticePage
+                  settings={settings}
+                  interactionBlocked={authModalOpen || isThemeMenuOpen}
+                  setXp={setXp}
+                  onReportTroubledKeys={engine.recordExternalTroubledKeys}
+                  onCompleteSession={cloudSync.persistCompletedSession}
+                  onPracticeWeakKeys={() => {
+                    engine.handlePracticeWeakKeys();
+                    setActiveTab('practice');
+                  }}
+                  onNavigate={setActiveTab}
+                  onMenuOpenChange={setIsToolbarMenuOpen}
+                />
+              )}
 
-            {activeTab === 'typing-test' && (
-              <TypingSpeedTestPage
-                settings={settings}
-                interactionBlocked={authModalOpen || isThemeMenuOpen}
-                setXp={setXp}
-                onReportTroubledKeys={engine.recordExternalTroubledKeys}
-                onCompleteSession={cloudSync.persistCompletedSession}
-                onPracticeWeakKeys={() => {
-                  engine.handlePracticeWeakKeys();
-                  setActiveTab('practice');
-                }}
-                onNavigate={setActiveTab}
-              />
-            )}
+              {activeTab === 'typing-test' && (
+                <TypingSpeedTestPage
+                  settings={settings}
+                  interactionBlocked={authModalOpen || isThemeMenuOpen}
+                  setXp={setXp}
+                  onReportTroubledKeys={engine.recordExternalTroubledKeys}
+                  onCompleteSession={cloudSync.persistCompletedSession}
+                  onPracticeWeakKeys={() => {
+                    engine.handlePracticeWeakKeys();
+                    setActiveTab('practice');
+                  }}
+                  onNavigate={setActiveTab}
+                />
+              )}
 
-            {activeTab === 'lessons' && (
-              <LessonsPage
-                lessons={engine.lessonsList}
-                currentLessonIdx={engine.currentLessonIdx}
-                currentLevelIdx={engine.currentLevelIdx}
-                troubledKeys={engine.troubledKeys}
-                practiceHistory={practiceHistory}
-                completedLevels={engine.completedLevels}
-                onSelectScreen={(lessonIdx, levelIdx = 0) => {
-                  engine.loadLevel(lessonIdx, levelIdx);
-                  setActiveTab('practice');
-                }}
-                onSelectWeakKeysDrill={() => {
-                  engine.handlePracticeWeakKeys();
-                  setActiveTab('practice');
-                }}
-                onNavigateToPractice={() => setActiveTab('practice')}
-              />
-            )}
+              {activeTab === 'lessons' && (
+                <LessonsPage
+                  lessons={engine.lessonsList}
+                  currentLessonIdx={engine.currentLessonIdx}
+                  currentLevelIdx={engine.currentLevelIdx}
+                  troubledKeys={engine.troubledKeys}
+                  practiceHistory={practiceHistory}
+                  completedLevels={engine.completedLevels}
+                  onSelectScreen={(lessonIdx, levelIdx = 0) => {
+                    engine.loadLevel(lessonIdx, levelIdx);
+                    setActiveTab('practice');
+                  }}
+                  onSelectWeakKeysDrill={() => {
+                    engine.handlePracticeWeakKeys();
+                    setActiveTab('practice');
+                  }}
+                  onNavigateToPractice={() => setActiveTab('practice')}
+                />
+              )}
 
-            {activeTab === 'stats' && (
-              <StatsPage
-                stats={engine.stats}
-                practiceHistory={practiceHistory}
-                onPracticeWeakKeys={() => {
-                  engine.handlePracticeWeakKeys();
-                  setActiveTab('practice');
-                }}
-                onNavigateToPractice={() => setActiveTab('practice')}
-                onClearHistory={!auth.isAuthenticated ? handleClearHistory : undefined}
-              />
-            )}
+              {activeTab === 'stats' && (
+                <StatsPage
+                  stats={engine.stats}
+                  practiceHistory={practiceHistory}
+                  onPracticeWeakKeys={() => {
+                    engine.handlePracticeWeakKeys();
+                    setActiveTab('practice');
+                  }}
+                  onNavigateToPractice={() => setActiveTab('practice')}
+                  onClearHistory={!auth.isAuthenticated ? handleClearHistory : undefined}
+                />
+              )}
 
-            {activeTab === 'settings' && (
-              <SettingsPage
-                key={analyticsSyncNonce}
-                settings={settings}
-                onUpdateSettings={handleUpdateSettings}
-                onResetSettings={handleResetSettings}
-                onNavigateToPractice={() => setActiveTab('practice')}
-                onAnalyticsPreferenceChange={() => {
-                  if (auth.user) {
-                    cloudSync.persistSettingsChange({ ...settings }, true);
-                  }
-                }}
-              />
-            )}
+              {activeTab === 'settings' && (
+                <SettingsPage
+                  key={analyticsSyncNonce}
+                  settings={settings}
+                  onUpdateSettings={handleUpdateSettings}
+                  onResetSettings={handleResetSettings}
+                  onNavigateToPractice={() => setActiveTab('practice')}
+                  onAnalyticsPreferenceChange={() => {
+                    if (auth.user) {
+                      cloudSync.persistSettingsChange({ ...settings }, true);
+                    }
+                  }}
+                />
+              )}
 
-            {activeTab === 'admin' && (
-              <AdminPage
-                isAuthLoading={auth.isLoading}
-                isAuthenticated={auth.isAuthenticated}
-                profile={auth.profile}
-                onOpenSignIn={() => {
-                  auth.ensureAuthInitialized();
-                  setAuthModalMode('login');
-                  setAuthModalOpen(true);
-                }}
-                onNavigateToPractice={() => setActiveTab('practice')}
-              />
-            )}
+              {activeTab === 'admin' && (
+                <AdminPage
+                  isAuthLoading={auth.isLoading}
+                  isAuthenticated={auth.isAuthenticated}
+                  profile={auth.profile}
+                  onOpenSignIn={() => {
+                    auth.ensureAuthInitialized();
+                    setAuthModalMode('login');
+                    setAuthModalOpen(true);
+                  }}
+                  onNavigateToPractice={() => setActiveTab('practice')}
+                />
+              )}
 
-            {activeTab === 'reset-password' && (
-              <ResetPasswordPage
-                isAuthenticated={auth.isAuthenticated}
-                onSuccessComplete={() => {
-                  auth.clearRecoveryMode();
-                  setActiveTab('practice');
-                }}
-                onBackToPractice={() => {
-                  auth.clearRecoveryMode();
-                  setActiveTab('practice');
-                }}
-                onOpenAuthModal={() => {
-                  auth.ensureAuthInitialized();
-                  setAuthModalMode('forgot');
-                  setAuthModalOpen(true);
-                }}
-              />
-            )}
+              {activeTab === 'reset-password' && (
+                <ResetPasswordPage
+                  isAuthenticated={auth.isAuthenticated}
+                  onSuccessComplete={() => {
+                    auth.clearRecoveryMode();
+                    setActiveTab('practice');
+                  }}
+                  onBackToPractice={() => {
+                    auth.clearRecoveryMode();
+                    setActiveTab('practice');
+                  }}
+                  onOpenAuthModal={() => {
+                    auth.ensureAuthInitialized();
+                    setAuthModalMode('forgot');
+                    setAuthModalOpen(true);
+                  }}
+                />
+              )}
 
-            {activeTab === 'about' && <AboutPage onNavigate={setActiveTab} />}
-            {activeTab === 'privacy' && <PrivacyPolicyPage onNavigate={setActiveTab} />}
-            {activeTab === 'terms' && <TermsPage onNavigate={setActiveTab} />}
-            {activeTab === 'contact' && <ContactPage onNavigate={setActiveTab} />}
-            {activeTab === 'not-found' && <NotFoundPage onNavigate={setActiveTab} />}
-          </Suspense>
+              {activeTab === 'about' && <AboutPage onNavigate={setActiveTab} />}
+              {activeTab === 'privacy' && <PrivacyPolicyPage onNavigate={setActiveTab} />}
+              {activeTab === 'terms' && <TermsPage onNavigate={setActiveTab} />}
+              {activeTab === 'contact' && <ContactPage onNavigate={setActiveTab} />}
+              {activeTab === 'not-found' && <NotFoundPage onNavigate={setActiveTab} />}
+            </Suspense>
+          </RouteErrorBoundary>
         </main>
       )}
 

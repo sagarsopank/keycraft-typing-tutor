@@ -4,6 +4,8 @@ import { GUEST_SESSIONS_KEY, isGenuinePracticeSession, isSeedSession } from './c
 export const TROUBLED_KEYS_STORAGE_KEY = 'keycraft_troubled_keys_v1';
 export const COMPLETED_LEVELS_STORAGE_KEY = 'keycraft_completed_levels_v1';
 export const PASSING_ACCURACY_THRESHOLD = 80;
+export const MINIMUM_PASSING_KEYSTROKES = 15;
+export const MINIMUM_PASSING_WPM = 5;
 
 function getTroubledStorageKey(scopeId?: string | null): string {
   return scopeId ? `keycraft_troubled_keys_${scopeId}` : TROUBLED_KEYS_STORAGE_KEY;
@@ -127,6 +129,7 @@ export function saveCompletedLevels(
 
 /**
  * Record passing level completions independently of the visible recent-session log.
+ * Enforces accuracy and minimum keystroke/speed coverage to distinguish real mastery from 1-char timeouts.
  */
 export function recordCompletedLevel(
   currentMap: Record<string, CompletedLevelRecord>,
@@ -135,11 +138,19 @@ export function recordCompletedLevel(
     levelNumber: number;
     wpm: number;
     accuracy: number;
+    totalKeystrokes?: number;
+    isFinishedDrill?: boolean;
     completedAt?: number;
   },
   scopeId?: string | null
 ): Record<string, CompletedLevelRecord> {
-  if (params.lessonId >= 999 || params.accuracy < PASSING_ACCURACY_THRESHOLD) {
+  if (
+    params.lessonId >= 999 ||
+    params.accuracy < PASSING_ACCURACY_THRESHOLD ||
+    params.wpm < MINIMUM_PASSING_WPM ||
+    (params.totalKeystrokes !== undefined && params.totalKeystrokes < MINIMUM_PASSING_KEYSTROKES) ||
+    params.isFinishedDrill === false
+  ) {
     return currentMap;
   }
   const key = getLevelProgressKey(params.lessonId, params.levelNumber);
@@ -158,6 +169,7 @@ export function recordCompletedLevel(
 
 /**
  * Merge historical/cloud practice sessions into the persistent level completion map.
+ * Enforces accuracy and keystroke/speed coverage rules to reject abandoned/single-character runs.
  */
 export function mergeSessionsIntoCompletedLevels(
   sessions: PracticeSession[],
@@ -167,12 +179,15 @@ export function mergeSessionsIntoCompletedLevels(
   let changed = false;
   const next = { ...currentMap };
   for (const s of sessions) {
+    const keystrokes = s.totalKeystrokes ?? s.correctChars ?? 0;
     if (
       !isGenuinePracticeSession(s) ||
       s.lessonId >= 999 ||
       typeof s.levelNumber !== 'number' ||
       s.levelNumber < 1 ||
-      s.accuracy < PASSING_ACCURACY_THRESHOLD
+      s.accuracy < PASSING_ACCURACY_THRESHOLD ||
+      s.wpm < MINIMUM_PASSING_WPM ||
+      keystrokes < MINIMUM_PASSING_KEYSTROKES
     ) {
       continue;
     }

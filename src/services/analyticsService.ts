@@ -78,6 +78,23 @@ export function getOrCreateClientVisitId(): string {
   return generateRandomId('vs');
 }
 
+/**
+ * Rotates visit IDs on auth transitions (sign out, account switch) to ensure
+ * unauthenticated requests never share a visit ID with an authenticated user session.
+ */
+export function rotateClientVisitId(): string {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const next = generateRandomId('vs');
+      sessionStorage.setItem(VISIT_SESSION_ID_KEY, next);
+      return next;
+    }
+  } catch {
+    // Ignore
+  }
+  return generateRandomId('vs');
+}
+
 export type AnalyticsPagePath = NavTab | 'auth';
 
 function normalizeAnalyticsPagePath(pagePath: AnalyticsPagePath): string {

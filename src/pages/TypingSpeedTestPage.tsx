@@ -121,11 +121,17 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [isFocused, setIsFocused] = useState(true);
+  const [isHidden, setIsHidden] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false
+  );
+  const [isPaused, setIsPaused] = useState(false);
   const [finalResult, setFinalResult] = useState<SpeedTestScoreSummary | null>(null);
   const [earnedXp, setEarnedXp] = useState(0);
   const [tapeTranslateX, setTapeTranslateX] = useState(0);
 
   // Refs synced synchronously for timer & keydown safety
+  const isRunningRef = useRef(false);
+  isRunningRef.current = isRunning;
   const wordsRef = useRef<string[]>(words);
   const committedWordsRef = useRef<string[]>([]);
   const activeTypedRef = useRef('');
@@ -136,20 +142,51 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
   const finalResultRef = useRef<SpeedTestScoreSummary | null>(null);
 
   const hiddenInputRef = useRef<HTMLInputElement>(null);
+  const isComposingRef = useRef(false);
   const tickerViewportRef = useRef<HTMLDivElement>(null);
   const activeWordRef = useRef<HTMLSpanElement>(null);
   const activePrefixMeasureRef = useRef<HTMLSpanElement>(null);
 
   const suspended = isPracticeSuspended({
     isFocused,
-    isHidden: false,
-    isPaused: false,
+    isHidden,
+    isPaused,
     interactionBlocked
   });
+
+  // Track window focus/blur and tab visibility to pause countdown safely
+  useEffect(() => {
+    const handleWindowBlur = () => {
+      setIsFocused(false);
+      if (isRunningRef.current && !finalResultRef.current) {
+        setIsPaused(true);
+      }
+    };
+    const handleWindowFocus = () => {
+      setIsFocused(true);
+    };
+    const handleVisibilityChange = () => {
+      const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+      setIsHidden(hidden);
+      if (hidden && isRunningRef.current && !finalResultRef.current) {
+        setIsPaused(true);
+      }
+    };
+
+    window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('focus', handleWindowFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('focus', handleWindowFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   const focusHiddenInput = useCallback(() => {
     if (interactionBlocked || finalResultRef.current) return;
     setIsFocused(true);
+    setIsPaused(false);
     hiddenInputRef.current?.focus({ preventScroll: true });
   }, [interactionBlocked]);
 
@@ -318,6 +355,13 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
   const processCharInput = useCallback(
     (char: string) => {
       if (finalResultRef.current || interactionBlocked) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+
+      // Resume timer if paused when user types
+      if (isPaused) {
+        setIsPaused(false);
+      }
+      setIsFocused(true);
 
       const currentIdx = committedWordsRef.current.length;
       const targetWord = wordsRef.current[currentIdx];
@@ -411,18 +455,26 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
         if (settings.soundEnabled) soundEngine.playError();
       }
     },
-    [interactionBlocked, isRunning, settings.soundEnabled, settings.soundProfile]
+    [interactionBlocked, isPaused, isRunning, settings.soundEnabled, settings.soundProfile]
   );
 
   // Desktop physical keyboard capture
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (finalResultRef.current || interactionBlocked) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isComposingRef.current) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
 
-      const activeTag = document.activeElement?.tagName;
-      if (activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
-      if (document.activeElement === hiddenInputRef.current) return;
+      const targetEl = e.target as HTMLElement | null;
+      if (
+        targetEl?.tagName === 'INPUT' ||
+        targetEl?.tagName === 'TEXTAREA' ||
+        targetEl?.tagName === 'SELECT' ||
+        targetEl?.isContentEditable ||
+        targetEl?.closest?.('button, a, [role="button"], [role="dialog"]')
+      ) {
+        return;
+      }
 
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -430,7 +482,6 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
         return;
       }
 
-      // Quick restart via Shift+R or when test hasn't started pressing Tab+Enter, keep single keys purely for typing
       if (e.key === 'Backspace') {
         e.preventDefault();
         processCharInput('Backspace');
@@ -718,8 +769,22 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                 autoCapitalize="off"
                 spellCheck={false}
                 aria-label="60-second typing test input"
-                onFocus={() => setIsFocused(true)}
+                onFocus={() => {
+                  setIsFocused(true);
+                  setIsPaused(false);
+                }}
                 onBlur={() => setIsFocused(false)}
+                onCompositionStart={() => {
+                  isComposingRef.current = true;
+                }}
+                onCompositionEnd={(e) => {
+                  isComposingRef.current = false;
+                  const val = e.data || (e.target as HTMLInputElement).value;
+                  if (val) {
+                    for (const ch of val) processCharInput(ch);
+                    (e.target as HTMLInputElement).value = '';
+                  }
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Backspace') {
                     e.preventDefault();
@@ -733,13 +798,11 @@ export const TypingSpeedTestPage: React.FC<TypingSpeedTestPageProps> = ({
                   }
                 }}
                 onChange={(e) => {
+                  if (isComposingRef.current) return;
                   const val = e.target.value;
                   if (val.length > 0) {
-                    const lastChar = val.slice(-1);
-                    if (lastChar === ' ') {
-                      processCharInput(' ');
-                    } else {
-                      processCharInput(lastChar);
+                    for (const ch of val) {
+                      processCharInput(ch);
                     }
                     e.target.value = '';
                   }

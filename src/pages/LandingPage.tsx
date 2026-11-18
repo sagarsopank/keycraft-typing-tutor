@@ -125,7 +125,7 @@ export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContr
 
   const start = navigate('lessons');
   return <div className={`landing-page ${highContrast ? 'lp-high-contrast' : ''} ${dyslexicFont ? 'lp-dyslexic' : ''}`}>
-    <a className="lp-skip" href="#lp-main">Skip to content</a>
+    <a className="lp-skip" href="#main-content">Skip to content</a>
     <header className="lp-header">
       <div className="lp-container lp-header-inner">
         <a href="/" onClick={navigate('home')} className="lp-brand-link" aria-label="KeyCraft home"><Brand /></a>
@@ -147,7 +147,7 @@ export function LandingPage({ onNavigate, onOpenAuth, isAuthenticated, highContr
       </div>
     </div>}
 
-    <main id="lp-main" tabIndex={-1} inert={menuOpen}>
+    <main id="main-content" tabIndex={-1} inert={menuOpen}>
       <section className="lp-hero lp-container" aria-labelledby="lp-hero-title">
         <div className="lp-hero-copy">
           <p className="lp-eyebrow">A SMALL HABIT. A LASTING SKILL.</p>

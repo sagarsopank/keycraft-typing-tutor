@@ -312,6 +312,36 @@ async function fetchAllPracticeSessions(transport: SyncTransport, userId: string
   }
 }
 
+// Serialized in-memory fallback for pending sync sessions when browser storage is full or disabled
+const inMemoryPendingSessions = new Map<string, PracticeSession[]>();
+
+export function getInMemoryPendingSessions(userId: string): PracticeSession[] {
+  return inMemoryPendingSessions.get(userId) ?? [];
+}
+
+export function addInMemoryPendingSession(userId: string, session: PracticeSession): PracticeSession[] {
+  const current = inMemoryPendingSessions.get(userId) ?? [];
+  const next = deduplicateAndSortSessions([session, ...current]);
+  inMemoryPendingSessions.set(userId, next);
+  return next;
+}
+
+export function clearInMemoryPendingIds(userId: string, ids: string[]): void {
+  const current = inMemoryPendingSessions.get(userId);
+  if (!current) return;
+  const idSet = new Set(ids);
+  const remaining = current.filter((s) => !idSet.has(s.id));
+  if (remaining.length === 0) {
+    inMemoryPendingSessions.delete(userId);
+  } else {
+    inMemoryPendingSessions.set(userId, remaining);
+  }
+}
+
+export function clearAllInMemoryPendingSessions(): void {
+  inMemoryPendingSessions.clear();
+}
+
 export async function syncOnAuthenticatedSession(params: {
   transport: SyncTransport | null;
   userId: string;
@@ -329,15 +359,26 @@ export async function syncOnAuthenticatedSession(params: {
 
   const guestGenuine = getGuestGenuineSessions();
   const cachedUser = getUserSessionsCache(userId);
-  const existingPending = getPendingSyncQueue(userId);
+  const existingPending = deduplicateAndSortSessions([
+    ...getPendingSyncQueue(userId),
+    ...getInMemoryPendingSessions(userId)
+  ]);
   const combinedToUpload = mergeSessions(existingPending, guestGenuine);
 
-  // Immediately cache guest sessions locally for this user if offline, and queue them
-  if (combinedToUpload.length > 0) {
-    setPendingSyncQueue(userId, combinedToUpload);
+  // Cache sessions locally if possible, safely falling back to in-memory if storage is full
+  try {
+    if (combinedToUpload.length > 0) {
+      setPendingSyncQueue(userId, combinedToUpload);
+    }
+  } catch {
+    // Local storage full: sessions remain safe in inMemoryPendingSessions
   }
   const mergedLocal = mergeSessions(cachedUser, combinedToUpload);
-  setUserSessionsCache(userId, mergedLocal);
+  try {
+    setUserSessionsCache(userId, mergedLocal);
+  } catch {
+    // Ignore cache persistence error on full storage
+  }
 
   const cachedUserSettings = getUserSettingsCache(userId);
   const pendingUserSettings = getPendingSettingsSync(userId);
@@ -440,7 +481,10 @@ export async function syncOnAuthenticatedSession(params: {
     sessions: mergeSessions(finalSessions, getUserSessionsCache(userId)),
     settings: getUserSettingsCache(userId)?.settings ?? resolvedSettings,
     analyticsOptOut: resolvedAnalyticsOptOut,
-    pendingCount: getPendingSyncQueue(userId).length,
+    pendingCount: deduplicateAndSortSessions([
+      ...getPendingSyncQueue(userId),
+      ...getInMemoryPendingSessions(userId)
+    ]).length,
     syncedNowCount,
     offline: false,
     error: syncError
@@ -457,39 +501,87 @@ export async function recordAndSyncSessionForUser(params: {
   status: 'synced' | 'offline' | 'error';
   pendingCount: number;
   error: string | null;
+  storageWarning?: string | null;
 }> {
   const { transport, userId, session, isOnline } = params;
   if (!isGenuinePracticeSession(session)) {
     return {
       sessions: getUserSessionsCache(userId),
       status: 'synced',
-      pendingCount: getPendingSyncQueue(userId).length,
+      pendingCount: deduplicateAndSortSessions([
+        ...getPendingSyncQueue(userId),
+        ...getInMemoryPendingSessions(userId)
+      ]).length,
       error: null
     };
   }
 
-  const pending = enqueuePendingSyncSession(userId, session);
-  const sessions = addSessionToUserCache(userId, session);
+  let pending: PracticeSession[] = [];
+  let sessions: PracticeSession[] = [];
+  let storageWarning: string | null = null;
+
+  try {
+    pending = enqueuePendingSyncSession(userId, session);
+    sessions = addSessionToUserCache(userId, session);
+  } catch (storageErr) {
+    storageWarning =
+      storageErr instanceof Error
+        ? storageErr.message
+        : 'Browser storage is full or disabled.';
+    // Retain unsaved session in memory so work is preserved and can be retried or exported
+    addInMemoryPendingSession(userId, session);
+    try {
+      sessions = deduplicateAndSortSessions([session, ...getUserSessionsCache(userId)]);
+    } catch {
+      sessions = getInMemoryPendingSessions(userId);
+    }
+    pending = deduplicateAndSortSessions([
+      ...getPendingSyncQueue(userId),
+      ...getInMemoryPendingSessions(userId)
+    ]);
+  }
 
   if (!isOnline || !transport) {
     return {
       sessions,
       status: 'offline',
       pendingCount: pending.length,
-      error: null
+      error: storageWarning
+        ? `${storageWarning} Results retained in memory until synced or exported.`
+        : null,
+      storageWarning
     };
   }
 
+  // Attempt cloud persistence independently even when local storage write fails
   const res = await uploadSessionsInChunks(transport, userId, pending);
   if (res.uploadedIds.length > 0) {
-    removePendingSyncIds(userId, res.uploadedIds);
+    try {
+      removePendingSyncIds(userId, res.uploadedIds);
+    } catch {
+      // Ignore if local storage remove fails
+    }
+    clearInMemoryPendingIds(userId, res.uploadedIds);
   }
-  const remaining = getPendingSyncQueue(userId);
+
+  const remaining = deduplicateAndSortSessions([
+    ...getPendingSyncQueue(userId),
+    ...getInMemoryPendingSessions(userId)
+  ]);
+
+  let finalSessions = sessions;
+  try {
+    finalSessions = mergeSessions(sessions, getUserSessionsCache(userId));
+  } catch {
+    finalSessions = sessions;
+  }
+
   return {
-    sessions: mergeSessions(sessions, getUserSessionsCache(userId)),
+    sessions: finalSessions,
     status: res.error ? 'error' : 'synced',
     pendingCount: remaining.length,
-    error: res.error
+    error: res.error ?? (storageWarning ? 'Practice saved to cloud, but local device storage is full.' : null),
+    storageWarning
   };
 }
 
@@ -530,7 +622,10 @@ export async function flushPendingSyncForUser(params: {
   error: string | null;
 }> {
   const { transport, userId, isOnline } = params;
-  const pending = getPendingSyncQueue(userId);
+  const pending = deduplicateAndSortSessions([
+    ...getPendingSyncQueue(userId),
+    ...getInMemoryPendingSessions(userId)
+  ]);
   const pendingSettings = getPendingSettingsSync(userId);
 
   if (!isOnline || !transport) {
@@ -543,7 +638,12 @@ export async function flushPendingSyncForUser(params: {
   if (pending.length > 0) {
     const res = await uploadSessionsInChunks(transport, userId, pending);
     if (res.uploadedIds.length > 0) {
-      removePendingSyncIds(userId, res.uploadedIds);
+      try {
+        removePendingSyncIds(userId, res.uploadedIds);
+      } catch {
+        // Storage might be full
+      }
+      clearInMemoryPendingIds(userId, res.uploadedIds);
       flushedSessions = res.uploadedIds.length;
     }
     if (res.error) lastError = res.error;
@@ -558,7 +658,10 @@ export async function flushPendingSyncForUser(params: {
 
   return {
     flushedSessions,
-    pendingCount: getPendingSyncQueue(userId).length,
+    pendingCount: deduplicateAndSortSessions([
+      ...getPendingSyncQueue(userId),
+      ...getInMemoryPendingSessions(userId)
+    ]).length,
     error: lastError
   };
 }

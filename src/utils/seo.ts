@@ -2,7 +2,9 @@ import { NavTab } from '../types';
 
 function readSiteUrl(): string {
   try {
-    const val = import.meta.env.VITE_SITE_URL;
+    const nodeVal = typeof process !== 'undefined' && process.env ? process.env.VITE_SITE_URL : undefined;
+    const viteVal = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_SITE_URL : undefined;
+    const val = nodeVal || viteVal;
     if (typeof val === 'string' && /^https?:\/\//i.test(val.trim())) {
       return val.trim().replace(/\/+$/, '');
     }
@@ -14,7 +16,9 @@ function readSiteUrl(): string {
 
 function readGoogleSiteVerification(): string {
   try {
-    const val = import.meta.env.VITE_GOOGLE_SITE_VERIFICATION;
+    const nodeVal = typeof process !== 'undefined' && process.env ? process.env.VITE_GOOGLE_SITE_VERIFICATION : undefined;
+    const viteVal = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_GOOGLE_SITE_VERIFICATION : undefined;
+    const val = nodeVal || viteVal;
     if (typeof val === 'string' && val.trim() && !val.includes('your-')) {
       return val.trim();
     }
@@ -233,6 +237,109 @@ function upsertCanonicalLink(href: string): void {
   el.setAttribute('href', href);
 }
 
+export function buildRouteStructuredData(tab: NavTab, siteUrl = SITE_URL) {
+  const meta = ROUTE_SEO_META[tab] || ROUTE_SEO_META.practice;
+  const canonicalUrl = tab === 'not-found' ? `${siteUrl}/` : `${siteUrl}${meta.path === '/' ? '/' : meta.path}`;
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: `${siteUrl}/`,
+      name: 'KeyCraft Typing Tutor',
+      description: 'Free guided touch typing lessons, live WPM tracking, and mechanical keyboard sounds.',
+      inLanguage: 'en-US'
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${canonicalUrl}#app`,
+      name: 'Keycraft Typing',
+      url: `${siteUrl}/practice`,
+      image: `${siteUrl}/og-image.png`,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Web Browser',
+      browserRequirements: 'Requires JavaScript',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD'
+      },
+      featureList: [
+        '11 structured lessons and 110 typing levels',
+        'Animated hand and finger guide overlay',
+        'Real-time Net WPM, Raw WPM, and accuracy analytics',
+        'Troubled key detection and targeted weak-key drills',
+        'Synthesized mechanical keyboard sound profiles'
+      ]
+    }
+  ];
+
+  if (tab === 'home') {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${siteUrl}/#faq`,
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Is KeyCraft free to use?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. You can work through the typing curriculum, play the falling-letter drills, and track your practice without paying.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Do I need to create an account?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No account is needed to start typing. Create an optional free account when you want to sync your practice history and preferences across devices.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Where is my progress saved?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Guest practice is saved in this browser. Clearing browser storage removes that local history. With an account, your completed sessions can also sync to the cloud.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'What will I learn?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Start with J, F, and Space, then build your reach across the letter keys and selected punctuation. The curriculum includes 11 lessons and 110 levels, with learn, review, practice, play, and section-review steps.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Can I make practice more comfortable?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Switch between light and dark mode anytime from the top bar, change your keyboard finish and sound profile, choose a practice font and size, or enable high contrast and dyslexia-friendly typography in Settings.'
+          }
+        }
+      ]
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph
+  };
+}
+
+function upsertJsonLd(tab: NavTab): void {
+  if (typeof document === 'undefined') return;
+  let script = document.head.querySelector('script[type="application/ld+json"]') as HTMLScriptElement | null;
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(buildRouteStructuredData(tab, SITE_URL));
+}
+
 export function applyPageSeo(tab: NavTab): PageSeoMeta {
   const meta = ROUTE_SEO_META[tab] || ROUTE_SEO_META.practice;
   const canonicalUrl =
@@ -254,6 +361,8 @@ export function applyPageSeo(tab: NavTab): PageSeoMeta {
     if (GOOGLE_SITE_VERIFICATION) {
       upsertMetaTag('name', 'google-site-verification', GOOGLE_SITE_VERIFICATION);
     }
+
+    upsertJsonLd(tab);
   }
 
   return meta;

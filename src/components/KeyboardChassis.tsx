@@ -1,5 +1,5 @@
-import React, { memo } from 'react';
-import { Settings } from 'lucide-react';
+import React, { memo, useRef, useState } from 'react';
+import { Settings, Smartphone } from 'lucide-react';
 import { ActiveKeyInfo, AppSettings, KeyDefinition, KeyboardStyle } from '../types';
 import { KEYBOARD_ROWS, FINGER_ZONE_COLORS, FINGER_ZONE_COLORS_HIGH_CONTRAST, FINGER_ZONE_COLORS_CLAY } from '../data/keyboard';
 import { HandsOverlay } from './HandsOverlay';
@@ -315,6 +315,10 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
     };
   }, []);
 
+  const mobileInputRef = useRef<HTMLInputElement>(null);
+  const isComposingRef = useRef(false);
+  const [isMobileInputFocused, setIsMobileInputFocused] = useState(false);
+
   const effectivePressedKey = pressedPhysicalKey || modifierPress.code;
   const effectivePressSeq = keyPressSeq + modifierPress.seq;
 
@@ -355,16 +359,76 @@ export const KeyboardChassis: React.FC<KeyboardChassisProps> = ({
       data-high-contrast={settings.highContrast ? 'true' : undefined}
       className="kc-keyboard relative w-full flex flex-col items-center pb-2 pt-0.5 overflow-x-clip select-none"
     >
-      {/* Narrow-screen toggle pill to conserve space below 640px */}
-      <div className="sm:hidden mb-2">
-        <button
-          type="button"
-          onClick={() => setShowMobilePreview((v) => !v)}
-          aria-expanded={showMobilePreview}
-          className="px-3 py-1 rounded-full kc-btn-secondary border text-[11px] font-bold transition"
+      {/* Mobile Touch Typing Summon Bar & Guide Toggle */}
+      <div className="sm:hidden w-full max-w-sm px-3 mb-2.5">
+        <div
+          onClick={() => mobileInputRef.current?.focus()}
+          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border bg-[var(--kc-surface-card)] shadow-xs cursor-text transition-all focus-within:ring-2 focus-within:ring-[var(--kc-primary)]"
         >
-          {showMobilePreview ? 'Hide Keyboard Preview' : 'Show Keyboard Preview'}
-        </button>
+          <div className="flex items-center gap-2 overflow-hidden">
+            <Smartphone className="w-4 h-4 text-[var(--kc-primary)] shrink-0" />
+            <span className="text-xs font-semibold text-[var(--kc-text-primary)] truncate">
+              {isMobileInputFocused ? 'Mobile keyboard ready' : 'Tap to type with mobile keyboard'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowMobilePreview((v) => !v);
+            }}
+            aria-expanded={showMobilePreview}
+            className="px-2 py-1 rounded-lg text-[10px] font-bold border border-[var(--kc-border)] text-[var(--kc-text-secondary)] hover:text-[var(--kc-text-primary)] shrink-0 transition"
+          >
+            {showMobilePreview ? 'Hide Guide' : 'Show Guide'}
+          </button>
+          <input
+            ref={mobileInputRef}
+            type="text"
+            aria-label="Type with mobile keyboard"
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="sr-only"
+            onFocus={() => setIsMobileInputFocused(true)}
+            onBlur={() => setIsMobileInputFocused(false)}
+            onCompositionStart={() => {
+              isComposingRef.current = true;
+            }}
+            onCompositionEnd={(e) => {
+              isComposingRef.current = false;
+              const val = e.data || (e.target as HTMLInputElement).value;
+              if (val) {
+                for (const ch of val) onKeyClick(ch, '');
+                (e.target as HTMLInputElement).value = '';
+              }
+            }}
+            onBeforeInput={(e: React.FormEvent<HTMLInputElement> & { inputType?: string }) => {
+              if (e.inputType === 'deleteContentBackward') {
+                e.preventDefault();
+                onKeyClick('Backspace', 'Backspace');
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Backspace') {
+                e.preventDefault();
+                onKeyClick('Backspace', 'Backspace');
+              } else if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                onKeyClick(e.key === 'Enter' ? '\n' : ' ', e.code);
+              }
+            }}
+            onChange={(e) => {
+              if (isComposingRef.current) return;
+              const val = e.target.value;
+              if (val) {
+                for (const ch of val) onKeyClick(ch, '');
+                e.target.value = '';
+              }
+            }}
+          />
+        </div>
       </div>
 
       {/* Scaler Box to handle responsive fitting on any display width */}

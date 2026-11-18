@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import {
   AnalyticsPagePath,
   isAnalyticsOptedOut,
+  rotateClientVisitId,
   sendAnalyticsEvent
 } from '../services/analyticsService';
 
@@ -55,7 +56,8 @@ export function useVisitorAnalytics(params: {
     }
   }, [pagePath]);
 
-  // Link anonymous visit session to authenticated user right after sign in
+  // Link anonymous visit session to authenticated user right after sign in,
+  // and rotate visit session ID on sign-out to guarantee isolation.
   const prevTokenRef = useRef<string | null>(accessToken);
   useEffect(() => {
     if (!prevTokenRef.current && accessToken && !isAnalyticsOptedOut()) {
@@ -65,6 +67,15 @@ export function useVisitorAnalytics(params: {
         deltaSeconds: 0,
         accessToken
       });
+    } else if (prevTokenRef.current && !accessToken) {
+      rotateClientVisitId();
+      if (!isAnalyticsOptedOut()) {
+        sendAnalyticsEvent({
+          eventType: 'session_start',
+          pagePath: pagePathRef.current,
+          accessToken: null
+        });
+      }
     }
     prevTokenRef.current = accessToken;
   }, [accessToken]);

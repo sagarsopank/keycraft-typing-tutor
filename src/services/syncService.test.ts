@@ -304,7 +304,7 @@ test('settings edited during a cloud read are not replaced by the older response
   assert.equal(mock.cloudSettings.get('settings-race')?.sound_volume, 0.8);
 });
 
-test('a failed durable queue write is reported instead of uploading and silently discarding the result', async () => {
+test('a failed durable queue write retains result in memory and still uploads to cloud when online', async () => {
   installMemoryStorages();
   const mock = createMockTransport();
   const originalSet = localStorage.setItem.bind(localStorage);
@@ -312,8 +312,47 @@ test('a failed durable queue write is reported instead of uploading and silently
     if (key.startsWith('keycraft_pending_sync_')) throw new Error('Storage quota exceeded');
     originalSet(key, value);
   };
-  await assert.rejects(recordAndSyncSessionForUser({ transport: mock.transport, userId: 'quota-user', session: makeSession(), isOnline: true }), /quota/);
+  const session = makeSession({ id: 'quota-session-1' });
+  const result = await recordAndSyncSessionForUser({
+    transport: mock.transport,
+    userId: 'quota-user',
+    session,
+    isOnline: true
+  });
+  // Cloud persistence succeeded independently despite local storage failure
+  assert.equal(mock.cloudSessions.size, 1);
+  assert.equal(result.status, 'synced');
+  assert.match(result.storageWarning ?? '', /Storage quota exceeded/);
+});
+
+test('a failed durable queue write offline retains result in memory and syncs when online', async () => {
+  installMemoryStorages();
+  const mock = createMockTransport();
+  const originalSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = (key, value) => {
+    if (key.startsWith('keycraft_pending_sync_')) throw new Error('Storage quota exceeded');
+    originalSet(key, value);
+  };
+  const session = makeSession({ id: 'offline-quota-1' });
+  const offlineResult = await recordAndSyncSessionForUser({
+    transport: mock.transport,
+    userId: 'offline-quota-user',
+    session,
+    isOnline: false
+  });
+  assert.equal(offlineResult.status, 'offline');
+  assert.equal(offlineResult.pendingCount, 1);
   assert.equal(mock.cloudSessions.size, 0);
+
+  // When connection recovers, flushPendingSyncForUser syncs the in-memory session
+  const flushed = await flushPendingSyncForUser({
+    transport: mock.transport,
+    userId: 'offline-quota-user',
+    isOnline: true
+  });
+  assert.equal(flushed.flushedSessions, 1);
+  assert.equal(mock.cloudSessions.size, 1);
+  assert.equal(flushed.pendingCount, 0);
 });
 
 test('multi-account localStorage cache isolation keeps Account A and Account B completely separate', async () => {

@@ -35,6 +35,8 @@ import {
   getStoredCompletedLevels,
   getStoredTroubledKeys,
   mergeSessionsIntoCompletedLevels,
+  MINIMUM_PASSING_KEYSTROKES,
+  MINIMUM_PASSING_WPM,
   recordCompletedLevel,
   saveTroubledKeys
 } from '../utils/progressStorage';
@@ -301,6 +303,10 @@ export function useTypingEngine(params: UseTypingEngineParams) {
       const lessonSnapshot = currentLessonRef.current;
       const levelSnapshot = currentLevelRef.current;
 
+      const isFinishedDrill =
+        bonusXp > 0 ||
+        (correctCountRef.current >= MINIMUM_PASSING_KEYSTROKES && wpm >= MINIMUM_PASSING_WPM);
+
       setCompletedLevels((prev) =>
         recordCompletedLevel(
           prev,
@@ -308,7 +314,9 @@ export function useTypingEngine(params: UseTypingEngineParams) {
             lessonId: lessonSnapshot.id,
             levelNumber: levelSnapshot.levelNumber,
             wpm,
-            accuracy
+            accuracy,
+            totalKeystrokes: totalKeystrokesRef.current,
+            isFinishedDrill
           },
           scopeIdRef.current
         )

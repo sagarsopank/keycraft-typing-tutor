@@ -474,6 +474,10 @@ class ArticulatedHand {
     }
   }
 
+  hasActiveMotion(): boolean {
+    return this.motion !== null || this.offsetMotion !== null;
+  }
+
   dispose(): void {
     this.materials.forEach((m) => m.dispose());
     this.cachedSamples.clear();
@@ -662,7 +666,8 @@ export class Hands3DSceneController {
           hand.applyPositionWithPulse(pulse);
         }
 
-        if (this.needsStaticRender || tapActive || this.hands.length > 0) {
+        const anyHandMoving = this.hands.some((hand) => hand.hasActiveMotion());
+        if (this.needsStaticRender || tapActive || anyHandMoving) {
           this.renderer.render(this.scene, this.camera);
           this.needsStaticRender = false;
         }

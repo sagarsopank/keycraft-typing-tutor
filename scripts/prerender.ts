@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LESSONS } from '../src/data/lessons';
 import { LANDING_FAQ, LANDING_LEVEL_COUNT, LANDING_STAGES } from '../src/utils/landingDemo';
-import { ROUTE_SEO_META, SITE_URL } from '../src/utils/seo';
+import { ROUTE_SEO_META, SITE_URL, buildRouteStructuredData } from '../src/utils/seo';
 import type { NavTab } from '../src/types';
 
 export const INDEXABLE_PRERENDER_TABS: readonly NavTab[] = [
@@ -147,23 +147,11 @@ export function buildRouteHtml(
     );
   }
 
-  // Keep FAQPage Schema strictly on Home where the visible FAQ block renders.
-  if (tab !== 'home') {
-    html = html.replace(
-      /(<script\s+type="application\/ld\+json">)([\s\S]*?)(<\/script>)/i,
-      (_match, open: string, rawJson: string, close: string) => {
-        try {
-          const parsed = JSON.parse(rawJson) as { '@graph'?: Array<{ '@type'?: string }> };
-          if (Array.isArray(parsed['@graph'])) {
-            parsed['@graph'] = parsed['@graph'].filter((item) => item['@type'] !== 'FAQPage');
-          }
-          return `${open}\n      ${JSON.stringify(parsed, null, 2).replace(/\n/g, '\n      ')}\n    ${close}`;
-        } catch {
-          return `${open}${rawJson}${close}`;
-        }
-      }
-    );
-  }
+  // Inject route-specific structured data using the resolved site URL
+  html = html.replace(
+    /(<script\s+type="application\/ld\+json">)([\s\S]*?)(<\/script>)/i,
+    `$1\n      ${JSON.stringify(buildRouteStructuredData(tab, siteUrl), null, 2).replace(/\n/g, '\n      ')}\n    $3`
+  );
 
   const noscriptMarkup = buildNoscriptSection(tab);
   html = html.replace(
@@ -172,6 +160,37 @@ export function buildRouteHtml(
   );
 
   return html;
+}
+
+export function buildSitemapXml(siteUrl = SITE_URL): string {
+  const date = new Date().toISOString().slice(0, 10);
+  const urls = INDEXABLE_PRERENDER_TABS.map((tab) => {
+    const meta = ROUTE_SEO_META[tab];
+    const path = meta.path === '/' ? '/' : meta.path;
+    const priority = tab === 'home' ? '1.0' : tab === 'practice' || tab === 'lessons' ? '0.9' : '0.7';
+    return `  <url>
+    <loc>${siteUrl}${path}</loc>
+    <lastmod>${date}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
+  }).join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}
+
+export function buildRobotsTxt(siteUrl = SITE_URL): string {
+  return `User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /reset-password
+
+Sitemap: ${siteUrl}/sitemap.xml
+`;
 }
 
 export function runPrerender(distDir = path.resolve(process.cwd(), 'dist')): string[] {
@@ -189,6 +208,20 @@ export function runPrerender(distDir = path.resolve(process.cwd(), 'dist')): str
     fs.writeFileSync(outFile, routeHtml, 'utf8');
     writtenFiles.push(path.basename(outFile));
   }
+
+  // Generate dynamic sitemap.xml and robots.txt using the configured SITE_URL
+  const sitemapPath = path.join(distDir, 'sitemap.xml');
+  fs.writeFileSync(sitemapPath, buildSitemapXml(SITE_URL), 'utf8');
+  writtenFiles.push('sitemap.xml');
+
+  const robotsPath = path.join(distDir, 'robots.txt');
+  fs.writeFileSync(robotsPath, buildRobotsTxt(SITE_URL), 'utf8');
+  writtenFiles.push('robots.txt');
+
+  // Generate branded 404.html fallback for static hosts
+  const notFoundHtml = buildRouteHtml(baseHtml, 'not-found', SITE_URL, verificationToken);
+  fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
+  writtenFiles.push('404.html');
 
   return writtenFiles;
 }
